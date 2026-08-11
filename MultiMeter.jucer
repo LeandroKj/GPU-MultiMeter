@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<JUCERPROJECT id="ctlNAR" name="MultiMeter" projectType="audioplug" useAppConfig="0"
+              jucerFormatVersion="1" pluginChannelConfigs="{2,2}" pluginManufacturer="LeaPlugins">
+  <MAINGROUP id="ToBvl5" name="MultiMeter">
+    <GROUP id="{305CE158-A27A-2766-EDDE-22EC3FEB85BC}" name="Source">
+      <GROUP id="{15662B96-2478-0FD0-7012-B23CE7FA8D79}" name="GUI">
+        <FILE id="O9PyJG" name="Meters.h" compile="0" resource="0" file="Source/Meters.h"/>
+        <FILE id="txxtqj" name="PluginEditor.cpp" compile="1" resource="0"
+              file="Source/PluginEditor.cpp"/>
+        <FILE id="TuQOgb" name="PluginEditor.h" compile="0" resource="0" file="Source/PluginEditor.h"/>
+      </GROUP>
+      <GROUP id="{ABFCD591-3F79-01FA-7831-371F73134BEE}" name="DSP">
+        <FILE id="ybrCVL" name="Followers.h" compile="0" resource="0" file="Source/Followers.h"/>
+        <FILE id="jwld2l" name="PluginParameters.h" compile="0" resource="0"
+              file="Source/PluginParameters.h"/>
+        <FILE id="iRRZAe" name="PluginProcessor.cpp" compile="1" resource="0"
+              file="Source/PluginProcessor.cpp"/>
+        <FILE id="EoRcP8" name="PluginProcessor.h" compile="0" resource="0"
+              file="Source/PluginProcessor.h"/>
+      </GROUP>
+    </GROUP>
+  </MAINGROUP>
+  <MODULES>
+    <MODULE id="juce_audio_basics" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_audio_devices" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_audio_formats" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_audio_plugin_client" showAllCode="1" useLocalCopy="0"
+            useGlobalPath="1"/>
+    <MODULE id="juce_audio_processors" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_audio_processors_headless" showAllCode="1" useLocalCopy="0"
+            useGlobalPath="1"/>
+    <MODULE id="juce_audio_utils" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_core" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_data_structures" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_events" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_graphics" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_gui_basics" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_gui_extra" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+  </MODULES>
+  <JUCEOPTIONS JUCE_STRICT_REFCOUNTEDPOINTER="1" JUCE_VST3_CAN_REPLACE_VST2="0"/>
+  <EXPORTFORMATS>
+    <VS2026 targetFolder="Builds/VisualStudio2026">
+      <CONFIGURATIONS>
+        <CONFIGURATION isDebug="1" name="Debug" targetName="MultiMeter"/>
+        <CONFIGURATION isDebug="0" name="Release" targetName="MultiMeter"/>
+      </CONFIGURATIONS>
+      <MODULEPATHS>
+        <MODULEPATH id="juce_audio_basics" path="C:/ProgramData/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_devices" path="C:/ProgramData/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_formats" path="C:/ProgramData/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_plugin_client" path="C:/ProgramData/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_processors" path="C:/ProgramData/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_processors_headless" path="C:/ProgramData/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_utils" path="C:/ProgramData/JUCE/modules"/>
+        <MODULEPATH id="juce_core" path="C:/ProgramData/JUCE/modules"/>
+        <MODULEPATH id="juce_data_structures" path="C:/ProgramData/JUCE/modules"/>
+        <MODULEPATH id="juce_events" path="C:/ProgramData/JUCE/modules"/>
+        <MODULEPATH id="juce_graphics" path="C:/ProgramData/JUCE/modules"/>
+        <MODULEPATH id="juce_gui_basics" path="C:/ProgramData/JUCE/modules"/>
+        <MODULEPATH id="juce_gui_extra" path="C:/ProgramData/JUCE/modules"/>
+      </MODULEPATHS>
+    </VS2026>
+  </EXPORTFORMATS>
+</JUCERPROJECT>

@@ -1,93 +1,9 @@
 #pragma once
 #include <JuceHeader.h>
 #include <vector>
+#include "Followers.h"
 
 #define DB_FLOOR    -48.0f
-
-template <typename T>
-class ValueSampler : public Timer 
-{
-public:
-    ValueSampler(float fps)
-    {
-        FPS = fps;
-        startTimerHz(FPS);
-    }
-
-    ~ValueSampler()
-    {
-        stopTimer();
-    }
-
-    virtual void updateValue() = 0;
-
-    void connectTo(Atomic<T>& target)
-    {
-        observedValue = &target;
-    }
-
-    T getValue() {
-        if (observedValue == nullptr) return 0.0f;
-        auto snap = observedValue->get();
-        updateValue();
-        return snap;
-    }
-
-    void addListener(Component* c)
-    {
-        if (c != nullptr)
-        {
-            listeners.push_back(c);
-        }
-    }
-
-protected:
-    
-    Atomic<T>* observedValue;
-    float FPS = 60;
-
-private:
-
-    std::vector<Component*> listeners;
-
-    void timerCallback() override
-    {
-        //updateValue();
-        for (Component* c : listeners)
-        {
-            c->repaint();
-        }
-    }
-
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ValueSampler)
-};
-
-class ExpValueSampler : public ValueSampler<float>
-{
-public:
-    ExpValueSampler(float fps, float rt)
-        : ValueSampler<float>(fps)
-    {
-        setReleaseTime(rt);
-    }
-
-    ~ExpValueSampler()
-    {}
-
-    void updateValue() override
-    {
-        auto snapshot = observedValue->get();
-        observedValue->set(snapshot * alpha);
-    }
-
-    void setReleaseTime(float rt)
-    { 
-        if (rt > 0.0f) { alpha = exp(-1.0f / (FPS * rt)); }
-    }
-
-private:
-    float alpha = 0.9;
-};
 
 class StereoVUMeter : public Component
 {

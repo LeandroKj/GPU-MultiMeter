@@ -11,6 +11,7 @@
         <FILE id="TuQOgb" name="PluginEditor.h" compile="0" resource="0" file="Source/PluginEditor.h"/>
       </GROUP>
       <GROUP id="{ABFCD591-3F79-01FA-7831-371F73134BEE}" name="DSP">
+        <FILE id="hWKDq1" name="Filters.h" compile="0" resource="0" file="Source/Filters.h"/>
         <FILE id="ybrCVL" name="Followers.h" compile="0" resource="0" file="Source/Followers.h"/>
         <FILE id="jwld2l" name="PluginParameters.h" compile="0" resource="0"
               file="Source/PluginParameters.h"/>

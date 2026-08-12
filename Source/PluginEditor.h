@@ -5,8 +5,9 @@
 #include "Meters.h"
 
 //==============================================================================
-/**
-*/
+
+typedef AudioProcessorValueTreeState::SliderAttachment SliderAttachment;
+
 class MultiMeterAudioProcessorEditor  : public juce::AudioProcessorEditor, public AudioProcessorValueTreeState::Listener
 {
 public:
@@ -22,7 +23,10 @@ private:
 
     AudioProcessorValueTreeState& valueTree;
 
-    StereoVUMeter envMeterComponent;
+    StereoVUMeter   envMeterComponent;
+    Slider          RTSlider;
+
+    std::unique_ptr<SliderAttachment> RTAttachment;
 
     void parameterChanged(const String& paramID, float newValue) override;
 

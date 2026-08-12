@@ -145,6 +145,7 @@ void MultiMeterAudioProcessor::parameterChanged(const String& paramID, float new
     {
         peakDetectionThreshold = Decibels::decibelsToGain(newValue);
     }
+
 }
 
 //==============================================================================

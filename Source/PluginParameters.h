@@ -5,9 +5,11 @@ namespace Parameters
 {
     static const String nameThresh = "THRESH";
     static const String nameReleaseTime = "RT";
+    static const String namePeakReleaseTime = "PRT";
 
     static const float defaultThresh = -1.0f; //dB
     static const float defaultReleaseTime = 250.0f; //ms
+    static const float defaultPeakReleaseTime = 250.0f; //ms
 
     static AudioProcessorValueTreeState::ParameterLayout createrParameterLayout()
     {
@@ -17,6 +19,7 @@ namespace Parameters
 
         params.push_back(std::make_unique<AudioParameterFloat>(ParameterID(nameThresh,id++), "Threshold(dB)", -48.0f, 0.0f, -1.0f));
         params.push_back(std::make_unique<AudioParameterFloat>(ParameterID(nameReleaseTime,id++), "Release Time (ms)", 150.0f, 1000.0f, 250.0f));
+        params.push_back(std::make_unique<AudioParameterFloat>(ParameterID(namePeakReleaseTime, id++), "Peak Release Time (ms)", 150.0f, 1000.0f, 250.0f));
 
         return {params.begin(), params.end()};
 

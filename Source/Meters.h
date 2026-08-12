@@ -28,8 +28,9 @@ public:
 
     T getValue() {
         if (observedValue == nullptr) return 0.0f;
+        auto snap = observedValue->get();
         updateValue();
-        return observedValue->get();
+        return snap;
     }
 
     void addListener(Component* c)
@@ -51,7 +52,7 @@ private:
 
     void timerCallback() override
     {
-        updateValue();
+        //updateValue();
         for (Component* c : listeners)
         {
             c->repaint();
@@ -170,4 +171,62 @@ private:
     float barWidth = 1.0f;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(StereoVUMeter)
+};
+
+class PeakMeter : public Component
+{
+public:
+    PeakMeter(float fps, float rt, float thresh)
+        : sampler(fps, rt)
+        , threshold(thresh)
+    {
+        sampler.addListener(this);
+    }
+
+    ~PeakMeter()
+    {}
+
+    void paint(Graphics& g) override
+    {
+
+        W = getWidth();
+        H = getHeight();
+
+        g.fillAll(Colours::black);
+
+        g.setColour(Colours::grey);
+        g.drawRect(0, 0, W, H, 1);
+
+        float value = sampler.getValue();
+
+        auto intensity = jmap(value, threshold, 1.0f, 0.0f, 1.0f);
+        intensity = jlimit(0.0f, 1.0f, intensity);
+
+        auto colour = Colours::red.withAlpha(intensity);
+
+        g.setColour(colour);
+
+        g.fillRect(margin, margin, W/2.0f - margin, H / 2.0f - margin);
+
+    }
+
+    void connectTo(Atomic<float>& target)
+    {
+        sampler.connectTo(target);
+    }
+
+    void setReleaseTime(float rt)
+    {
+        sampler.setReleaseTime(rt);
+    }
+
+private:
+
+    ExpValueSampler sampler;
+
+    int W, H;
+    float margin = 1.0f;
+    float threshold = 0.7;
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PeakMeter)
 };

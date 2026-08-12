@@ -4,11 +4,13 @@
 //==============================================================================
 MultiMeterAudioProcessor::MultiMeterAudioProcessor()
     : parameters(*this, nullptr, "MultiMeter", Parameters::createrParameterLayout())
+    , peakDetectionThreshold(0.7)
 {
     Parameters::addListenerToAllParameters(parameters, this);
 
     envelope[0].set(0.0f); envelope[1].set(0.0f);
     RMS[0].set(0.0f); RMS[1].set(0.0f);
+    threshPeak.set(0.0f);
 }
 
 MultiMeterAudioProcessor::~MultiMeterAudioProcessor()
@@ -97,12 +99,12 @@ void MultiMeterAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
     auto numCh = buffer.getNumChannels();
     auto numSamples = buffer.getNumSamples();
 
+    if (buffer.getMagnitude(0, numSamples) > peakDetectionThreshold) { threshPeak.set(1.0f); }
 
     auxRMSBuffer.clear();
     for (int ch = 0; ch < numCh; ch++)
     {
         envelope[ch].set(jmax(buffer.getMagnitude(ch, 0, numSamples), envelope[ch].get()));
-        if (buffer.getMagnitude(0, numSamples) > peakDetectionThreshold) { threshPeak.set(1.0f); }
 
         auxRMSBuffer.copyFrom(ch, 0, buffer, ch, 0,numSamples);
         rmsFollower.calculate(auxRMSBuffer, ch, numSamples);

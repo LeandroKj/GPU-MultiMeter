@@ -162,6 +162,13 @@ public:
 		}
 	}
 
+	/*void setFps(float fps)
+	{
+		jassert(fps > 0);
+		FPS = fps;
+		startTimerHz(FPS);
+	}*/
+
 protected:
 
 	Atomic<T>* observedValue;

@@ -83,6 +83,15 @@ void MultiMeterAudioProcessor::changeProgramName (int index, const juce::String&
 void MultiMeterAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
     auxRMSBuffer.setSize(2, samplesPerBlock);
+    dsp::ProcessSpec spec;
+    spec.maximumBlockSize = samplesPerBlock;
+    spec.sampleRate = sampleRate;
+    spec.numChannels = getMainBusNumOutputChannels();
+
+    stateVariableFilter.reset();
+    stateVariableFilter.prepare(spec);
+    stateVariableFilter.state->type = dsp::StateVariableFilter::Parameters<float>::Type::bandPass;
+    stateVariableFilter.state->setCutOffFrequency(spec.sampleRate, 1000.0f, 1.0f / sqrt(2.0f));
 }
 
 void MultiMeterAudioProcessor::releaseResources()
@@ -111,6 +120,9 @@ void MultiMeterAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
         RMS[ch].set(jmax(rmsFollower.getCalculatedValues(ch), RMS[ch].get()));
     }
 
+    dsp::AudioBlock<float> filterBlock(buffer);
+
+    stateVariableFilter.process(dsp::ProcessContextReplacing<float>(filterBlock));
 
 }
 

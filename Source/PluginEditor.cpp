@@ -13,11 +13,12 @@ MultiMeterAudioProcessorEditor::MultiMeterAudioProcessorEditor(MultiMeterAudioPr
 
     envMeterComponent.setBounds(38, 88, 16, 232);
     addAndMakeVisible(envMeterComponent);
-    envMeterComponent.connectTo(audioProcessor.envelope[0], audioProcessor.envelope[1]);
+    envMeterComponent.connectChannel(0, audioProcessor.envelope[0]);
+    envMeterComponent.connectChannel(1, audioProcessor.envelope[1]);
 
     peakMeterComponent.setBounds(68, 88, 16, 16);
     addAndMakeVisible(peakMeterComponent);
-    peakMeterComponent.connectTo(audioProcessor.threshPeak);
+    peakMeterComponent.connectChannel(0, audioProcessor.threshPeak);
 
     RTSlider.setSliderStyle(Slider::SliderStyle::LinearHorizontal);
     RTSlider.setTextBoxStyle(Slider::TextBoxBelow, false, 80, 20);

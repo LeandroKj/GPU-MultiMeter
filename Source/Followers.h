@@ -190,16 +190,16 @@ private:
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ValueSampler)
 };
 
-class ExpValueSampler : public ValueSampler<float>
+class PeakValueSampler : public ValueSampler<float>
 {
 public:
-	ExpValueSampler(float fps, float rt)
+	PeakValueSampler(float fps, float rt)
 		: ValueSampler<float>(fps)
 	{
 		setReleaseTime(rt);
 	}
 
-	~ExpValueSampler()
+	~PeakValueSampler()
 	{}
 
 	void updateValue() override

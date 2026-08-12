@@ -34,7 +34,7 @@ public:
     }
 
 protected:
-    std::vector<ValueSampler<T>*> samplers;
+    std::vector<std::unique_ptr<ValueSampler<T>>> samplers;
 };
 
 class PeakTypeMeter : public Meter<float>
@@ -45,11 +45,6 @@ public:
 
     ~PeakTypeMeter()
     {
-        for (int i = 0; i < samplers.size(); i++)
-        {
-            delete samplers[i];
-        }
-
     }
 
     virtual void paint(Graphics& g) override = 0;
@@ -63,18 +58,25 @@ public:
     }
 
 protected:
-    void setChannelReleaseTime(int ch, float rt)
+    void setChannelReleaseTime(unsigned int ch, float rt)
     {
         jassert(ch < samplers.size());
-        static_cast<ExpValueSampler*>(samplers[ch])->setReleaseTime(rt);
+        static_cast<PeakValueSampler*>(samplers[ch].get())->setReleaseTime(rt); //Questa è una delle cose più brutte che abbia mai scritto
     }
 
-    void addExpSampler(float fps, float rt)
+    void addPeakSampler(float fps, float rt)
     {
-        samplers.push_back(new ExpValueSampler(fps, rt));
+        samplers.push_back(std::make_unique<PeakValueSampler>(fps, rt));
     }
 
+    float getAndUpdateValue(unsigned int ch)
+    {
+        jassert(ch < samplers.size());
+        return samplers[ch]->getValue();
+    }
 
+private:
+    using Meter::samplers;
     
 };
 
@@ -83,8 +85,8 @@ class StereoVUMeter : public PeakTypeMeter
 public:
     StereoVUMeter(float fps, float rt)
     {
-        addExpSampler(fps, rt);
-        addExpSampler(fps, rt);
+        addPeakSampler(fps, rt);
+        addPeakSampler(fps, rt);
     }
 
     ~StereoVUMeter()
@@ -96,7 +98,7 @@ public:
 
         if (ch >= 2) { return; }
 
-        float value = samplers[ch]->getValue();
+        float value = getAndUpdateValue(ch);
 
         auto peak = Decibels::gainToDecibels(value);
 
@@ -144,16 +146,16 @@ private:
 };
 
 
-class PeakMeter : public PeakTypeMeter
+class ThreshMeter : public PeakTypeMeter
 {
 public:
-    PeakMeter(float fps, float rt, float thresh)
+    ThreshMeter(float fps, float rt, float thresh)
         : threshold(thresh)
     {
-        addExpSampler(fps, rt);
+        addPeakSampler(fps, rt);
     }
 
-    ~PeakMeter()
+    ~ThreshMeter()
     {}
 
     void paint(Graphics& g) override
@@ -167,7 +169,7 @@ public:
         g.setColour(Colours::grey);
         g.drawRect(0, 0, W, H, 1);
 
-        float value = samplers[0]->getValue();
+        float value = getAndUpdateValue(0);
 
         auto intensity = jmap(value, threshold, 1.0f, 0.0f, 1.0f);
         intensity = jlimit(0.0f, 1.0f, intensity);
@@ -191,7 +193,7 @@ private:
     float margin = 1.0f;
     float threshold = 0.7;
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PeakMeter)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ThreshMeter)
 };
 
 class MultiBandMeter : public Component

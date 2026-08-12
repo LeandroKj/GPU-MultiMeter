@@ -24,7 +24,7 @@ private:
     AudioProcessorValueTreeState& valueTree;
 
     StereoVUMeter   envMeterComponent;
-    PeakMeter       peakMeterComponent;
+    ThreshMeter       peakMeterComponent;
     Slider          RTSlider;
     Slider          PRTSlider;
     Slider          threshSlider;

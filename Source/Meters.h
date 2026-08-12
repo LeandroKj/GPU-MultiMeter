@@ -1,103 +1,173 @@
 #pragma once
 #include <JuceHeader.h>
+#include <vector>
 
-#define FPS         60
-#define RT          0.25f
 #define DB_FLOOR    -48.0f
 
-class Meter : public Component, public Timer 
+template <typename T>
+class ValueSampler : public Timer 
 {
 public:
-    Meter()
+    ValueSampler(float fps)
     {
+        FPS = fps;
         startTimerHz(FPS);
     }
 
-    ~Meter()
+    ~ValueSampler()
     {
         stopTimer();
     }
 
-    void paint(Graphics& g) override = 0;
+    virtual void updateValue() = 0;
 
-    void resized() override 
+    void connectTo(Atomic<T>& target)
     {
+        observedValue = &target;
     }
+
+    T getValue() {
+        if (observedValue == nullptr) return 0.0f;
+        updateValue();
+        return observedValue->get();
+    }
+
+    void addListener(Component* c)
+    {
+        if (c != nullptr)
+        {
+            listeners.push_back(c);
+        }
+    }
+
+protected:
+    
+    Atomic<T>* observedValue;
+    float FPS = 60;
 
 private:
 
+    std::vector<Component*> listeners;
+
     void timerCallback() override
     {
-        repaint();
+        updateValue();
+        for (Component* c : listeners)
+        {
+            c->repaint();
+        }
     }
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(Meter)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ValueSampler)
 };
 
-class StereoMeter : public Meter
+class ExpValueSampler : public ValueSampler<float>
 {
 public:
-    StereoMeter()
-        : alpha(exp(-1.0f / (FPS * RT)))
+    ExpValueSampler(float fps, float rt)
+        : ValueSampler<float>(fps)
+    {
+        setReleaseTime(rt);
+    }
+
+    ~ExpValueSampler()
+    {}
+
+    void updateValue() override
+    {
+        auto snapshot = observedValue->get();
+        observedValue->set(snapshot * alpha);
+    }
+
+    void setReleaseTime(float rt)
+    { 
+        if (rt > 0.0f) { alpha = exp(-1.0f / (FPS * rt)); }
+    }
+
+private:
+    float alpha = 0.9;
+};
+
+class StereoVUMeter : public Component
+{
+public:
+    StereoVUMeter(float fps, float rt)
+        : LSampler(fps, rt)
+        , RSampler(fps, rt)
+    {
+        LSampler.addListener(this);
+        RSampler.addListener(this);
+    }
+
+    ~StereoVUMeter()
     {
     }
 
-    ~StereoMeter()
+    void paintChannel(const int ch, Graphics& g)
     {
+
+        if (ch >= 2) { return; }
+
+        float value = ch ? LSampler.getValue() : RSampler.getValue();
+
+        auto peak = Decibels::gainToDecibels(value);
+
+        auto barHeight = jmap(peak, DB_FLOOR, 0.0f, 0.0f, H - 2.0f);
+        barHeight = jlimit(0.0f, H - 2.0f, barHeight);
+
+        auto topColour = peak >= 0.0f ? Colours::red : Colours::yellow;
+        ColourGradient filler = ColourGradient(
+            Colours::blue, 0, H,
+            topColour, 0, 0,
+            false);
+
+        filler.addColour(0.81, Colours::green);
+
+        g.setGradientFill(filler);
+        
+        g.fillRect(1.0f + ch * (barWidth), H - 1.0f - barHeight, barWidth, barHeight);
+
     }
 
     void paint(Graphics& g) override
     {
-        auto W = getWidth();
-        auto H = getHeight();
+
+        W = getWidth();
+        H = getHeight();
+
+        barWidth = W / 2.0f - 1.0f;
 
         g.fillAll(Colours::black);
 
         g.setColour(Colours::grey);
         g.drawRect(0, 0, W, H, 1);
 
-        for (int ch = 0; ch < 2; ch++)
-        {
 
-            if (observedEnvelope[ch] != nullptr)
-            {
-                auto envelopeSnapshot = observedEnvelope[ch]->get();
-                observedEnvelope[ch]->set(envelopeSnapshot * alpha);
 
-                auto peak = Decibels::gainToDecibels(envelopeSnapshot);
-
-                auto barHeight = jmap(peak, DB_FLOOR, 0.0f, 0.0f, H - 2.0f);
-                barHeight = jlimit(0.0f, H - 2.0f, barHeight);
-
-                auto topColour = peak >= 0.0f ? Colours::red : Colours::yellow;
-                ColourGradient filler = ColourGradient(
-                    Colours::blue, 0, H,
-                    topColour, 0, 0,
-                    false);
-
-                filler.addColour(0.81, Colours::green);
-
-                g.setGradientFill(filler);
-                float barWidth = W / 2.0f - 1.0f;
-                g.fillRect(1.0f + ch * (barWidth), H - 1.0f - barHeight, barWidth, barHeight);
-
-            }
-
-        }
+        paintChannel(0, g);
+        paintChannel(1, g);
 
     }
 
-    void connectTo(Atomic<float>& targetLeft, Atomic<float>& targetRight)
+    void connectTo(Atomic<float>& Ltarget, Atomic<float>& Rtarget)
     {
-        observedEnvelope[0] = &targetLeft;
-        observedEnvelope[1] = &targetRight;
+        LSampler.connectTo(Ltarget);
+        RSampler.connectTo(Rtarget);
+    }
+
+    void setReleaseTime(float rt)
+    {
+        LSampler.setReleaseTime(rt);
+        RSampler.setReleaseTime(rt);
     }
 
 private:
 
-    Atomic<float>* observedEnvelope[2] = {nullptr, nullptr};
+    ExpValueSampler LSampler;
+    ExpValueSampler RSampler;
 
-    float alpha;
+    int W, H;
+    float barWidth = 1.0f;
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(StereoMeter)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(StereoVUMeter)
 };

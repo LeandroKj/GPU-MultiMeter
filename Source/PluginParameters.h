@@ -1,25 +1,11 @@
-/*
-  ==============================================================================
-
-    PluginParameters.h
-    Created: 10 Apr 2026 12:21:12pm
-    Author:  leandro
-
-  ==============================================================================
-*/
-
 #pragma once
 #include <JuceHeader.h>
 
 namespace Parameters
 {
-    static const String nameLevel = "LEVEL";
-    static const String namePan = "PAN";
-    static const String nameMute = "MUTE";
+    static const String nameThresh = "THRESH";
 
-    static const float defaultLevel = 0.0f; //dB
-    static const float defaultPan = 0.0f; //[-1, 1]
-    static const float defaultMute = false;
+    static const float defaultThresh = -1.0f; //dB
 
     static AudioProcessorValueTreeState::ParameterLayout createrParameterLayout()
     {
@@ -27,10 +13,7 @@ namespace Parameters
 
         int id = 1;
 
-
-        params.push_back(std::make_unique<AudioParameterFloat>(ParameterID(nameLevel,id++), "Level(dB)", -48.0f, 12.0f, 0.0f));
-        params.push_back(std::make_unique<AudioParameterFloat>(ParameterID(namePan, id++), "Pan", -1.0f, 1.0f, 0.0f));
-        params.push_back(std::make_unique < AudioParameterBool>(ParameterID(nameMute, id++), "Mute Ch", false));
+        params.push_back(std::make_unique<AudioParameterFloat>(ParameterID(nameThresh,id++), "Threshold(dB)", -48.0f, 0.0f, -1.0f));
 
         return {params.begin(), params.end()};
 

@@ -1,11 +1,3 @@
-/*
-  ==============================================================================
-
-    This file contains the basic framework code for a JUCE plugin processor.
-
-  ==============================================================================
-*/
-
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
@@ -110,6 +102,7 @@ void MultiMeterAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
     for (int ch = 0; ch < numCh; ch++)
     {
         envelope[ch].set(jmax(buffer.getMagnitude(ch, 0, numSamples), envelope[ch].get()));
+        if (buffer.getMagnitude(0, numSamples) > peakDetectionThreshold) { threshPeak.set(1.0f); }
 
         auxRMSBuffer.copyFrom(ch, 0, buffer, ch, 0,numSamples);
         rmsFollower.calculate(auxRMSBuffer, ch, numSamples);
@@ -148,11 +141,13 @@ void MultiMeterAudioProcessor::setStateInformation (const void* data, int sizeIn
 
 void MultiMeterAudioProcessor::parameterChanged(const String& paramID, float newValue)
 {
-    
+    if (paramID == "THRESH")
+    {
+        peakDetectionThreshold = Decibels::decibelsToGain(newValue);
+    }
 }
 
 //==============================================================================
-// This creates new instances of the plugin..
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
     return new MultiMeterAudioProcessor();

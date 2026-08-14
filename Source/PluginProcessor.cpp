@@ -8,7 +8,7 @@ MultiMeterAudioProcessor::MultiMeterAudioProcessor()
     , bandPass(getMainBusNumOutputChannels()
         , dsp::StateVariableFilter::Parameters<float>::Type::bandPass
         , Parameters::defaultResonance)
-    , multiBandSampler(16)
+    , multiBandDetector(16)
 {
     Parameters::addListenerToAllParameters(parameters, this);
 
@@ -89,7 +89,7 @@ void MultiMeterAudioProcessor::prepareToPlay (double sampleRate, int samplesPerB
     auxRMSBuffer.setSize(2, samplesPerBlock);
     monoCopyBuffer.setSize(1, samplesPerBlock);
     bandPass.prepareToPlay(sampleRate, samplesPerBlock, 1000.0f);
-    multiBandSampler.prepareToPlay(sampleRate, samplesPerBlock);
+    multiBandDetector.prepareToPlay(sampleRate, samplesPerBlock);
     
 }
 
@@ -97,7 +97,7 @@ void MultiMeterAudioProcessor::releaseResources()
 {
     auxRMSBuffer.setSize(0, 0);
     monoCopyBuffer.setSize(0, 0);
-    multiBandSampler.releaseResources();
+    multiBandDetector.releaseResources();
 }
 
 void MultiMeterAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiMessages)
@@ -128,7 +128,7 @@ void MultiMeterAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
     }
 
     monoCopyBuffer.applyGain(1.0f / numCh);
-    multiBandSampler.processMonoBlock(monoCopyBuffer);
+    multiBandDetector.processMonoBlock(monoCopyBuffer);
 
 
     //Processing

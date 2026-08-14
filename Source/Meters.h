@@ -69,12 +69,12 @@ protected:
     void setChannelReleaseTime(unsigned int ch, float rt)
     {
         jassert(ch < samplers.size());
-        static_cast<PeakValueSampler*>(samplers[ch].get())->setReleaseTime(rt); //Questa è una delle cose più brutte che abbia mai scritto
+        static_cast<PeakTypeValueSampler*>(samplers[ch].get())->setReleaseTime(rt); //Questa è una delle cose più brutte che abbia mai scritto
     }
 
     void addPeakSampler(float fps, float rt)
     {
-        samplers.push_back(std::make_unique<PeakValueSampler>(fps, rt));
+        samplers.push_back(std::make_unique<PeakTypeValueSampler>(fps, rt));
     }
 
 private:

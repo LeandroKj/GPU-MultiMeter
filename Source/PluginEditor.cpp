@@ -24,7 +24,7 @@ MultiMeterAudioProcessorEditor::MultiMeterAudioProcessorEditor(MultiMeterAudioPr
 
     multiBandMeterComponent.setBounds(38, 88, 400, 232);
     addAndMakeVisible(multiBandMeterComponent);
-    multiBandMeterComponent.connectToVector(audioProcessor.multiBandSampler.getValuesVector());
+    multiBandMeterComponent.connectToVector(audioProcessor.multiBandDetector.getValuesVector());
     
     /*RTSlider.setSliderStyle(Slider::SliderStyle::LinearHorizontal);
     RTSlider.setTextBoxStyle(Slider::TextBoxBelow, false, 80, 20);

@@ -191,16 +191,16 @@ private:
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ValueSampler)
 };
 
-class PeakValueSampler : public ValueSampler<float>
+class PeakTypeValueSampler : public ValueSampler<float>
 {
 public:
-	PeakValueSampler(float fps, float rt)
+	PeakTypeValueSampler(float fps, float rt)
 		: ValueSampler<float>(fps)
 	{
 		setReleaseTime(rt);
 	}
 
-	~PeakValueSampler()
+	~PeakTypeValueSampler()
 	{}
 
 	void updateValue() override
@@ -218,11 +218,11 @@ private:
 	float alpha = 0.9;
 };
 
-class MultiBandPeakSampler
+class MultiBandMaxDetector
 {
 
 public:
-	MultiBandPeakSampler(int numCh)
+	MultiBandMaxDetector(int numCh)
 	{
 		for (int ch = 0; ch < numCh; ch++)
 		{
@@ -235,7 +235,7 @@ public:
 		}
 	}
 
-	~MultiBandPeakSampler()
+	~MultiBandMaxDetector()
 	{
 		auxBuffer.setSize(0, 0);
 	}

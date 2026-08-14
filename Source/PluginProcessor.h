@@ -50,7 +50,7 @@ public:
     Atomic<float> envelope[2];
     Atomic<float> RMS[2];
     Atomic<float> threshPeak;
-    MultiBandPeakSampler multiBandSampler;
+    MultiBandMaxDetector multiBandDetector;
 
 private:
 

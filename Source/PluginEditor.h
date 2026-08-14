@@ -23,15 +23,21 @@ private:
 
     AudioProcessorValueTreeState& valueTree;
 
-    StereoVUMeter   envMeterComponent;
-    ThreshMeter       peakMeterComponent;
+    MultiChannelPeakMeter   envMeterComponent;
+    MultiChannelPeakMeter   multiBandMeterComponent;
+    ThreshMeter             peakMeterComponent;
+
     Slider          RTSlider;
     Slider          PRTSlider;
     Slider          threshSlider;
+    Slider          resSlider;
+    Slider          cutoffSlider;
 
     std::unique_ptr<SliderAttachment> RTAttachment;
     std::unique_ptr<SliderAttachment> PRTAttachment;
     std::unique_ptr<SliderAttachment> threshAttachment;
+    std::unique_ptr<SliderAttachment> resAttachment;
+    std::unique_ptr<SliderAttachment> cutoffAttachment;
 
     void parameterChanged(const String& paramID, float newValue) override;
 

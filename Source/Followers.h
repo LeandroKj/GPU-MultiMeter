@@ -1,6 +1,7 @@
 #pragma once
 
 #include <JuceHeader.h>
+#include "Filters.h"
 
 class RMSFollower
 {
@@ -147,7 +148,7 @@ public:
 		observedValue = &target;
 	}
 
-	T getValue() {
+	T getAndUpdateValue() {
 		if (observedValue == nullptr) return 0.0f;
 		auto snap = observedValue->get();
 		updateValue();
@@ -171,7 +172,7 @@ public:
 
 protected:
 
-	Atomic<T>* observedValue;
+	Atomic<T>* observedValue = nullptr;
 	float FPS = 60;
 
 private:
@@ -215,4 +216,79 @@ public:
 
 private:
 	float alpha = 0.9;
+};
+
+class MultiBandPeakSampler
+{
+
+public:
+	MultiBandPeakSampler(int numCh)
+	{
+		for (int ch = 0; ch < numCh; ch++)
+		{
+			float freq = pow(2.0f, ch);
+			filters.emplace_back(std::make_unique<SimpleFilter>(
+				1
+				, dsp::StateVariableFilter::Parameters<float>::Type::bandPass
+				, 50.0f));
+			envelopes.emplace_back();
+		}
+	}
+
+	~MultiBandPeakSampler()
+	{
+		auxBuffer.setSize(0, 0);
+	}
+
+	void prepareToPlay(double sampleRate, int samplesPerBlock)
+	{
+		auxBuffer.setSize(1, samplesPerBlock);
+
+		float logLow = log2(20.0f);
+		float logHi = log2(20000.0f);
+		for (int ch = 0; ch < filters.size(); ch++)
+		{
+			float exp = logLow + (ch) * (logHi-logLow)/ (filters.size() - 1);
+			float freq = pow(2.0f, exp);
+			filters[ch]->prepareToPlay(sampleRate, samplesPerBlock, freq);
+		}
+	}
+
+	void releaseResources()
+	{
+		auxBuffer.setSize(0, 0);
+	}
+
+	void processMonoBlock(AudioBuffer<float>& monoBuffer)
+	{
+		if (monoBuffer.getNumChannels() <= 0) { jassertfalse; return; }
+
+		auto numSamples = monoBuffer.getNumSamples();
+
+		auto bufferData = monoBuffer.getArrayOfReadPointers();
+		auto auxData = auxBuffer.getArrayOfWritePointers();
+
+		if (numSamples > auxBuffer.getNumSamples())
+		{
+			auxBuffer.setSize(1, 2 * auxBuffer.getNumSamples()); 
+		}
+
+		for (int band = 0; band < filters.size(); band++)
+		{
+			auxBuffer.copyFrom(0, 0, bufferData[0], numSamples);
+			filters[band]->processBlock(auxBuffer);
+			envelopes[band].set(jmax(auxBuffer.getMagnitude(0, 0, numSamples), envelopes[band].get()));
+		}
+	}
+
+	std::vector<Atomic<float>>& getValuesVector()
+	{
+		return envelopes;
+	}
+
+private:
+	std::vector<std::unique_ptr<SimpleFilter>>	filters;
+	std::vector<Atomic<float>>	envelopes;
+
+	AudioBuffer<float> auxBuffer;
 };

@@ -5,6 +5,10 @@
 MultiMeterAudioProcessor::MultiMeterAudioProcessor()
     : parameters(*this, nullptr, "MultiMeter", Parameters::createrParameterLayout())
     , peakDetectionThreshold(0.7)
+    , bandPass(getMainBusNumOutputChannels()
+        , dsp::StateVariableFilter::Parameters<float>::Type::bandPass
+        , Parameters::defaultResonance)
+    , multiBandSampler(16)
 {
     Parameters::addListenerToAllParameters(parameters, this);
 
@@ -83,36 +87,39 @@ void MultiMeterAudioProcessor::changeProgramName (int index, const juce::String&
 void MultiMeterAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
     auxRMSBuffer.setSize(2, samplesPerBlock);
-    dsp::ProcessSpec spec;
-    spec.maximumBlockSize = samplesPerBlock;
-    spec.sampleRate = sampleRate;
-    spec.numChannels = getMainBusNumOutputChannels();
-
-    stateVariableFilter.reset();
-    stateVariableFilter.prepare(spec);
-    stateVariableFilter.state->type = dsp::StateVariableFilter::Parameters<float>::Type::bandPass;
-    stateVariableFilter.state->setCutOffFrequency(spec.sampleRate, 1000.0f, 1.0f / sqrt(2.0f));
+    monoCopyBuffer.setSize(1, samplesPerBlock);
+    bandPass.prepareToPlay(sampleRate, samplesPerBlock, 1000.0f);
+    multiBandSampler.prepareToPlay(sampleRate, samplesPerBlock);
+    
 }
 
 void MultiMeterAudioProcessor::releaseResources()
 {
     auxRMSBuffer.setSize(0, 0);
+    monoCopyBuffer.setSize(0, 0);
+    multiBandSampler.releaseResources();
 }
 
 void MultiMeterAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiMessages)
 {
     juce::ScopedNoDenormals noDenormals;
-    auto totalNumInputChannels  = getTotalNumInputChannels();
-    auto totalNumOutputChannels = getTotalNumOutputChannels();
 
     auto numCh = buffer.getNumChannels();
     auto numSamples = buffer.getNumSamples();
 
+    auto bufferData = buffer.getArrayOfReadPointers();
+
+    //Metering
+
     if (buffer.getMagnitude(0, numSamples) > peakDetectionThreshold) { threshPeak.set(1.0f); }
 
     auxRMSBuffer.clear();
+    monoCopyBuffer.clear();
+
     for (int ch = 0; ch < numCh; ch++)
     {
+        monoCopyBuffer.addFrom(0, 0, bufferData[ch], numSamples);
+
         envelope[ch].set(jmax(buffer.getMagnitude(ch, 0, numSamples), envelope[ch].get()));
 
         auxRMSBuffer.copyFrom(ch, 0, buffer, ch, 0,numSamples);
@@ -120,9 +127,12 @@ void MultiMeterAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
         RMS[ch].set(jmax(rmsFollower.getCalculatedValues(ch), RMS[ch].get()));
     }
 
-    dsp::AudioBlock<float> filterBlock(buffer);
+    monoCopyBuffer.applyGain(1.0f / numCh);
+    multiBandSampler.processMonoBlock(monoCopyBuffer);
 
-    stateVariableFilter.process(dsp::ProcessContextReplacing<float>(filterBlock));
+
+    //Processing
+    //bandPass.processBlock(buffer);
 
 }
 
@@ -158,6 +168,16 @@ void MultiMeterAudioProcessor::parameterChanged(const String& paramID, float new
     if (paramID == "THRESH")
     {
         peakDetectionThreshold = Decibels::decibelsToGain(newValue);
+    }
+
+    if (paramID == "RES")
+    {
+        bandPass.setResonance(newValue);
+    }
+
+    if (paramID == "CUTOFF")
+    {
+        bandPass.setFrequencyHz(newValue);
     }
 
 }

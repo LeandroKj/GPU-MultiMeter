@@ -1,6 +1,7 @@
 #pragma once
 #include <JuceHeader.h>
 #include <vector>
+#include <cstdarg>
 #include "Followers.h"
 
 #define DB_FLOOR    -48.0f
@@ -34,6 +35,13 @@ public:
     }
 
 protected:
+
+    T getAndUpdateValue(unsigned int ch)
+    {
+        jassert(ch < samplers.size());
+        return samplers[ch]->getAndUpdateValue();
+    }
+
     std::vector<std::unique_ptr<ValueSampler<T>>> samplers;
 };
 
@@ -69,80 +77,9 @@ protected:
         samplers.push_back(std::make_unique<PeakValueSampler>(fps, rt));
     }
 
-    float getAndUpdateValue(unsigned int ch)
-    {
-        jassert(ch < samplers.size());
-        return samplers[ch]->getValue();
-    }
-
 private:
     using Meter::samplers;
     
-};
-
-class StereoVUMeter : public PeakTypeMeter
-{
-public:
-    StereoVUMeter(float fps, float rt)
-    {
-        addPeakSampler(fps, rt);
-        addPeakSampler(fps, rt);
-    }
-
-    ~StereoVUMeter()
-    {
-    }
-
-    void paintChannel(const int ch, Graphics& g)
-    {
-
-        if (ch >= 2) { return; }
-
-        float value = getAndUpdateValue(ch);
-
-        auto peak = Decibels::gainToDecibels(value);
-
-        auto barHeight = jmap(peak, DB_FLOOR, 0.0f, 0.0f, H - 2.0f);
-        barHeight = jlimit(0.0f, H - 2.0f, barHeight);
-
-        auto topColour = peak >= 0.0f ? Colours::red : Colours::yellow;
-        ColourGradient filler = ColourGradient(
-            Colours::blue, 0, H,
-            topColour, 0, 0,
-            false);
-
-        filler.addColour(0.81, Colours::green);
-
-        g.setGradientFill(filler);
-        
-        g.fillRect(1.0f + ch * (barWidth), H - 1.0f - barHeight, barWidth, barHeight);
-
-    }
-
-    void paint(Graphics& g) override
-    {
-
-        W = getWidth();
-        H = getHeight();
-
-        barWidth = W / 2.0f - 1.0f;
-
-        g.fillAll(Colours::black);
-
-        g.setColour(Colours::grey);
-        g.drawRect(0, 0, W, H, 1);
-
-        paintChannel(0, g);
-        paintChannel(1, g);
-
-    }
-
-private:
-
-    int W, H;
-    float barWidth = 1.0f;
-
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(StereoVUMeter)
 };
 
 
@@ -182,11 +119,6 @@ public:
 
     }
 
-    void connectTo(Atomic<float>& target)
-    {
-        connectChannel(0, target);
-    }
-
 private:
 
     int W, H;
@@ -196,19 +128,85 @@ private:
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ThreshMeter)
 };
 
-class MultiBandMeter : public Component
+class MultiChannelPeakMeter : public PeakTypeMeter
 {
 
 public:
-    MultiBandMeter()
+    MultiChannelPeakMeter(unsigned int numCh, float fps, float rt)
+        : numChannels(numCh)
+    {
+        for (int ch = 0; ch < numCh; ch++)
+        {
+            addPeakSampler(fps, rt);
+        }
+    }
+
+    ~MultiChannelPeakMeter()
     {}
 
-    ~MultiBandMeter()
-    {}
 
-    void prepareToPlay(double sr, int samplesPerBlock)
-    {}
+    void paint(Graphics& g) override
+    {
+
+        W = getWidth();
+        H = getHeight();
+
+        barWidth = (W - (2.0f * margin)) / numChannels;
+
+        g.fillAll(Colours::black);
+
+        g.setColour(Colours::grey);
+        g.drawRect(0, 0, W, H, 1);
+
+        for (int ch = 0; ch < numChannels; ch++)
+        {
+            paintChannel(ch, g);
+        }
+
+    }
+
+    void connectToVector(std::vector<Atomic<float>>& targets)
+    {
+        for (int ch = 0; ch < numChannels && ch < targets.size(); ch++)
+        {
+            connectChannel(ch, targets[ch]);
+            //Questa cosa è bruttissima non ha senso va sistemata
+            //Non vedo perchè io non possa passare targets[ch] da solo
+        }
+    }
 
 private:
 
+    void paintChannel(const int ch, Graphics& g)
+    {
+
+        if (ch >= numChannels) { return; }
+
+        float value = getAndUpdateValue(ch);
+
+        auto peak = Decibels::gainToDecibels(value);
+
+        auto barHeight = jmap(peak, DB_FLOOR, 0.0f, 0.0f, H - 2.0f);
+        barHeight = jlimit(0.0f, H - 2.0f, barHeight);
+
+        auto topColour = peak >= 0.0f ? Colours::red : Colours::yellow;
+        ColourGradient filler = ColourGradient(
+            Colours::blue, 0, H,
+            topColour, 0, 0,
+            false);
+
+        filler.addColour(0.81, Colours::green);
+
+        g.setGradientFill(filler);
+
+        g.fillRect(margin + ch * (barWidth), H - margin - barHeight, barWidth, barHeight);
+
+    }
+
+    unsigned int W, H;
+    float margin = 2.0f;
+    float barWidth = 1.0f;
+    unsigned int numChannels = 1;
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(MultiChannelPeakMeter)
 };

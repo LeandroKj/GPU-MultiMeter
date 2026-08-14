@@ -3,6 +3,7 @@
 #include <JuceHeader.h>
 #include "PluginParameters.h"
 #include "Followers.h"
+#include "Filters.h"
 
 //==============================================================================
 class MultiMeterAudioProcessor  : public juce::AudioProcessor, public AudioProcessorValueTreeState::Listener
@@ -49,16 +50,18 @@ public:
     Atomic<float> envelope[2];
     Atomic<float> RMS[2];
     Atomic<float> threshPeak;
+    MultiBandPeakSampler multiBandSampler;
 
 private:
 
-    dsp::ProcessorDuplicator<dsp::StateVariableFilter::Filter<float>, dsp::StateVariableFilter::Parameters<float>> stateVariableFilter;
+    SimpleFilter bandPass;
 
     StereoRMSCalculator rmsFollower;
 
     AudioProcessorValueTreeState parameters;
 
     AudioBuffer<float> auxRMSBuffer;
+    AudioBuffer<float> monoCopyBuffer;
 
     float peakDetectionThreshold;
 

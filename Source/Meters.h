@@ -170,8 +170,6 @@ public:
         for (int ch = 0; ch < numChannels && ch < targets.size(); ch++)
         {
             connectChannel(ch, targets[ch]);
-            //Questa cosa è bruttissima non ha senso va sistemata
-            //Non vedo perchè io non possa passare targets[ch] da solo
         }
     }
 

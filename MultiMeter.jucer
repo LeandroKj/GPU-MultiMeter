@@ -2,86 +2,841 @@
 
 <JUCERPROJECT id="ctlNAR" name="MultiMeter" projectType="audioplug" useAppConfig="0"
               jucerFormatVersion="1" pluginChannelConfigs="{2,2}" pluginManufacturer="LeaPlugins"
-              headerPath="..\..\Dependencies\GLFW\include&#10;..\..\Dependencies\GLEW\include">
+              headerPath="..\..\Dependencies\GLFW\include&#10;..\..\Dependencies\GLEW\include&#10;..\..\Dependencies\vendor">
   <MAINGROUP id="ToBvl5" name="MultiMeter">
     <GROUP id="{E9BFF612-867C-E6A2-A77D-550377E7C835}" name="Dependencies">
       <GROUP id="{F646E774-24B6-1DCF-D22F-0B70F573744E}" name="GLEW">
         <GROUP id="{C6351EF2-2F7E-3C8B-9502-F42B022CDC6F}" name="bin">
           <GROUP id="{54C42BCD-AC47-B279-5EA5-3F79B8385B28}" name="Release">
             <GROUP id="{ED6AD2B3-C09D-C4C7-A845-50A65D91D584}" name="Win32">
-              <FILE id="hgsMsR" name="glew32.dll" compile="0" resource="1" file="Dependencies/GLEW/bin/Release/Win32/glew32.dll"/>
-              <FILE id="yLDG8r" name="glewinfo.exe" compile="0" resource="1" file="Dependencies/GLEW/bin/Release/Win32/glewinfo.exe"/>
-              <FILE id="esSngs" name="visualinfo.exe" compile="0" resource="1" file="Dependencies/GLEW/bin/Release/Win32/visualinfo.exe"/>
+              <FILE id="nZpOMA" name="glew32.dll" compile="0" resource="1" file="Dependencies/GLEW/bin/Release/Win32/glew32.dll"/>
+              <FILE id="o9Z0AF" name="glewinfo.exe" compile="0" resource="1" file="Dependencies/GLEW/bin/Release/Win32/glewinfo.exe"/>
+              <FILE id="pOCKRp" name="visualinfo.exe" compile="0" resource="1" file="Dependencies/GLEW/bin/Release/Win32/visualinfo.exe"/>
             </GROUP>
             <GROUP id="{8E73F0A8-1292-0871-4435-03E91F308586}" name="x64">
-              <FILE id="Ylauye" name="glew32.dll" compile="0" resource="1" file="Dependencies/GLEW/bin/Release/x64/glew32.dll"/>
-              <FILE id="KLozh2" name="glewinfo.exe" compile="0" resource="1" file="Dependencies/GLEW/bin/Release/x64/glewinfo.exe"/>
-              <FILE id="Efqw5G" name="visualinfo.exe" compile="0" resource="1" file="Dependencies/GLEW/bin/Release/x64/visualinfo.exe"/>
+              <FILE id="AohPG1" name="glew32.dll" compile="0" resource="1" file="Dependencies/GLEW/bin/Release/x64/glew32.dll"/>
+              <FILE id="EfDoQe" name="glewinfo.exe" compile="0" resource="1" file="Dependencies/GLEW/bin/Release/x64/glewinfo.exe"/>
+              <FILE id="gp0cMV" name="visualinfo.exe" compile="0" resource="1" file="Dependencies/GLEW/bin/Release/x64/visualinfo.exe"/>
             </GROUP>
           </GROUP>
         </GROUP>
         <GROUP id="{5E2F60A1-BF88-01AA-BFAF-33E89BACDBA1}" name="doc">
-          <FILE id="CJQjZh" name="advanced.html" compile="0" resource="1" file="Dependencies/GLEW/doc/advanced.html"/>
-          <FILE id="ezGYpL" name="basic.html" compile="0" resource="1" file="Dependencies/GLEW/doc/basic.html"/>
-          <FILE id="GJOI9A" name="build.html" compile="0" resource="1" file="Dependencies/GLEW/doc/build.html"/>
-          <FILE id="cCJknV" name="credits.html" compile="0" resource="1" file="Dependencies/GLEW/doc/credits.html"/>
-          <FILE id="bQarvU" name="eglew.html" compile="0" resource="1" file="Dependencies/GLEW/doc/eglew.html"/>
-          <FILE id="rqaXZv" name="github.png" compile="0" resource="1" file="Dependencies/GLEW/doc/github.png"/>
-          <FILE id="L1m20u" name="glew.css" compile="0" resource="1" file="Dependencies/GLEW/doc/glew.css"/>
-          <FILE id="b4tL16" name="glew.html" compile="0" resource="1" file="Dependencies/GLEW/doc/glew.html"/>
-          <FILE id="VFLR32" name="glew.png" compile="0" resource="1" file="Dependencies/GLEW/doc/glew.png"/>
-          <FILE id="SvnIm8" name="glew.txt" compile="0" resource="1" file="Dependencies/GLEW/doc/glew.txt"/>
-          <FILE id="JlXNF0" name="glxew.html" compile="0" resource="1" file="Dependencies/GLEW/doc/glxew.html"/>
-          <FILE id="N7Pq85" name="gpl.txt" compile="0" resource="1" file="Dependencies/GLEW/doc/gpl.txt"/>
-          <FILE id="WCjx8X" name="index.html" compile="0" resource="1" file="Dependencies/GLEW/doc/index.html"/>
-          <FILE id="MZaJq7" name="install.html" compile="0" resource="1" file="Dependencies/GLEW/doc/install.html"/>
-          <FILE id="iN3AZb" name="khronos.txt" compile="0" resource="1" file="Dependencies/GLEW/doc/khronos.txt"/>
-          <FILE id="kZEBiX" name="log.html" compile="0" resource="1" file="Dependencies/GLEW/doc/log.html"/>
-          <FILE id="NIxFWb" name="mesa.txt" compile="0" resource="1" file="Dependencies/GLEW/doc/mesa.txt"/>
-          <FILE id="hvsWi3" name="new.png" compile="0" resource="1" file="Dependencies/GLEW/doc/new.png"/>
-          <FILE id="V9plsy" name="ogl_sm.jpg" compile="0" resource="1" file="Dependencies/GLEW/doc/ogl_sm.jpg"/>
-          <FILE id="sMgTGI" name="wglew.html" compile="0" resource="1" file="Dependencies/GLEW/doc/wglew.html"/>
+          <FILE id="ODBJfS" name="advanced.html" compile="0" resource="1" file="Dependencies/GLEW/doc/advanced.html"/>
+          <FILE id="so8hM8" name="basic.html" compile="0" resource="1" file="Dependencies/GLEW/doc/basic.html"/>
+          <FILE id="q46auq" name="build.html" compile="0" resource="1" file="Dependencies/GLEW/doc/build.html"/>
+          <FILE id="MSYytX" name="credits.html" compile="0" resource="1" file="Dependencies/GLEW/doc/credits.html"/>
+          <FILE id="SfJ6T1" name="eglew.html" compile="0" resource="1" file="Dependencies/GLEW/doc/eglew.html"/>
+          <FILE id="F55E4T" name="github.png" compile="0" resource="1" file="Dependencies/GLEW/doc/github.png"/>
+          <FILE id="OCo5wy" name="glew.css" compile="0" resource="1" file="Dependencies/GLEW/doc/glew.css"/>
+          <FILE id="gpxuwh" name="glew.html" compile="0" resource="1" file="Dependencies/GLEW/doc/glew.html"/>
+          <FILE id="ssHLNF" name="glew.png" compile="0" resource="1" file="Dependencies/GLEW/doc/glew.png"/>
+          <FILE id="JNTa2n" name="glew.txt" compile="0" resource="1" file="Dependencies/GLEW/doc/glew.txt"/>
+          <FILE id="uHb7gT" name="glxew.html" compile="0" resource="1" file="Dependencies/GLEW/doc/glxew.html"/>
+          <FILE id="h1SCYU" name="gpl.txt" compile="0" resource="1" file="Dependencies/GLEW/doc/gpl.txt"/>
+          <FILE id="yb2h3N" name="index.html" compile="0" resource="1" file="Dependencies/GLEW/doc/index.html"/>
+          <FILE id="RnxzHZ" name="install.html" compile="0" resource="1" file="Dependencies/GLEW/doc/install.html"/>
+          <FILE id="Z9HmNF" name="khronos.txt" compile="0" resource="1" file="Dependencies/GLEW/doc/khronos.txt"/>
+          <FILE id="QyS2Gk" name="log.html" compile="0" resource="1" file="Dependencies/GLEW/doc/log.html"/>
+          <FILE id="uwRx9t" name="mesa.txt" compile="0" resource="1" file="Dependencies/GLEW/doc/mesa.txt"/>
+          <FILE id="TpOQ9C" name="new.png" compile="0" resource="1" file="Dependencies/GLEW/doc/new.png"/>
+          <FILE id="IvJL3L" name="ogl_sm.jpg" compile="0" resource="1" file="Dependencies/GLEW/doc/ogl_sm.jpg"/>
+          <FILE id="kHAHUo" name="wglew.html" compile="0" resource="1" file="Dependencies/GLEW/doc/wglew.html"/>
         </GROUP>
         <GROUP id="{033DFEFD-77E1-0832-9C20-982A09D1368F}" name="include">
           <GROUP id="{FD01EFD9-56C3-692C-B0DB-3E3E9C211B42}" name="GL">
-            <FILE id="Lj4m5a" name="eglew.h" compile="0" resource="0" file="Dependencies/GLEW/include/GL/eglew.h"/>
-            <FILE id="TGZvTV" name="glew.h" compile="0" resource="0" file="Dependencies/GLEW/include/GL/glew.h"/>
-            <FILE id="JqulvR" name="glxew.h" compile="0" resource="0" file="Dependencies/GLEW/include/GL/glxew.h"/>
-            <FILE id="yIrS2c" name="wglew.h" compile="0" resource="0" file="Dependencies/GLEW/include/GL/wglew.h"/>
+            <FILE id="WWRmXp" name="eglew.h" compile="0" resource="0" file="Dependencies/GLEW/include/GL/eglew.h"/>
+            <FILE id="Lte6oD" name="glew.h" compile="0" resource="0" file="Dependencies/GLEW/include/GL/glew.h"/>
+            <FILE id="jiWJoU" name="glxew.h" compile="0" resource="0" file="Dependencies/GLEW/include/GL/glxew.h"/>
+            <FILE id="Rh9rqg" name="wglew.h" compile="0" resource="0" file="Dependencies/GLEW/include/GL/wglew.h"/>
           </GROUP>
         </GROUP>
         <GROUP id="{B9B855BA-50E0-9354-5E29-EC4E9B0EACF5}" name="lib">
           <GROUP id="{7B8F2599-3499-D100-41F6-2EB1A29D63D5}" name="Release">
             <GROUP id="{C5B75A22-29DB-3370-D3E6-DA827FE2D1CE}" name="Win32">
-              <FILE id="dJrE7h" name="glew32.lib" compile="0" resource="1" file="Dependencies/GLEW/lib/Release/Win32/glew32.lib"/>
-              <FILE id="NhHCMo" name="glew32s.lib" compile="0" resource="1" file="Dependencies/GLEW/lib/Release/Win32/glew32s.lib"/>
+              <FILE id="fTXaFg" name="glew32.lib" compile="0" resource="1" file="Dependencies/GLEW/lib/Release/Win32/glew32.lib"/>
+              <FILE id="KVrqbJ" name="glew32s.lib" compile="0" resource="1" file="Dependencies/GLEW/lib/Release/Win32/glew32s.lib"/>
             </GROUP>
             <GROUP id="{8A6FD2E4-9518-1B32-C598-4BC4858E6E78}" name="x64">
-              <FILE id="aFUNc7" name="glew32.lib" compile="0" resource="1" file="Dependencies/GLEW/lib/Release/x64/glew32.lib"/>
-              <FILE id="zp5I5z" name="glew32s.lib" compile="0" resource="1" file="Dependencies/GLEW/lib/Release/x64/glew32s.lib"/>
+              <FILE id="SVNrnE" name="glew32.lib" compile="0" resource="1" file="Dependencies/GLEW/lib/Release/x64/glew32.lib"/>
+              <FILE id="QNddnd" name="glew32s.lib" compile="0" resource="1" file="Dependencies/GLEW/lib/Release/x64/glew32s.lib"/>
             </GROUP>
           </GROUP>
         </GROUP>
-        <FILE id="D1O5tb" name="LICENSE.txt" compile="0" resource="1" file="Dependencies/GLEW/LICENSE.txt"/>
+        <FILE id="ZzramO" name="LICENSE.txt" compile="0" resource="1" file="Dependencies/GLEW/LICENSE.txt"/>
       </GROUP>
       <GROUP id="{E68DF404-1E9E-EF62-1FEA-94E8B3F039E5}" name="GLFW">
         <GROUP id="{F1F6D42A-FC4D-A4FA-E98B-FDF4F475F0D3}" name="include">
           <GROUP id="{73BD2998-EA3B-85DC-3E90-A3E6D8F9508B}" name="GLFW">
-            <FILE id="uR0wJB" name="glfw3.h" compile="0" resource="0" file="Dependencies/GLFW/include/GLFW/glfw3.h"/>
-            <FILE id="m95cl0" name="glfw3native.h" compile="0" resource="0" file="Dependencies/GLFW/include/GLFW/glfw3native.h"/>
+            <FILE id="mQO5iZ" name="glfw3.h" compile="0" resource="0" file="Dependencies/GLFW/include/GLFW/glfw3.h"/>
+            <FILE id="e4hkQF" name="glfw3native.h" compile="0" resource="0" file="Dependencies/GLFW/include/GLFW/glfw3native.h"/>
           </GROUP>
         </GROUP>
         <GROUP id="{D6AF2686-7023-D684-6736-24E9C49D830D}" name="lib-vc2022">
-          <FILE id="vHeF13" name="glfw3.lib" compile="0" resource="1" file="Dependencies/GLFW/lib-vc2022/glfw3.lib"/>
-          <FILE id="YyV8z2" name="glfw3_mt.lib" compile="0" resource="1" file="Dependencies/GLFW/lib-vc2022/glfw3_mt.lib"/>
+          <FILE id="Cw6msz" name="glfw3.lib" compile="0" resource="1" file="Dependencies/GLFW/lib-vc2022/glfw3.lib"/>
+          <FILE id="z18LCM" name="glfw3_mt.lib" compile="0" resource="1" file="Dependencies/GLFW/lib-vc2022/glfw3_mt.lib"/>
+        </GROUP>
+      </GROUP>
+      <GROUP id="{030C3DAA-8B20-B9D1-264A-7CFD2E216AB8}" name="vendor">
+        <GROUP id="{FFAEC7E3-800A-D817-4C0A-66F4E920F108}" name="glm">
+          <GROUP id="{E3BD21AD-A7D3-F34C-98D6-68E935B8EDCB}" name="detail">
+            <FILE id="XtUh53" name="_features.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/detail/_features.hpp"/>
+            <FILE id="QVfX1W" name="_fixes.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/detail/_fixes.hpp"/>
+            <FILE id="gzOL4T" name="_noise.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/detail/_noise.hpp"/>
+            <FILE id="JrzuHW" name="_swizzle.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/detail/_swizzle.hpp"/>
+            <FILE id="HVC892" name="_swizzle_func.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/detail/_swizzle_func.hpp"/>
+            <FILE id="AO6cZ8" name="_vectorize.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/detail/_vectorize.hpp"/>
+            <FILE id="potPXQ" name="compute_common.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/detail/compute_common.hpp"/>
+            <FILE id="LvdC1V" name="compute_vector_decl.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/detail/compute_vector_decl.hpp"/>
+            <FILE id="GdvM65" name="compute_vector_relational.hpp" compile="0"
+                  resource="0" file="Dependencies/vendor/glm/detail/compute_vector_relational.hpp"/>
+            <FILE id="GtQNmj" name="func_common.inl" compile="0" resource="0" file="Dependencies/vendor/glm/detail/func_common.inl"/>
+            <FILE id="e34hii" name="func_common_simd.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/detail/func_common_simd.inl"/>
+            <FILE id="cqXs3T" name="func_exponential.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/detail/func_exponential.inl"/>
+            <FILE id="NnzFMU" name="func_exponential_simd.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/detail/func_exponential_simd.inl"/>
+            <FILE id="Eb3MYN" name="func_geometric.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/detail/func_geometric.inl"/>
+            <FILE id="ZdFPqT" name="func_geometric_simd.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/detail/func_geometric_simd.inl"/>
+            <FILE id="GZNkfk" name="func_integer.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/detail/func_integer.inl"/>
+            <FILE id="wk5Hcc" name="func_integer_simd.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/detail/func_integer_simd.inl"/>
+            <FILE id="Uc00xf" name="func_matrix.inl" compile="0" resource="0" file="Dependencies/vendor/glm/detail/func_matrix.inl"/>
+            <FILE id="QWpaH2" name="func_matrix_simd.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/detail/func_matrix_simd.inl"/>
+            <FILE id="o1rFuu" name="func_packing.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/detail/func_packing.inl"/>
+            <FILE id="eqxTr9" name="func_packing_simd.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/detail/func_packing_simd.inl"/>
+            <FILE id="QImrNS" name="func_trigonometric.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/detail/func_trigonometric.inl"/>
+            <FILE id="ee6TCn" name="func_trigonometric_simd.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/detail/func_trigonometric_simd.inl"/>
+            <FILE id="cHRc6z" name="func_vector_relational.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/detail/func_vector_relational.inl"/>
+            <FILE id="HJW7rC" name="func_vector_relational_simd.inl" compile="0"
+                  resource="0" file="Dependencies/vendor/glm/detail/func_vector_relational_simd.inl"/>
+            <FILE id="phVagz" name="glm.cpp" compile="1" resource="0" file="Dependencies/vendor/glm/detail/glm.cpp"/>
+            <FILE id="oZRDZ0" name="qualifier.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/detail/qualifier.hpp"/>
+            <FILE id="EcZgNZ" name="setup.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/detail/setup.hpp"/>
+            <FILE id="CPEbv8" name="type_float.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/detail/type_float.hpp"/>
+            <FILE id="rx7nMy" name="type_half.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/detail/type_half.hpp"/>
+            <FILE id="SuFrvL" name="type_half.inl" compile="0" resource="0" file="Dependencies/vendor/glm/detail/type_half.inl"/>
+            <FILE id="buT19e" name="type_mat2x2.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/detail/type_mat2x2.hpp"/>
+            <FILE id="L7LLRz" name="type_mat2x2.inl" compile="0" resource="0" file="Dependencies/vendor/glm/detail/type_mat2x2.inl"/>
+            <FILE id="XKbRGK" name="type_mat2x3.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/detail/type_mat2x3.hpp"/>
+            <FILE id="d2QKfB" name="type_mat2x3.inl" compile="0" resource="0" file="Dependencies/vendor/glm/detail/type_mat2x3.inl"/>
+            <FILE id="yZdtzx" name="type_mat2x4.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/detail/type_mat2x4.hpp"/>
+            <FILE id="R06AEH" name="type_mat2x4.inl" compile="0" resource="0" file="Dependencies/vendor/glm/detail/type_mat2x4.inl"/>
+            <FILE id="KY1Vdk" name="type_mat3x2.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/detail/type_mat3x2.hpp"/>
+            <FILE id="I926Kz" name="type_mat3x2.inl" compile="0" resource="0" file="Dependencies/vendor/glm/detail/type_mat3x2.inl"/>
+            <FILE id="YTVmJP" name="type_mat3x3.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/detail/type_mat3x3.hpp"/>
+            <FILE id="Mp2O5T" name="type_mat3x3.inl" compile="0" resource="0" file="Dependencies/vendor/glm/detail/type_mat3x3.inl"/>
+            <FILE id="C82ZTw" name="type_mat3x4.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/detail/type_mat3x4.hpp"/>
+            <FILE id="W7yZOq" name="type_mat3x4.inl" compile="0" resource="0" file="Dependencies/vendor/glm/detail/type_mat3x4.inl"/>
+            <FILE id="exWdLv" name="type_mat4x2.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/detail/type_mat4x2.hpp"/>
+            <FILE id="Z4m4X9" name="type_mat4x2.inl" compile="0" resource="0" file="Dependencies/vendor/glm/detail/type_mat4x2.inl"/>
+            <FILE id="q1KtZO" name="type_mat4x3.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/detail/type_mat4x3.hpp"/>
+            <FILE id="DH18i3" name="type_mat4x3.inl" compile="0" resource="0" file="Dependencies/vendor/glm/detail/type_mat4x3.inl"/>
+            <FILE id="GDWukF" name="type_mat4x4.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/detail/type_mat4x4.hpp"/>
+            <FILE id="J34SyK" name="type_mat4x4.inl" compile="0" resource="0" file="Dependencies/vendor/glm/detail/type_mat4x4.inl"/>
+            <FILE id="RKgoCz" name="type_mat4x4_simd.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/detail/type_mat4x4_simd.inl"/>
+            <FILE id="mk5ABU" name="type_quat.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/detail/type_quat.hpp"/>
+            <FILE id="NDd2tJ" name="type_quat.inl" compile="0" resource="0" file="Dependencies/vendor/glm/detail/type_quat.inl"/>
+            <FILE id="DUQk5I" name="type_quat_simd.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/detail/type_quat_simd.inl"/>
+            <FILE id="uMK1bM" name="type_vec_simd.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/detail/type_vec_simd.inl"/>
+            <FILE id="NEeBPd" name="type_vec1.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/detail/type_vec1.hpp"/>
+            <FILE id="nFBOxS" name="type_vec1.inl" compile="0" resource="0" file="Dependencies/vendor/glm/detail/type_vec1.inl"/>
+            <FILE id="RIoV52" name="type_vec2.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/detail/type_vec2.hpp"/>
+            <FILE id="q6BeEh" name="type_vec2.inl" compile="0" resource="0" file="Dependencies/vendor/glm/detail/type_vec2.inl"/>
+            <FILE id="yxqcjq" name="type_vec3.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/detail/type_vec3.hpp"/>
+            <FILE id="bT9rmD" name="type_vec3.inl" compile="0" resource="0" file="Dependencies/vendor/glm/detail/type_vec3.inl"/>
+            <FILE id="rsGZy4" name="type_vec4.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/detail/type_vec4.hpp"/>
+            <FILE id="B7SVtX" name="type_vec4.inl" compile="0" resource="0" file="Dependencies/vendor/glm/detail/type_vec4.inl"/>
+          </GROUP>
+          <GROUP id="{58C02C9F-0951-783B-D582-10E8352E4874}" name="ext">
+            <FILE id="zEenUw" name="_matrix_vectorize.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/_matrix_vectorize.hpp"/>
+            <FILE id="gRpqad" name="matrix_clip_space.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_clip_space.hpp"/>
+            <FILE id="zOpp7C" name="matrix_clip_space.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_clip_space.inl"/>
+            <FILE id="Y6qvNS" name="matrix_common.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_common.hpp"/>
+            <FILE id="w1fpeF" name="matrix_common.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_common.inl"/>
+            <FILE id="Qrmzqw" name="matrix_double2x2.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_double2x2.hpp"/>
+            <FILE id="QCqJgS" name="matrix_double2x2_precision.hpp" compile="0"
+                  resource="0" file="Dependencies/vendor/glm/ext/matrix_double2x2_precision.hpp"/>
+            <FILE id="zI2D1C" name="matrix_double2x3.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_double2x3.hpp"/>
+            <FILE id="yXxbB5" name="matrix_double2x3_precision.hpp" compile="0"
+                  resource="0" file="Dependencies/vendor/glm/ext/matrix_double2x3_precision.hpp"/>
+            <FILE id="bkK65D" name="matrix_double2x4.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_double2x4.hpp"/>
+            <FILE id="GxvHVp" name="matrix_double2x4_precision.hpp" compile="0"
+                  resource="0" file="Dependencies/vendor/glm/ext/matrix_double2x4_precision.hpp"/>
+            <FILE id="K6Eyzo" name="matrix_double3x2.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_double3x2.hpp"/>
+            <FILE id="odGPyq" name="matrix_double3x2_precision.hpp" compile="0"
+                  resource="0" file="Dependencies/vendor/glm/ext/matrix_double3x2_precision.hpp"/>
+            <FILE id="mUzH3u" name="matrix_double3x3.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_double3x3.hpp"/>
+            <FILE id="rfrcWq" name="matrix_double3x3_precision.hpp" compile="0"
+                  resource="0" file="Dependencies/vendor/glm/ext/matrix_double3x3_precision.hpp"/>
+            <FILE id="PHZCWZ" name="matrix_double3x4.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_double3x4.hpp"/>
+            <FILE id="Ag08lY" name="matrix_double3x4_precision.hpp" compile="0"
+                  resource="0" file="Dependencies/vendor/glm/ext/matrix_double3x4_precision.hpp"/>
+            <FILE id="PBlY5m" name="matrix_double4x2.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_double4x2.hpp"/>
+            <FILE id="r9ql3s" name="matrix_double4x2_precision.hpp" compile="0"
+                  resource="0" file="Dependencies/vendor/glm/ext/matrix_double4x2_precision.hpp"/>
+            <FILE id="nz2oL2" name="matrix_double4x3.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_double4x3.hpp"/>
+            <FILE id="M0Vzxb" name="matrix_double4x3_precision.hpp" compile="0"
+                  resource="0" file="Dependencies/vendor/glm/ext/matrix_double4x3_precision.hpp"/>
+            <FILE id="hCxsAO" name="matrix_double4x4.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_double4x4.hpp"/>
+            <FILE id="qHfvoF" name="matrix_double4x4_precision.hpp" compile="0"
+                  resource="0" file="Dependencies/vendor/glm/ext/matrix_double4x4_precision.hpp"/>
+            <FILE id="fwVdt0" name="matrix_float2x2.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_float2x2.hpp"/>
+            <FILE id="UDoUsv" name="matrix_float2x2_precision.hpp" compile="0"
+                  resource="0" file="Dependencies/vendor/glm/ext/matrix_float2x2_precision.hpp"/>
+            <FILE id="pawOA1" name="matrix_float2x3.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_float2x3.hpp"/>
+            <FILE id="W2IUWQ" name="matrix_float2x3_precision.hpp" compile="0"
+                  resource="0" file="Dependencies/vendor/glm/ext/matrix_float2x3_precision.hpp"/>
+            <FILE id="dgFg2W" name="matrix_float2x4.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_float2x4.hpp"/>
+            <FILE id="Gonxh0" name="matrix_float2x4_precision.hpp" compile="0"
+                  resource="0" file="Dependencies/vendor/glm/ext/matrix_float2x4_precision.hpp"/>
+            <FILE id="lsi6IS" name="matrix_float3x2.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_float3x2.hpp"/>
+            <FILE id="Dpe39F" name="matrix_float3x2_precision.hpp" compile="0"
+                  resource="0" file="Dependencies/vendor/glm/ext/matrix_float3x2_precision.hpp"/>
+            <FILE id="NTBCFJ" name="matrix_float3x3.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_float3x3.hpp"/>
+            <FILE id="e8xhbK" name="matrix_float3x3_precision.hpp" compile="0"
+                  resource="0" file="Dependencies/vendor/glm/ext/matrix_float3x3_precision.hpp"/>
+            <FILE id="EhkHFx" name="matrix_float3x4.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_float3x4.hpp"/>
+            <FILE id="yRwWS5" name="matrix_float3x4_precision.hpp" compile="0"
+                  resource="0" file="Dependencies/vendor/glm/ext/matrix_float3x4_precision.hpp"/>
+            <FILE id="MXeNMI" name="matrix_float4x2.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_float4x2.hpp"/>
+            <FILE id="IQlDZe" name="matrix_float4x2_precision.hpp" compile="0"
+                  resource="0" file="Dependencies/vendor/glm/ext/matrix_float4x2_precision.hpp"/>
+            <FILE id="YSk2Vw" name="matrix_float4x3.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_float4x3.hpp"/>
+            <FILE id="RSgHI0" name="matrix_float4x3_precision.hpp" compile="0"
+                  resource="0" file="Dependencies/vendor/glm/ext/matrix_float4x3_precision.hpp"/>
+            <FILE id="hSURjK" name="matrix_float4x4.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_float4x4.hpp"/>
+            <FILE id="c7Jyr8" name="matrix_float4x4_precision.hpp" compile="0"
+                  resource="0" file="Dependencies/vendor/glm/ext/matrix_float4x4_precision.hpp"/>
+            <FILE id="ZESvnF" name="matrix_int2x2.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_int2x2.hpp"/>
+            <FILE id="jlS01p" name="matrix_int2x2_sized.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_int2x2_sized.hpp"/>
+            <FILE id="FRWp4w" name="matrix_int2x3.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_int2x3.hpp"/>
+            <FILE id="glRJVN" name="matrix_int2x3_sized.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_int2x3_sized.hpp"/>
+            <FILE id="Iw9vKy" name="matrix_int2x4.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_int2x4.hpp"/>
+            <FILE id="tBb8ZX" name="matrix_int2x4_sized.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_int2x4_sized.hpp"/>
+            <FILE id="AGTg15" name="matrix_int3x2.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_int3x2.hpp"/>
+            <FILE id="rKrjVw" name="matrix_int3x2_sized.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_int3x2_sized.hpp"/>
+            <FILE id="z6PrFe" name="matrix_int3x3.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_int3x3.hpp"/>
+            <FILE id="bLUJ4j" name="matrix_int3x3_sized.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_int3x3_sized.hpp"/>
+            <FILE id="nXpfBx" name="matrix_int3x4.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_int3x4.hpp"/>
+            <FILE id="SoIOgr" name="matrix_int3x4_sized.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_int3x4_sized.hpp"/>
+            <FILE id="a3kzpA" name="matrix_int4x2.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_int4x2.hpp"/>
+            <FILE id="iwmVcf" name="matrix_int4x2_sized.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_int4x2_sized.hpp"/>
+            <FILE id="enCdzM" name="matrix_int4x3.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_int4x3.hpp"/>
+            <FILE id="quOZFB" name="matrix_int4x3_sized.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_int4x3_sized.hpp"/>
+            <FILE id="rag2Ro" name="matrix_int4x4.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_int4x4.hpp"/>
+            <FILE id="k5S21h" name="matrix_int4x4_sized.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_int4x4_sized.hpp"/>
+            <FILE id="rdbZfc" name="matrix_integer.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_integer.hpp"/>
+            <FILE id="MTUZe9" name="matrix_integer.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_integer.inl"/>
+            <FILE id="U6iX5I" name="matrix_projection.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_projection.hpp"/>
+            <FILE id="gYdogP" name="matrix_projection.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_projection.inl"/>
+            <FILE id="Y6BLTW" name="matrix_relational.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_relational.hpp"/>
+            <FILE id="G64SbV" name="matrix_relational.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_relational.inl"/>
+            <FILE id="K07Gae" name="matrix_transform.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_transform.hpp"/>
+            <FILE id="mNoQHN" name="matrix_transform.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_transform.inl"/>
+            <FILE id="KNwTcn" name="matrix_uint2x2.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_uint2x2.hpp"/>
+            <FILE id="Dlzl7Q" name="matrix_uint2x2_sized.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_uint2x2_sized.hpp"/>
+            <FILE id="qEO5zS" name="matrix_uint2x3.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_uint2x3.hpp"/>
+            <FILE id="EagVIq" name="matrix_uint2x3_sized.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_uint2x3_sized.hpp"/>
+            <FILE id="OlwUIe" name="matrix_uint2x4.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_uint2x4.hpp"/>
+            <FILE id="Yc2QyK" name="matrix_uint2x4_sized.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_uint2x4_sized.hpp"/>
+            <FILE id="AC1i4m" name="matrix_uint3x2.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_uint3x2.hpp"/>
+            <FILE id="uVcDy9" name="matrix_uint3x2_sized.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_uint3x2_sized.hpp"/>
+            <FILE id="fRTg9T" name="matrix_uint3x3.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_uint3x3.hpp"/>
+            <FILE id="eY8JrP" name="matrix_uint3x3_sized.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_uint3x3_sized.hpp"/>
+            <FILE id="hEzcyx" name="matrix_uint3x4.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_uint3x4.hpp"/>
+            <FILE id="OQ6VKH" name="matrix_uint3x4_sized.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_uint3x4_sized.hpp"/>
+            <FILE id="jvab2s" name="matrix_uint4x2.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_uint4x2.hpp"/>
+            <FILE id="Fuf9vc" name="matrix_uint4x2_sized.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_uint4x2_sized.hpp"/>
+            <FILE id="V7QZhY" name="matrix_uint4x3.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_uint4x3.hpp"/>
+            <FILE id="vSicWc" name="matrix_uint4x3_sized.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_uint4x3_sized.hpp"/>
+            <FILE id="aKcGTa" name="matrix_uint4x4.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_uint4x4.hpp"/>
+            <FILE id="f8jDfx" name="matrix_uint4x4_sized.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/matrix_uint4x4_sized.hpp"/>
+            <FILE id="v82C7b" name="quaternion_common.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/quaternion_common.hpp"/>
+            <FILE id="Rsaf9W" name="quaternion_common.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/quaternion_common.inl"/>
+            <FILE id="bnlGGS" name="quaternion_common_simd.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/quaternion_common_simd.inl"/>
+            <FILE id="hQ7wv3" name="quaternion_double.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/quaternion_double.hpp"/>
+            <FILE id="wh07bO" name="quaternion_double_precision.hpp" compile="0"
+                  resource="0" file="Dependencies/vendor/glm/ext/quaternion_double_precision.hpp"/>
+            <FILE id="waYYJt" name="quaternion_exponential.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/quaternion_exponential.hpp"/>
+            <FILE id="NsnsFZ" name="quaternion_exponential.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/quaternion_exponential.inl"/>
+            <FILE id="hJgYZB" name="quaternion_float.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/quaternion_float.hpp"/>
+            <FILE id="a41tQh" name="quaternion_float_precision.hpp" compile="0"
+                  resource="0" file="Dependencies/vendor/glm/ext/quaternion_float_precision.hpp"/>
+            <FILE id="EtWw2G" name="quaternion_geometric.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/quaternion_geometric.hpp"/>
+            <FILE id="OaeMCZ" name="quaternion_geometric.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/quaternion_geometric.inl"/>
+            <FILE id="DIn04D" name="quaternion_relational.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/quaternion_relational.hpp"/>
+            <FILE id="ZgpDNI" name="quaternion_relational.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/quaternion_relational.inl"/>
+            <FILE id="zbuodL" name="quaternion_transform.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/quaternion_transform.hpp"/>
+            <FILE id="KwWjRN" name="quaternion_transform.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/quaternion_transform.inl"/>
+            <FILE id="cWWPRk" name="quaternion_trigonometric.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/quaternion_trigonometric.hpp"/>
+            <FILE id="tSj0pn" name="quaternion_trigonometric.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/quaternion_trigonometric.inl"/>
+            <FILE id="szDaUc" name="scalar_common.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/scalar_common.hpp"/>
+            <FILE id="VNx96b" name="scalar_common.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/scalar_common.inl"/>
+            <FILE id="yvMFwz" name="scalar_constants.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/scalar_constants.hpp"/>
+            <FILE id="piSDyM" name="scalar_constants.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/scalar_constants.inl"/>
+            <FILE id="BvLeKN" name="scalar_int_sized.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/scalar_int_sized.hpp"/>
+            <FILE id="lz5pZE" name="scalar_integer.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/scalar_integer.hpp"/>
+            <FILE id="zNAjpM" name="scalar_integer.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/scalar_integer.inl"/>
+            <FILE id="Hfm8Jl" name="scalar_packing.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/scalar_packing.hpp"/>
+            <FILE id="XNucB1" name="scalar_packing.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/scalar_packing.inl"/>
+            <FILE id="iJihwB" name="scalar_reciprocal.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/scalar_reciprocal.hpp"/>
+            <FILE id="dhqJTi" name="scalar_reciprocal.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/scalar_reciprocal.inl"/>
+            <FILE id="FZDQYH" name="scalar_relational.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/scalar_relational.hpp"/>
+            <FILE id="JqmspS" name="scalar_relational.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/scalar_relational.inl"/>
+            <FILE id="m3O6YS" name="scalar_uint_sized.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/scalar_uint_sized.hpp"/>
+            <FILE id="M5zYi1" name="scalar_ulp.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/ext/scalar_ulp.hpp"/>
+            <FILE id="WeQix5" name="scalar_ulp.inl" compile="0" resource="0" file="Dependencies/vendor/glm/ext/scalar_ulp.inl"/>
+            <FILE id="vLucTk" name="vector_bool1.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_bool1.hpp"/>
+            <FILE id="OssUO1" name="vector_bool1_precision.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_bool1_precision.hpp"/>
+            <FILE id="KpQDwv" name="vector_bool2.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_bool2.hpp"/>
+            <FILE id="gnYaci" name="vector_bool2_precision.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_bool2_precision.hpp"/>
+            <FILE id="XxHWBL" name="vector_bool3.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_bool3.hpp"/>
+            <FILE id="nlutPX" name="vector_bool3_precision.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_bool3_precision.hpp"/>
+            <FILE id="QnJawb" name="vector_bool4.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_bool4.hpp"/>
+            <FILE id="JmGU3D" name="vector_bool4_precision.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_bool4_precision.hpp"/>
+            <FILE id="QEmIqs" name="vector_common.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_common.hpp"/>
+            <FILE id="om9NT6" name="vector_common.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_common.inl"/>
+            <FILE id="qSqmN8" name="vector_double1.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_double1.hpp"/>
+            <FILE id="kZCQQi" name="vector_double1_precision.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_double1_precision.hpp"/>
+            <FILE id="uIxpZB" name="vector_double2.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_double2.hpp"/>
+            <FILE id="DV4sKp" name="vector_double2_precision.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_double2_precision.hpp"/>
+            <FILE id="mxfir9" name="vector_double3.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_double3.hpp"/>
+            <FILE id="XciPEM" name="vector_double3_precision.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_double3_precision.hpp"/>
+            <FILE id="KHBHbp" name="vector_double4.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_double4.hpp"/>
+            <FILE id="C1YkZU" name="vector_double4_precision.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_double4_precision.hpp"/>
+            <FILE id="CITT6X" name="vector_float1.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_float1.hpp"/>
+            <FILE id="SN8evd" name="vector_float1_precision.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_float1_precision.hpp"/>
+            <FILE id="SyJBlU" name="vector_float2.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_float2.hpp"/>
+            <FILE id="QLY29x" name="vector_float2_precision.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_float2_precision.hpp"/>
+            <FILE id="GmlzGX" name="vector_float3.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_float3.hpp"/>
+            <FILE id="EauxLA" name="vector_float3_precision.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_float3_precision.hpp"/>
+            <FILE id="MTZPJP" name="vector_float4.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_float4.hpp"/>
+            <FILE id="XF3ouA" name="vector_float4_precision.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_float4_precision.hpp"/>
+            <FILE id="k1Q3c9" name="vector_int1.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/ext/vector_int1.hpp"/>
+            <FILE id="kVGiuY" name="vector_int1_sized.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_int1_sized.hpp"/>
+            <FILE id="kJbydd" name="vector_int2.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/ext/vector_int2.hpp"/>
+            <FILE id="uTa3bY" name="vector_int2_sized.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_int2_sized.hpp"/>
+            <FILE id="zhJgkO" name="vector_int3.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/ext/vector_int3.hpp"/>
+            <FILE id="F2HCjn" name="vector_int3_sized.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_int3_sized.hpp"/>
+            <FILE id="naFNNl" name="vector_int4.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/ext/vector_int4.hpp"/>
+            <FILE id="uu0Gai" name="vector_int4_sized.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_int4_sized.hpp"/>
+            <FILE id="dmT3H0" name="vector_integer.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_integer.hpp"/>
+            <FILE id="WB1aRH" name="vector_integer.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_integer.inl"/>
+            <FILE id="wGHwXZ" name="vector_packing.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_packing.hpp"/>
+            <FILE id="w6STXR" name="vector_packing.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_packing.inl"/>
+            <FILE id="lNTKdr" name="vector_reciprocal.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_reciprocal.hpp"/>
+            <FILE id="w7CmId" name="vector_reciprocal.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_reciprocal.inl"/>
+            <FILE id="aWtAqK" name="vector_relational.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_relational.hpp"/>
+            <FILE id="RjeoTN" name="vector_relational.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_relational.inl"/>
+            <FILE id="EkNv4p" name="vector_uint1.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_uint1.hpp"/>
+            <FILE id="xQ0hed" name="vector_uint1_sized.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_uint1_sized.hpp"/>
+            <FILE id="AUNv8y" name="vector_uint2.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_uint2.hpp"/>
+            <FILE id="mvt5c0" name="vector_uint2_sized.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_uint2_sized.hpp"/>
+            <FILE id="H45qYZ" name="vector_uint3.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_uint3.hpp"/>
+            <FILE id="BtIPF2" name="vector_uint3_sized.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_uint3_sized.hpp"/>
+            <FILE id="SCxVPQ" name="vector_uint4.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_uint4.hpp"/>
+            <FILE id="S1bd6j" name="vector_uint4_sized.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/ext/vector_uint4_sized.hpp"/>
+            <FILE id="bFRrHt" name="vector_ulp.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/ext/vector_ulp.hpp"/>
+            <FILE id="bkqgGT" name="vector_ulp.inl" compile="0" resource="0" file="Dependencies/vendor/glm/ext/vector_ulp.inl"/>
+          </GROUP>
+          <GROUP id="{8EF3693C-23F4-D149-1AFE-5C4A9960C4E1}" name="gtc">
+            <FILE id="m1xqrR" name="bitfield.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtc/bitfield.hpp"/>
+            <FILE id="ZlqLVp" name="bitfield.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtc/bitfield.inl"/>
+            <FILE id="wie8Hv" name="color_space.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtc/color_space.hpp"/>
+            <FILE id="swsPmP" name="color_space.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtc/color_space.inl"/>
+            <FILE id="fjkahQ" name="constants.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtc/constants.hpp"/>
+            <FILE id="W2id8e" name="constants.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtc/constants.inl"/>
+            <FILE id="GKxstg" name="epsilon.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtc/epsilon.hpp"/>
+            <FILE id="Bh5UXR" name="epsilon.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtc/epsilon.inl"/>
+            <FILE id="vDGZiT" name="integer.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtc/integer.hpp"/>
+            <FILE id="oMVG6M" name="integer.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtc/integer.inl"/>
+            <FILE id="TVpu8h" name="matrix_access.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtc/matrix_access.hpp"/>
+            <FILE id="X31UD8" name="matrix_access.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtc/matrix_access.inl"/>
+            <FILE id="LA8CWT" name="matrix_integer.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtc/matrix_integer.hpp"/>
+            <FILE id="NbbR0v" name="matrix_inverse.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtc/matrix_inverse.hpp"/>
+            <FILE id="upAPfs" name="matrix_inverse.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtc/matrix_inverse.inl"/>
+            <FILE id="l0pm1I" name="matrix_transform.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtc/matrix_transform.hpp"/>
+            <FILE id="L5WgXx" name="matrix_transform.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtc/matrix_transform.inl"/>
+            <FILE id="edb2i1" name="noise.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtc/noise.hpp"/>
+            <FILE id="lBgIpt" name="noise.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtc/noise.inl"/>
+            <FILE id="Ey1SIV" name="packing.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtc/packing.hpp"/>
+            <FILE id="QIIo0V" name="packing.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtc/packing.inl"/>
+            <FILE id="nldxQx" name="quaternion.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtc/quaternion.hpp"/>
+            <FILE id="AuIOTo" name="quaternion.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtc/quaternion.inl"/>
+            <FILE id="C1ty2e" name="quaternion_simd.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtc/quaternion_simd.inl"/>
+            <FILE id="fwrYCn" name="random.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtc/random.hpp"/>
+            <FILE id="uyITbe" name="random.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtc/random.inl"/>
+            <FILE id="FPh3u7" name="reciprocal.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtc/reciprocal.hpp"/>
+            <FILE id="PKpRYw" name="round.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtc/round.hpp"/>
+            <FILE id="zr35fJ" name="round.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtc/round.inl"/>
+            <FILE id="yYJ3EJ" name="type_aligned.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtc/type_aligned.hpp"/>
+            <FILE id="RbFPnT" name="type_precision.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtc/type_precision.hpp"/>
+            <FILE id="tSws6Q" name="type_precision.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtc/type_precision.inl"/>
+            <FILE id="svse1B" name="type_ptr.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtc/type_ptr.hpp"/>
+            <FILE id="DNaKJH" name="type_ptr.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtc/type_ptr.inl"/>
+            <FILE id="jbLEAs" name="ulp.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtc/ulp.hpp"/>
+            <FILE id="nsCk9N" name="ulp.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtc/ulp.inl"/>
+            <FILE id="I0U6hy" name="vec1.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtc/vec1.hpp"/>
+          </GROUP>
+          <GROUP id="{C422DB34-015D-5C13-A09B-0FA5AA736E8D}" name="gtx">
+            <FILE id="iZMbAE" name="associated_min_max.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/associated_min_max.hpp"/>
+            <FILE id="T34FnQ" name="associated_min_max.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/associated_min_max.inl"/>
+            <FILE id="RcAijU" name="bit.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/bit.hpp"/>
+            <FILE id="tto9Hj" name="bit.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/bit.inl"/>
+            <FILE id="EPOjYR" name="closest_point.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/closest_point.hpp"/>
+            <FILE id="MqQoVS" name="closest_point.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/closest_point.inl"/>
+            <FILE id="QoYCU3" name="color_encoding.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/color_encoding.hpp"/>
+            <FILE id="SFqrmS" name="color_encoding.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/color_encoding.inl"/>
+            <FILE id="TvXMZl" name="color_space.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/color_space.hpp"/>
+            <FILE id="Yxfz9J" name="color_space.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/color_space.inl"/>
+            <FILE id="UPrWaA" name="color_space_YCoCg.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/color_space_YCoCg.hpp"/>
+            <FILE id="UpHaF6" name="color_space_YCoCg.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/color_space_YCoCg.inl"/>
+            <FILE id="pL8IN0" name="common.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/common.hpp"/>
+            <FILE id="CIumky" name="common.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/common.inl"/>
+            <FILE id="hp9tXN" name="compatibility.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/compatibility.hpp"/>
+            <FILE id="xmNuQG" name="compatibility.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/compatibility.inl"/>
+            <FILE id="v7Yykp" name="component_wise.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/component_wise.hpp"/>
+            <FILE id="Mw79jU" name="component_wise.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/component_wise.inl"/>
+            <FILE id="hCJtmx" name="dual_quaternion.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/dual_quaternion.hpp"/>
+            <FILE id="EbgVFn" name="dual_quaternion.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/dual_quaternion.inl"/>
+            <FILE id="KHbHRj" name="easing.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/easing.hpp"/>
+            <FILE id="NfiTZt" name="easing.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/easing.inl"/>
+            <FILE id="ciYb8b" name="euler_angles.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/euler_angles.hpp"/>
+            <FILE id="jHUF7t" name="euler_angles.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/euler_angles.inl"/>
+            <FILE id="E4K2Bv" name="extend.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/extend.hpp"/>
+            <FILE id="dgeyzS" name="extend.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/extend.inl"/>
+            <FILE id="iEc2L7" name="extended_min_max.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/extended_min_max.hpp"/>
+            <FILE id="cQECQi" name="extended_min_max.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/extended_min_max.inl"/>
+            <FILE id="BaKKgL" name="exterior_product.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/exterior_product.hpp"/>
+            <FILE id="Sejigu" name="exterior_product.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/exterior_product.inl"/>
+            <FILE id="ztxLXO" name="fast_exponential.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/fast_exponential.hpp"/>
+            <FILE id="NeifR3" name="fast_exponential.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/fast_exponential.inl"/>
+            <FILE id="OWbyT2" name="fast_square_root.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/fast_square_root.hpp"/>
+            <FILE id="lDWTn7" name="fast_square_root.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/fast_square_root.inl"/>
+            <FILE id="t0AkSd" name="fast_trigonometry.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/fast_trigonometry.hpp"/>
+            <FILE id="vyN08l" name="fast_trigonometry.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/fast_trigonometry.inl"/>
+            <FILE id="rptirf" name="float_normalize.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/float_normalize.inl"/>
+            <FILE id="YdgbwG" name="functions.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/functions.hpp"/>
+            <FILE id="u94ZfW" name="functions.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/functions.inl"/>
+            <FILE id="NnJ6EE" name="gradient_paint.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/gradient_paint.hpp"/>
+            <FILE id="yiVLAv" name="gradient_paint.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/gradient_paint.inl"/>
+            <FILE id="hn6V95" name="handed_coordinate_space.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/handed_coordinate_space.hpp"/>
+            <FILE id="qDbX3G" name="handed_coordinate_space.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/handed_coordinate_space.inl"/>
+            <FILE id="T6jqIz" name="hash.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/hash.hpp"/>
+            <FILE id="Hbiq8z" name="hash.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/hash.inl"/>
+            <FILE id="oLZaIt" name="integer.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/integer.hpp"/>
+            <FILE id="YZksKs" name="integer.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/integer.inl"/>
+            <FILE id="VipUDu" name="intersect.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/intersect.hpp"/>
+            <FILE id="MwtuFB" name="intersect.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/intersect.inl"/>
+            <FILE id="QfXzj3" name="io.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/io.hpp"/>
+            <FILE id="bU8wtT" name="io.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/io.inl"/>
+            <FILE id="Adc3LK" name="iteration.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/iteration.hpp"/>
+            <FILE id="z8Ba0D" name="iteration.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/iteration.inl"/>
+            <FILE id="iIBScH" name="log_base.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/log_base.hpp"/>
+            <FILE id="sax2YP" name="log_base.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/log_base.inl"/>
+            <FILE id="ZCyhCm" name="matrix_cross_product.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/matrix_cross_product.hpp"/>
+            <FILE id="ne9QVl" name="matrix_cross_product.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/matrix_cross_product.inl"/>
+            <FILE id="ENM9uK" name="matrix_decompose.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/matrix_decompose.hpp"/>
+            <FILE id="eITdIr" name="matrix_decompose.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/matrix_decompose.inl"/>
+            <FILE id="xVI58q" name="matrix_factorisation.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/matrix_factorisation.hpp"/>
+            <FILE id="KaVXbj" name="matrix_factorisation.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/matrix_factorisation.inl"/>
+            <FILE id="ZXRhFX" name="matrix_interpolation.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/matrix_interpolation.hpp"/>
+            <FILE id="G8lkLN" name="matrix_interpolation.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/matrix_interpolation.inl"/>
+            <FILE id="WW2I21" name="matrix_major_storage.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/matrix_major_storage.hpp"/>
+            <FILE id="n8uSkl" name="matrix_major_storage.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/matrix_major_storage.inl"/>
+            <FILE id="bwhkmt" name="matrix_operation.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/matrix_operation.hpp"/>
+            <FILE id="lPvg0Z" name="matrix_operation.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/matrix_operation.inl"/>
+            <FILE id="tCPbUN" name="matrix_query.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/matrix_query.hpp"/>
+            <FILE id="IisbNb" name="matrix_query.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/matrix_query.inl"/>
+            <FILE id="Unz5lq" name="matrix_transform_2d.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/matrix_transform_2d.hpp"/>
+            <FILE id="bdfEZX" name="matrix_transform_2d.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/matrix_transform_2d.inl"/>
+            <FILE id="dsEELo" name="mixed_product.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/mixed_product.hpp"/>
+            <FILE id="jGhp4e" name="mixed_product.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/mixed_product.inl"/>
+            <FILE id="cOP81f" name="norm.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/norm.hpp"/>
+            <FILE id="DzEJp0" name="norm.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/norm.inl"/>
+            <FILE id="QOtv54" name="normal.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/normal.hpp"/>
+            <FILE id="o5LssS" name="normal.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/normal.inl"/>
+            <FILE id="hTAm7b" name="normalize_dot.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/normalize_dot.hpp"/>
+            <FILE id="FZXcZ4" name="normalize_dot.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/normalize_dot.inl"/>
+            <FILE id="L2lfPH" name="number_precision.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/number_precision.hpp"/>
+            <FILE id="EMXasB" name="optimum_pow.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/optimum_pow.hpp"/>
+            <FILE id="iNMqdW" name="optimum_pow.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/optimum_pow.inl"/>
+            <FILE id="DCJPdk" name="orthonormalize.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/orthonormalize.hpp"/>
+            <FILE id="J5HzUL" name="orthonormalize.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/orthonormalize.inl"/>
+            <FILE id="ayd4Uz" name="pca.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/pca.hpp"/>
+            <FILE id="D9KFOO" name="pca.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/pca.inl"/>
+            <FILE id="TlJZJ7" name="perpendicular.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/perpendicular.hpp"/>
+            <FILE id="bFpBmn" name="perpendicular.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/perpendicular.inl"/>
+            <FILE id="bTEOyx" name="polar_coordinates.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/polar_coordinates.hpp"/>
+            <FILE id="qe27B8" name="polar_coordinates.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/polar_coordinates.inl"/>
+            <FILE id="K6pUTd" name="projection.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/projection.hpp"/>
+            <FILE id="HD6u9g" name="projection.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/projection.inl"/>
+            <FILE id="vMoZsg" name="quaternion.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/quaternion.hpp"/>
+            <FILE id="wDOULa" name="quaternion.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/quaternion.inl"/>
+            <FILE id="skOanu" name="range.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/range.hpp"/>
+            <FILE id="kauyo0" name="raw_data.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/raw_data.hpp"/>
+            <FILE id="XkJSvR" name="raw_data.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/raw_data.inl"/>
+            <FILE id="XdbOZs" name="rotate_normalized_axis.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/rotate_normalized_axis.hpp"/>
+            <FILE id="p4QExt" name="rotate_normalized_axis.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/rotate_normalized_axis.inl"/>
+            <FILE id="v9CD4J" name="rotate_vector.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/rotate_vector.hpp"/>
+            <FILE id="Y7mNuL" name="rotate_vector.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/rotate_vector.inl"/>
+            <FILE id="tvwEY3" name="scalar_multiplication.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/scalar_multiplication.hpp"/>
+            <FILE id="jcunSt" name="scalar_relational.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/scalar_relational.hpp"/>
+            <FILE id="AzLkFH" name="scalar_relational.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/scalar_relational.inl"/>
+            <FILE id="CCHAGF" name="spline.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/spline.hpp"/>
+            <FILE id="c5pScq" name="spline.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/spline.inl"/>
+            <FILE id="FhW4lF" name="std_based_type.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/std_based_type.hpp"/>
+            <FILE id="N7yVap" name="std_based_type.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/std_based_type.inl"/>
+            <FILE id="vF9qoD" name="string_cast.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/string_cast.hpp"/>
+            <FILE id="EanDYw" name="string_cast.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/string_cast.inl"/>
+            <FILE id="EMKq5X" name="structured_bindings.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/structured_bindings.hpp"/>
+            <FILE id="VeZFeT" name="structured_bindings.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/structured_bindings.inl"/>
+            <FILE id="UXmdsF" name="texture.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/texture.hpp"/>
+            <FILE id="X28w3L" name="texture.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/texture.inl"/>
+            <FILE id="snwnqK" name="transform.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/transform.hpp"/>
+            <FILE id="EsD53f" name="transform.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/transform.inl"/>
+            <FILE id="P0ICIt" name="transform2.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/transform2.hpp"/>
+            <FILE id="R7h8Ck" name="transform2.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/transform2.inl"/>
+            <FILE id="Ltxiyi" name="type_aligned.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/type_aligned.hpp"/>
+            <FILE id="rBm8NU" name="type_aligned.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/type_aligned.inl"/>
+            <FILE id="BiU6Hv" name="type_trait.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/type_trait.hpp"/>
+            <FILE id="F2tQEr" name="type_trait.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/type_trait.inl"/>
+            <FILE id="kP4Tgt" name="vec_swizzle.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/vec_swizzle.hpp"/>
+            <FILE id="Hhtw2o" name="vector_angle.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/vector_angle.hpp"/>
+            <FILE id="VlZCxJ" name="vector_angle.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/vector_angle.inl"/>
+            <FILE id="ZlPpVe" name="vector_query.hpp" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/vector_query.hpp"/>
+            <FILE id="KhZeP9" name="vector_query.inl" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/gtx/vector_query.inl"/>
+            <FILE id="MwQcBH" name="wrap.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/wrap.hpp"/>
+            <FILE id="gWJDXb" name="wrap.inl" compile="0" resource="0" file="Dependencies/vendor/glm/gtx/wrap.inl"/>
+          </GROUP>
+          <GROUP id="{257664E9-7A58-092B-330A-E3438673054E}" name="simd">
+            <FILE id="V912Q1" name="common.h" compile="0" resource="0" file="Dependencies/vendor/glm/simd/common.h"/>
+            <FILE id="vQy5OM" name="exponential.h" compile="0" resource="0" file="Dependencies/vendor/glm/simd/exponential.h"/>
+            <FILE id="FeH3g9" name="geometric.h" compile="0" resource="0" file="Dependencies/vendor/glm/simd/geometric.h"/>
+            <FILE id="bEh63o" name="integer.h" compile="0" resource="0" file="Dependencies/vendor/glm/simd/integer.h"/>
+            <FILE id="FzjxW6" name="matrix.h" compile="0" resource="0" file="Dependencies/vendor/glm/simd/matrix.h"/>
+            <FILE id="y7hJWQ" name="neon.h" compile="0" resource="0" file="Dependencies/vendor/glm/simd/neon.h"/>
+            <FILE id="Y76fUy" name="packing.h" compile="0" resource="0" file="Dependencies/vendor/glm/simd/packing.h"/>
+            <FILE id="MLOLwj" name="platform.h" compile="0" resource="0" file="Dependencies/vendor/glm/simd/platform.h"/>
+            <FILE id="ykpbxu" name="trigonometric.h" compile="0" resource="0" file="Dependencies/vendor/glm/simd/trigonometric.h"/>
+            <FILE id="h9g9Gq" name="vector_relational.h" compile="0" resource="0"
+                  file="Dependencies/vendor/glm/simd/vector_relational.h"/>
+          </GROUP>
+          <FILE id="oIbMxU" name="CMakeLists.txt" compile="0" resource="1" file="Dependencies/vendor/glm/CMakeLists.txt"/>
+          <FILE id="C4y4xl" name="common.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/common.hpp"/>
+          <FILE id="YlIXn6" name="exponential.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/exponential.hpp"/>
+          <FILE id="Krygz5" name="ext.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/ext.hpp"/>
+          <FILE id="k19VgW" name="fwd.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/fwd.hpp"/>
+          <FILE id="CUEugY" name="geometric.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/geometric.hpp"/>
+          <FILE id="bgCYyQ" name="glm.cppm" compile="0" resource="1" file="Dependencies/vendor/glm/glm.cppm"/>
+          <FILE id="XCRmCi" name="glm.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/glm.hpp"/>
+          <FILE id="YAt8u2" name="integer.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/integer.hpp"/>
+          <FILE id="WYxdoq" name="mat2x2.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/mat2x2.hpp"/>
+          <FILE id="oYzIkM" name="mat2x3.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/mat2x3.hpp"/>
+          <FILE id="JUVVLq" name="mat2x4.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/mat2x4.hpp"/>
+          <FILE id="ZUkNa7" name="mat3x2.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/mat3x2.hpp"/>
+          <FILE id="Rc4Egs" name="mat3x3.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/mat3x3.hpp"/>
+          <FILE id="vSEw5z" name="mat3x4.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/mat3x4.hpp"/>
+          <FILE id="vbyx5L" name="mat4x2.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/mat4x2.hpp"/>
+          <FILE id="kLbHge" name="mat4x3.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/mat4x3.hpp"/>
+          <FILE id="uExLgw" name="mat4x4.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/mat4x4.hpp"/>
+          <FILE id="yuI8hU" name="matrix.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/matrix.hpp"/>
+          <FILE id="UNikQj" name="packing.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/packing.hpp"/>
+          <FILE id="FfCTrq" name="trigonometric.hpp" compile="0" resource="0"
+                file="Dependencies/vendor/glm/trigonometric.hpp"/>
+          <FILE id="hJTTNc" name="vec2.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/vec2.hpp"/>
+          <FILE id="jCAqwM" name="vec3.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/vec3.hpp"/>
+          <FILE id="B60KLs" name="vec4.hpp" compile="0" resource="0" file="Dependencies/vendor/glm/vec4.hpp"/>
+          <FILE id="IxRyli" name="vector_relational.hpp" compile="0" resource="0"
+                file="Dependencies/vendor/glm/vector_relational.hpp"/>
+        </GROUP>
+        <GROUP id="{A6E5428F-BF3A-3A39-5D2F-41079C871F70}" name="imgui">
+          <FILE id="qWnfgG" name="imconfig.h" compile="0" resource="0" file="Dependencies/vendor/imgui/imconfig.h"/>
+          <FILE id="DX2kXa" name="imgui.cpp" compile="1" resource="0" file="Dependencies/vendor/imgui/imgui.cpp"/>
+          <FILE id="A5kI9K" name="imgui.h" compile="0" resource="0" file="Dependencies/vendor/imgui/imgui.h"/>
+          <FILE id="dh3dem" name="imgui_demo.cpp" compile="1" resource="0" file="Dependencies/vendor/imgui/imgui_demo.cpp"/>
+          <FILE id="iBdJlw" name="imgui_draw.cpp" compile="1" resource="0" file="Dependencies/vendor/imgui/imgui_draw.cpp"/>
+          <FILE id="rJZkK3" name="imgui_impl_glfw_gl3.cpp" compile="1" resource="0"
+                file="Dependencies/vendor/imgui/imgui_impl_glfw_gl3.cpp"/>
+          <FILE id="r0IPvh" name="imgui_impl_glfw_gl3.h" compile="0" resource="0"
+                file="Dependencies/vendor/imgui/imgui_impl_glfw_gl3.h"/>
+          <FILE id="c5WntK" name="imgui_internal.h" compile="0" resource="0"
+                file="Dependencies/vendor/imgui/imgui_internal.h"/>
+          <FILE id="t47nQy" name="main.cpp" compile="1" resource="0" file="Dependencies/vendor/imgui/main.cpp"/>
+          <FILE id="XsrQAu" name="stb_rect_pack.h" compile="0" resource="0" file="Dependencies/vendor/imgui/stb_rect_pack.h"/>
+          <FILE id="b0ruTU" name="stb_textedit.h" compile="0" resource="0" file="Dependencies/vendor/imgui/stb_textedit.h"/>
+          <FILE id="tL2QIR" name="stb_truetype.h" compile="0" resource="0" file="Dependencies/vendor/imgui/stb_truetype.h"/>
+        </GROUP>
+        <GROUP id="{7819879F-B29B-C46E-DDB6-5AA5EB6533E0}" name="stb_image">
+          <FILE id="FINSuN" name="stb_image.cpp" compile="1" resource="0" file="Dependencies/vendor/stb_image/stb_image.cpp"/>
+          <FILE id="o7ce7O" name="stb_image.h" compile="0" resource="0" file="Dependencies/vendor/stb_image/stb_image.h"/>
         </GROUP>
       </GROUP>
     </GROUP>
     <GROUP id="{305CE158-A27A-2766-EDDE-22EC3FEB85BC}" name="Source">
       <GROUP id="{0777CE9E-77F0-D8ED-8538-3EC0B8CFBC5B}" name="OpenGL">
+        <GROUP id="{DF52B9F1-6414-EBFD-A33D-D555417E5EAD}" name="Shaders">
+          <GROUP id="{4B05D936-72DC-E0A6-1AE6-389E174EF515}" name="shaders">
+            <FILE id="TfSJaK" name="calculateGrid.comp" compile="0" resource="1"
+                  file="Source/shaders/calculateGrid.comp"/>
+            <FILE id="BQ6SfH" name="Fragment.frag" compile="0" resource="1" file="Source/shaders/Fragment.frag"/>
+            <FILE id="roC4yL" name="initComp.comp" compile="0" resource="1" file="Source/shaders/initComp.comp"/>
+            <FILE id="mSzC6Y" name="sphere.comp" compile="0" resource="1" file="Source/shaders/sphere.comp"/>
+            <FILE id="VVhubN" name="testComp.comp" compile="0" resource="1" file="Source/shaders/testComp.comp"/>
+            <FILE id="egfa55" name="testFrag.frag" compile="0" resource="1" file="Source/shaders/testFrag.frag"/>
+            <FILE id="XNIp3g" name="updateGrid.comp" compile="0" resource="1" file="Source/shaders/updateGrid.comp"/>
+            <FILE id="dUe7cu" name="Vertex.vert" compile="0" resource="1" file="Source/shaders/Vertex.vert"/>
+          </GROUP>
+        </GROUP>
         <FILE id="X2AuSL" name="ComputeShader.cpp" compile="1" resource="0"
               file="Source/ComputeShader.cpp"/>
         <FILE id="w8KBrk" name="ComputeShader.h" compile="0" resource="0" file="Source/ComputeShader.h"/>
+        <FILE id="xogdjz" name="GLWindow.cpp" compile="1" resource="0" file="Source/GLWindow.cpp"/>
+        <FILE id="Ubzfvy" name="GLWindow.h" compile="0" resource="0" file="Source/GLWindow.h"/>
         <FILE id="tzZiHe" name="IndexBuffer.cpp" compile="1" resource="0" file="Source/IndexBuffer.cpp"/>
         <FILE id="JqI4rX" name="IndexBuffer.h" compile="0" resource="0" file="Source/IndexBuffer.h"/>
         <FILE id="sv4gcc" name="Renderer.cpp" compile="1" resource="0" file="Source/Renderer.cpp"/>
@@ -140,10 +895,11 @@
   </MODULES>
   <JUCEOPTIONS JUCE_STRICT_REFCOUNTEDPOINTER="1" JUCE_VST3_CAN_REPLACE_VST2="0"/>
   <EXPORTFORMATS>
-    <VS2026 targetFolder="Builds/VisualStudio2026" externalLibraries="..\..\Dependencies\GLFW\lib-vc2022&#10;..\..\Dependencies\GLEW\lib\Release\x64">
+    <VS2026 targetFolder="Builds/VisualStudio2026" externalLibraries="..\..\Dependencies\GLFW\lib-vc2022\glfw3.lib&#10;..\..\Dependencies\GLEW\lib\Release\x64\glew32s.lib&#10;opengl32.lib"
+            extraDefs="GLEW_STATIC">
       <CONFIGURATIONS>
-        <CONFIGURATION isDebug="1" name="Debug" targetName="MultiMeter"/>
-        <CONFIGURATION isDebug="0" name="Release" targetName="MultiMeter"/>
+        <CONFIGURATION isDebug="1" name="Debug" targetName="MultiMeter" defines="GLEW_STATIC"/>
+        <CONFIGURATION isDebug="0" name="Release" targetName="MultiMeter" defines="GLEW_STATIC"/>
       </CONFIGURATIONS>
       <MODULEPATHS>
         <MODULEPATH id="juce_audio_basics" path="C:/ProgramData/JUCE/modules"/>

@@ -1,11 +1,13 @@
 #pragma once
 
 #include "Utilities.h"
+#include "GLFW/glfw3.h"
 
 void GLClearErrors()
 {
 
-    while (glGetError() != GL_NO_ERROR);
+    if (glfwGetCurrentContext() != nullptr) 
+        while (glGetError() != GL_NO_ERROR);
 
 }
 

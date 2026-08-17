@@ -1,9 +1,7 @@
 #pragma once
 
 #include <JuceHeader.h>
-#include <GLFW/glfw3.h>
 
-#include "Utilities.h"
 #include "PluginParameters.h"
 #include "Followers.h"
 #include "Filters.h"

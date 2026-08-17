@@ -1,0 +1,40 @@
+#version 460 core
+layout(local_size_x = 8, local_size_y = 1, local_size_z = 1) in;
+//Sarebbe meglio fare le invocazioni 2x4x1 e assegnare a x=0 la "croce" e a x=1 la X che sommate compongono gli 8 vicini di una cella.
+//E y [0-3] indicherebbe qualche cella nella croce o nella X
+layout (binding = 0) buffer data
+
+{
+  uint values[];
+};
+
+layout (binding = 1) buffer data2
+{
+  uint gridInfo[];
+};
+
+shared uint neighbors;
+
+void main()
+{
+
+	uint cellidx = gridInfo[1] * gl_WorkGroupID.x + gl_WorkGroupID.y;
+	uint off = gl_LocalInvocationID.x; if (off>=4) {off++;} //Ora gli ID 0-7 sono mappati su 0-8, skippando la cella centrale della griglia 3x3
+	if (gl_LocalInvocationID.x == 0) {neighbors = 0;}
+	
+	int nidx = int(cellidx) + (int(gridInfo[1]) * (int(off)/3 - 1) + int(off)%3 - 1); //Offset per trovare il vicino
+    
+	nidx = (nidx+int(gridInfo[2]))%int(gridInfo[2]);
+
+	if (values[nidx] == 1 || values[nidx] == 3) {atomicAdd(neighbors, 1);}
+
+	if (values[cellidx]==1) {
+				
+		if (neighbors<2 || neighbors >3) {values[cellidx] = 3;}
+
+	} else {
+			
+		if (neighbors==3) {values[cellidx] = 2;}
+	}
+
+}

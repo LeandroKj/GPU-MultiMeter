@@ -87,6 +87,11 @@ int openWindow(void)
     SSBO<unsigned int> GOLGridInfo(3);
     GOLGridInfo.bind(1);
 
+    SSBO<float> TestLink(1);
+    TestLink.bind(2);
+    void* dataPtr = glMapBuffer(GL_SHADER_STORAGE_BUFFER, GL_READ_WRITE); //Funziona perchè TestLink è già bindato
+    assert(dataPtr != nullptr);
+
     initShader.setUniform3ui("u_GridInfo", GRID_W, GRID_H, GRID_W * GRID_H);
     initShader.setUniform1i("u_Time", clock());
     initShader.compute(GRID_W, GRID_H, 1);
@@ -111,7 +116,10 @@ int openWindow(void)
             /* Render here */
             renderer.clear();
 
+
             float secs = float(clock() - start) / CLOCKS_PER_SEC;
+
+            memmove(dataPtr, &secs, sizeof(float));
 
             if (clock() > next_time) {
                 calculateGridShader.compute(GRID_W, GRID_H, 1);

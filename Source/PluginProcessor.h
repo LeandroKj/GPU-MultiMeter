@@ -2,6 +2,7 @@
 
 #include <JuceHeader.h>
 
+#include "GLWindow.h"
 #include "PluginParameters.h"
 #include "Followers.h"
 #include "Filters.h"
@@ -67,6 +68,9 @@ private:
     float peakDetectionThreshold;
 
     void parameterChanged(const String& paramID, float newValue) override;
+
+    GLFWwindow* windowPtr;
+    GLAudioWindow* glAudioWindow;
 
     //==============================================================================
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MultiMeterAudioProcessor)

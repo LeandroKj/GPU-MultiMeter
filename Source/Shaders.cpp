@@ -1,5 +1,6 @@
 #include "Shaders.h"
 #include "Utilities.h"
+#include <GLFW/glfw3.h>
 
 #include <iostream>
 #include <fstream>

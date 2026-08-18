@@ -12,6 +12,7 @@ MultiMeterAudioProcessor::MultiMeterAudioProcessor()
         , Parameters::defaultResonance)
     , multiBandDetector(16)
 {
+
     Parameters::addListenerToAllParameters(parameters, this);
 
     envelope[0].set(0.0f); envelope[1].set(0.0f);
@@ -93,7 +94,9 @@ void MultiMeterAudioProcessor::prepareToPlay (double sampleRate, int samplesPerB
     bandPass.prepareToPlay(sampleRate, samplesPerBlock, 1000.0f);
     multiBandDetector.prepareToPlay(sampleRate, samplesPerBlock);
 
-    openWindow();
+    windowPtr = GLAudioWindow::createWindow(1000, 500);
+    glAudioWindow = new GLAudioWindow(windowPtr);
+    glfwMakeContextCurrent(nullptr);
     
 }
 
@@ -102,6 +105,11 @@ void MultiMeterAudioProcessor::releaseResources()
     auxRMSBuffer.setSize(0, 0);
     monoCopyBuffer.setSize(0, 0);
     multiBandDetector.releaseResources();
+
+    //ASSOLUTAMENTE in questo ordine
+    delete  &glAudioWindow;
+    glfwTerminate();
+
 }
 
 void MultiMeterAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiMessages)
@@ -134,9 +142,16 @@ void MultiMeterAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
     monoCopyBuffer.applyGain(1.0f / numCh);
     multiBandDetector.processMonoBlock(monoCopyBuffer);
 
+    if(!glfwWindowShouldClose(windowPtr))
+    {
+        glfwMakeContextCurrent(windowPtr);
+        glAudioWindow->copyAudioBufferToGPUMemory(buffer);
+        glAudioWindow->draw();
+    }
 
     //Processing
     //bandPass.processBlock(buffer);
+    buffer.clear(); //MUTA L'AUDIO ATTENZIONE
 
 }
 

@@ -22,9 +22,9 @@ MultiMeterAudioProcessorEditor::MultiMeterAudioProcessorEditor(MultiMeterAudioPr
     addAndMakeVisible(peakMeterComponent);
     peakMeterComponent.connectChannel(0, audioProcessor.threshPeak);*/
 
-    multiBandMeterComponent.setBounds(38, 88, 400, 232);
+    /*multiBandMeterComponent.setBounds(38, 88, 400, 232);
     addAndMakeVisible(multiBandMeterComponent);
-    multiBandMeterComponent.connectToVector(audioProcessor.multiBandDetector.getValuesVector());
+    multiBandMeterComponent.connectToVector(audioProcessor.multiBandDetector.getValuesVector());*/
     
     /*RTSlider.setSliderStyle(Slider::SliderStyle::LinearHorizontal);
     RTSlider.setTextBoxStyle(Slider::TextBoxBelow, false, 80, 20);
@@ -81,7 +81,7 @@ void MultiMeterAudioProcessorEditor::parameterChanged(const String& paramID, flo
 //==============================================================================
 void MultiMeterAudioProcessorEditor::paint (juce::Graphics& g)
 {
-    g.fillAll (getLookAndFeel().findColour (juce::ResizableWindow::backgroundColourId));
+    //g.fillAll (getLookAndFeel().findColour (juce::ResizableWindow::backgroundColourId));
 }
 
 void MultiMeterAudioProcessorEditor::resized()

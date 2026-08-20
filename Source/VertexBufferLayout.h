@@ -4,6 +4,8 @@
 
 #include <vector>
 
+using namespace juce::gl;
+
 struct VertexBufferLayoutElement
 {
 	unsigned int type;

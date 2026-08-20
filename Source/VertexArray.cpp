@@ -1,6 +1,8 @@
 #include "VertexArray.h"
 #include "Utilities.h"
 
+using namespace juce::gl;
+
 VertexArray::VertexArray()
 {
 	GLCall(glGenVertexArrays(1, &m_RendererID));
@@ -15,7 +17,7 @@ VertexArray::~VertexArray()
 void VertexArray::addBuffer(const VertexBuffer& vb, const VertexBufferLayout& layout)
 {
 	bind();
-	vb.bind();
+	vb.VertexBuffer::bind();
 	const auto& elements = layout.getElements();
 	unsigned int offset = 0;
 	for (unsigned int i = 0; i < elements.size(); i++) {

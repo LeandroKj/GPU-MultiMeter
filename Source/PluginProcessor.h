@@ -69,8 +69,11 @@ private:
 
     void parameterChanged(const String& paramID, float newValue) override;
 
-    GLFWwindow* windowPtr;
-    GLAudioWindow* glAudioWindow;
+    //GLFWwindow* windowPtr;
+    //GLAudioWindow* glAudioWindow;
+
+    OpenGLContext openGLContext; //Deve essere dichiarato prima del renderer
+    AudioRenderer renderer;
 
     //==============================================================================
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MultiMeterAudioProcessor)

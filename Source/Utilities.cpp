@@ -1,12 +1,13 @@
 #pragma once
 
 #include "Utilities.h"
-#include "GLFW/glfw3.h"
+
+using namespace juce::gl;
 
 void GLClearErrors()
 {
 
-    if (glfwGetCurrentContext() != nullptr) 
+    if (OpenGLContext::getCurrentContext() != nullptr) 
         while (glGetError() != GL_NO_ERROR);
 
 }
@@ -15,7 +16,8 @@ bool GLLogCall(const char* function, const char* file, int line)
 {
     while (GLenum error = glGetError())
     {
-        printf("[OpenGL error] code %d by %s at %s:%d", error, function, file, line);
+        const char s[] = ""; sprintf("[OpenGL error] code %d by %s at %s:%d", s, error, function, file, line);
+        DBG(s);
         return false;
     }
     return true;

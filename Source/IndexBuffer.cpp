@@ -1,6 +1,8 @@
 #include "IndexBuffer.h"
 #include "Utilities.h"
 
+using namespace juce::gl;
+
 IndexBuffer::IndexBuffer(const unsigned int* data, unsigned int count)
     : m_Count(count)
 {

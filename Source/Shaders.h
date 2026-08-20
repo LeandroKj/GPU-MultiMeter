@@ -18,15 +18,15 @@ protected:
 	int getUniformLocation(const std::string& name);
 
 	static unsigned int createScreenShaderProgram(const std::string& vertpath, const std::string& fragpath);
-	static unsigned int createComputeShaderProgram(const std::string& filepath);
+	static unsigned int createComputeShaderProgram(const std::vector<std::string>& filepaths);
 
 private:
 	static unsigned int compileShader(unsigned int type, const std::string& source);
-	static std::string readShader(const std::string& filepath);
 
 
 public:
 
+	static std::string readShader(const std::string& filepath);
 	void printUniforms();
 
 	void bind() const;
@@ -51,7 +51,7 @@ class ComputeShader :
 {
 
 public:
-	ComputeShader(const std::string& filepath);
+	ComputeShader(const std::vector<std::string>& filepaths);
 	void compute(unsigned int xGroupsize, unsigned int yGroupsize, unsigned int zGroupsize);
 
 };

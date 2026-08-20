@@ -1,11 +1,13 @@
 #include "Shaders.h"
 #include "Utilities.h"
-#include <GLFW/glfw3.h>
+//#include <GLFW/glfw3.h>
 
 #include <iostream>
 #include <fstream>
 #include <string>
 #include <sstream>
+
+using namespace juce::gl;
 
 bool Program::ok() {
     return m_RendererID != 0;
@@ -189,17 +191,24 @@ unsigned int Program::createScreenShaderProgram(const std::string& vertpath, con
 
 }
 
-unsigned int Program::createComputeShaderProgram(const std::string& filepath)
+unsigned int Program::createComputeShaderProgram(const std::vector<std::string>& filepaths)
 {
     GLCall(unsigned int program = glCreateProgram());
-    std::string cmpsrc = Program::readShader(filepath);
-    unsigned int cs = compileShader(GL_COMPUTE_SHADER, cmpsrc);
 
-    GLCall(glAttachShader(program, cs));
+    for (int i = 0; i < filepaths.size(); i++) {
+        std::string cmpsrc = Program::readShader(filepaths[i]);
+        unsigned int cs = compileShader(GL_COMPUTE_SHADER, cmpsrc);
+
+        if (!cs) { return 0; }
+
+        GLCall(glAttachShader(program, cs));
+        GLCall(glDeleteShader(cs));
+
+    }
+
     GLCall(glLinkProgram(program));
     GLCall(glValidateProgram(program));
 
-    GLCall(glDeleteShader(cs));
 
     return program;
 }
@@ -223,10 +232,10 @@ ScreenShader::ScreenShader(const std::string& vertpath, const std::string& fragp
     printUniforms();
 }
 
-ComputeShader::ComputeShader(const std::string& filepath)
+ComputeShader::ComputeShader(const std::vector<std::string>& filepaths)
     : Program()
 {
-    m_RendererID = createComputeShaderProgram(filepath);
+    m_RendererID = createComputeShaderProgram(filepaths);
     printUniforms();
 }
 

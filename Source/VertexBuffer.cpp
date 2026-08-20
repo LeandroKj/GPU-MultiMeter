@@ -2,6 +2,8 @@
 
 #include "Utilities.h"
 
+using namespace juce::gl;
+
 VertexBuffer::VertexBuffer(const void* data, unsigned int size)
 {
     GLCall(glGenBuffers(1, &m_RendererID));

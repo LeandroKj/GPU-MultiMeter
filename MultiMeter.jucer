@@ -819,43 +819,32 @@
     </GROUP>
     <GROUP id="{305CE158-A27A-2766-EDDE-22EC3FEB85BC}" name="Source">
       <GROUP id="{0777CE9E-77F0-D8ED-8538-3EC0B8CFBC5B}" name="OpenGL">
-        <GROUP id="{DF52B9F1-6414-EBFD-A33D-D555417E5EAD}" name="Shaders">
-          <GROUP id="{4B05D936-72DC-E0A6-1AE6-389E174EF515}" name="shaders">
-            <FILE id="TfSJaK" name="calculateGrid.comp" compile="0" resource="1"
-                  file="Source/shaders/calculateGrid.comp"/>
-            <FILE id="BQ6SfH" name="Fragment.frag" compile="0" resource="1" file="Source/shaders/Fragment.frag"/>
-            <FILE id="roC4yL" name="initComp.comp" compile="0" resource="1" file="Source/shaders/initComp.comp"/>
-            <FILE id="mSzC6Y" name="sphere.comp" compile="0" resource="1" file="Source/shaders/sphere.comp"/>
-            <FILE id="VVhubN" name="testComp.comp" compile="0" resource="1" file="Source/shaders/testComp.comp"/>
-            <FILE id="egfa55" name="testFrag.frag" compile="0" resource="1" file="Source/shaders/testFrag.frag"/>
-            <FILE id="XNIp3g" name="updateGrid.comp" compile="0" resource="1" file="Source/shaders/updateGrid.comp"/>
-            <FILE id="dUe7cu" name="Vertex.vert" compile="0" resource="1" file="Source/shaders/Vertex.vert"/>
-          </GROUP>
+        <GROUP id="{4B05D936-72DC-E0A6-1AE6-389E174EF515}" name="shaders">
+          <FILE id="TfSJaK" name="calculateGrid.comp" compile="0" resource="1"
+                file="Source/shaders/calculateGrid.comp"/>
+          <FILE id="BQ6SfH" name="Fragment.frag" compile="0" resource="1" file="Source/shaders/Fragment.frag"/>
+          <FILE id="roC4yL" name="initComp.comp" compile="0" resource="1" file="Source/shaders/initComp.comp"/>
+          <FILE id="mSzC6Y" name="sphere.comp" compile="0" resource="1" file="Source/shaders/sphere.comp"/>
+          <FILE id="VVhubN" name="testComp.comp" compile="0" resource="1" file="Source/shaders/testComp.comp"/>
+          <FILE id="egfa55" name="testFrag.frag" compile="0" resource="1" file="Source/shaders/testFrag.frag"/>
+          <FILE id="XNIp3g" name="updateGrid.comp" compile="0" resource="1" file="Source/shaders/updateGrid.comp"/>
+          <FILE id="dUe7cu" name="Vertex.vert" compile="0" resource="1" file="Source/shaders/Vertex.vert"/>
         </GROUP>
-        <FILE id="X2AuSL" name="ComputeShader.cpp" compile="1" resource="0"
-              file="Source/ComputeShader.cpp"/>
-        <FILE id="w8KBrk" name="ComputeShader.h" compile="0" resource="0" file="Source/ComputeShader.h"/>
+        <FILE id="zAxi6t" name="IndexBuffer.cpp" compile="1" resource="0" file="Source/IndexBuffer.cpp"/>
+        <FILE id="PxofZ9" name="IndexBuffer.h" compile="0" resource="0" file="Source/IndexBuffer.h"/>
+        <FILE id="IDplvM" name="Utilities.cpp" compile="1" resource="0" file="Source/Utilities.cpp"/>
+        <FILE id="kLCKTj" name="Utilities.h" compile="0" resource="0" file="Source/Utilities.h"/>
+        <FILE id="droXzi" name="VertexArray.cpp" compile="1" resource="0" file="Source/VertexArray.cpp"/>
+        <FILE id="Mo4vjX" name="VertexArray.h" compile="0" resource="0" file="Source/VertexArray.h"/>
+        <FILE id="kTmqvY" name="VertexBuffer.cpp" compile="1" resource="0"
+              file="Source/VertexBuffer.cpp"/>
+        <FILE id="mPzlHl" name="VertexBuffer.h" compile="0" resource="0" file="Source/VertexBuffer.h"/>
+        <FILE id="Dmzk4j" name="Shaders.cpp" compile="1" resource="0" file="Source/Shaders.cpp"/>
+        <FILE id="USsMzO" name="Shaders.h" compile="0" resource="0" file="Source/Shaders.h"/>
+        <FILE id="yNoUCJ" name="SSBO.cpp" compile="1" resource="0" file="Source/SSBO.cpp"/>
+        <FILE id="C6KJj2" name="SSBO.h" compile="0" resource="0" file="Source/SSBO.h"/>
         <FILE id="xogdjz" name="GLWindow.cpp" compile="1" resource="0" file="Source/GLWindow.cpp"/>
         <FILE id="Ubzfvy" name="GLWindow.h" compile="0" resource="0" file="Source/GLWindow.h"/>
-        <FILE id="tzZiHe" name="IndexBuffer.cpp" compile="1" resource="0" file="Source/IndexBuffer.cpp"/>
-        <FILE id="JqI4rX" name="IndexBuffer.h" compile="0" resource="0" file="Source/IndexBuffer.h"/>
-        <FILE id="sv4gcc" name="Renderer.cpp" compile="1" resource="0" file="Source/Renderer.cpp"/>
-        <FILE id="YmZ58V" name="Renderer.h" compile="0" resource="0" file="Source/Renderer.h"/>
-        <FILE id="K9KR5Z" name="Shaders.cpp" compile="1" resource="0" file="Source/Shaders.cpp"/>
-        <FILE id="yJ0uRl" name="Shaders.h" compile="0" resource="0" file="Source/Shaders.h"/>
-        <FILE id="iSY7HT" name="SSBO.cpp" compile="1" resource="0" file="Source/SSBO.cpp"/>
-        <FILE id="hz5YWJ" name="SSBO.h" compile="0" resource="0" file="Source/SSBO.h"/>
-        <FILE id="L8506V" name="Texture.cpp" compile="1" resource="0" file="Source/Texture.cpp"/>
-        <FILE id="C9muSu" name="Texture.h" compile="0" resource="0" file="Source/Texture.h"/>
-        <FILE id="jqLdVq" name="Utilities.cpp" compile="1" resource="0" file="Source/Utilities.cpp"/>
-        <FILE id="OhBPmD" name="Utilities.h" compile="0" resource="0" file="Source/Utilities.h"/>
-        <FILE id="dVo4ko" name="VertexArray.cpp" compile="1" resource="0" file="Source/VertexArray.cpp"/>
-        <FILE id="EVWvKw" name="VertexArray.h" compile="0" resource="0" file="Source/VertexArray.h"/>
-        <FILE id="A62lqq" name="VertexBuffer.cpp" compile="1" resource="0"
-              file="Source/VertexBuffer.cpp"/>
-        <FILE id="VHASfQ" name="VertexBuffer.h" compile="0" resource="0" file="Source/VertexBuffer.h"/>
-        <FILE id="kZ7Zc5" name="VertexBufferLayout.h" compile="0" resource="0"
-              file="Source/VertexBufferLayout.h"/>
       </GROUP>
       <GROUP id="{15662B96-2478-0FD0-7012-B23CE7FA8D79}" name="GUI">
         <FILE id="O9PyJG" name="Meters.h" compile="0" resource="0" file="Source/Meters.h"/>

@@ -1,6 +1,8 @@
 #pragma once
 #include "Utilities.h"
 
+using namespace juce::gl;
+
 template <typename T>
 class SSBO
 {

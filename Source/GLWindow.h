@@ -5,11 +5,11 @@
 
 #include "Shaders.h"
 //#include "ComputeShader.h"
-#include "IndexBuffer.h"
+//#include "IndexBuffer.h"
 //#include "Renderer.h"
-#include "VertexArray.h"
-#include "VertexBuffer.h"
-#include "VertexBufferLayout.h"
+//#include "VertexArray.h"
+//#include "VertexBuffer.h"
+//#include "VertexBufferLayout.h"
 //#include "Texture.h"
 #include "SSBO.h"
 
@@ -183,48 +183,7 @@ public:
         screenShader->addFragmentShader(fragment);
         screenShader->link();
 
-        /*va = std::make_unique<VertexArray>();
-        vb = std::make_unique<VertexBuffer>(positions, sizeof(positions));
-
-        layout = std::make_unique<VertexBufferLayout>();
-        layout->push<float>(2);
-        va->addBuffer(*vb, *layout);
-
-        ib = std::make_unique<IndexBuffer>(indices, sizeof(indices) / sizeof(*indices));
-
-        audioBufferSSBO = std::make_unique<SSBO<float>>(2 * GPU_BUFFER_SIZE);*/
-
-        //GLuint vb = 0;
-        //glGenBuffers(1, &vb);
-        //glBindBuffer(GL_ARRAY_BUFFER, vb);
-        //glBufferData(GL_ARRAY_BUFFER, 8 * sizeof(float), positions, GL_STATIC_DRAW);
-
-        //glGenVertexArrays(1, &quadVAO);
-        //glGenBuffers(1, &quadVBO);
-
-        //glBindVertexArray(quadVAO);
-
-        //glBindBuffer(GL_ARRAY_BUFFER, quadVBO);
-        //glBufferData(
-        //    GL_ARRAY_BUFFER,
-        //    sizeof(positions),
-        //    positions,
-        //    GL_STATIC_DRAW
-        //);
-
-        //glEnableVertexAttribArray(0);
-
-        //glVertexAttribPointer(
-        //    0,              // location
-        //    2,              // x, y
-        //    GL_FLOAT,
-        //    GL_FALSE,
-        //    2 * sizeof(float),
-        //    nullptr
-        //);
-
-        //glBindVertexArray(0);
-
+        audioBufferSSBO = std::make_unique<SSBO<float>>(2 * GPU_BUFFER_SIZE);
 
     }
 
@@ -241,31 +200,21 @@ public:
 
         auto cmpPtr = OpenGLContext::getCurrentContext()->getTargetComponent();
 
-        //glViewport(0, 0, cmpPtr->getWidth(), cmpPtr->getHeight());
-
         glClearColor(0.2f, 0.0f, 0.0f, 1.0f);
         
-        /*if (rdCh != -1) { 
+        if (rdCh != -1) { 
         
-            audioBufferSSBO->bind(2);
-            glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, GPU_BUFFER_SIZE_BYTES, (void*)tempBuffer.getReadPointer(rdCh));
+            audioBufferSSBO->bind(0);
+            unsigned int numBytes = jmin(GPU_BUFFER_SIZE_BYTES, sizeof(float) * tempBuffer.getNumSamples());
+            glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, numBytes, (void*)tempBuffer.getReadPointer(rdCh));
         
-        }*/
-
-        /*screenShader->use();
-        va->bind();
-        ib->bind();
-        glDrawElements(GL_TRIANGLES, ib->getCount(), GL_UNSIGNED_INT, nullptr);*/
+        }
 
         screenShader->use();
 
-        /*glBindVertexArray(quadVAO);
+        screenShader->setUniform("u_ScreenSize", cmpPtr->getWidth(), cmpPtr->getHeight());
 
-        glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
-
-        glBindVertexArray(0);*/
-
-        glBegin(GL_POLYGON);
+        glBegin(GL_QUADS);
         glVertex2f(-1.0f, -1.0f);
         glVertex2f(-1.0f, 1.0f);
         glVertex2f(1.0f, 1.0f);
@@ -277,10 +226,7 @@ public:
 
     void openGLContextClosing() override
     {
-        va.reset();
-        ib.reset();
-        vb.reset();
-        layout.reset();
+
         screenShader.reset();
         audioBufferSSBO.reset();
     }
@@ -306,30 +252,13 @@ public:
     }
 
 private:
-    float positions[8] = {
-        -1.0f,  -1.0f,
-        1.0f,   -1.0f,
-        1.0f,   1.0f,
-        -1.0f,  1.0f,
-    };
-        
-    unsigned int indices[6] = {
-        
-        0,  1,  2,
-        0,  2,  3
-    };
 
     void clear()
     {
-        gl::glClear(GL_COLOR_BUFFER_BIT);
+        gl::glClear(gl::GL_COLOR_BUFFER_BIT);
     }
 
-        GLuint quadVAO = 0;
     std::unique_ptr<OpenGLShaderProgram> screenShader;
-    std::unique_ptr<VertexBuffer> vb;
-    std::unique_ptr<IndexBuffer> ib;
-    std::unique_ptr<VertexArray> va;
-    std::unique_ptr<VertexBufferLayout> layout;
 
     std::unique_ptr<SSBO<float>> audioBufferSSBO;
 

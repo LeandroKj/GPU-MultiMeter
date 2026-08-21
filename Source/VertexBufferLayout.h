@@ -61,7 +61,7 @@ public:
 	void push<unsigned char>(unsigned int count)
 	{
 		m_Elements.push_back({ GL_UNSIGNED_BYTE, count, GL_TRUE });
-		m_Stride += VertexBufferLayoutElement::getSizeOfType(GL_BYTE) * count;
+		m_Stride += VertexBufferLayoutElement::getSizeOfType(GL_UNSIGNED_BYTE) * count;
 	}
 
 	inline const std::vector<VertexBufferLayoutElement> getElements() const { return m_Elements; }

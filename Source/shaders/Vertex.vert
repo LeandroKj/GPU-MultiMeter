@@ -1,16 +1,11 @@
-#version 330 core
+#version 430 core
         
-layout(location = 0) in vec4 position; 
-layout(location = 1) in vec2 texCoord;
+layout(location = 0) in vec2 position; 
 
-out vec2 v_TexCoord;
-
-uniform mat4 u_MVP;
 uniform float u_Time;
 
 void main() 
 {
-    gl_Position = position;
-    v_TexCoord = texCoord;
+    gl_Position = vec4(position, 0.0, 1.0);
 }
 

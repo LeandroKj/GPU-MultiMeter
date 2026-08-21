@@ -14,11 +14,17 @@ public:
     MultiMeterAudioProcessorEditor (MultiMeterAudioProcessor&, AudioProcessorValueTreeState&);
     ~MultiMeterAudioProcessorEditor() override;
 
+    AudioRenderer* getRenderer();
+
     //==============================================================================
     void paint (juce::Graphics&) override;
     void resized() override;
 
 private:
+
+    OpenGLContext openGLContext;
+    AudioRenderer renderer;
+
     MultiMeterAudioProcessor& audioProcessor;
 
     AudioProcessorValueTreeState& valueTree;

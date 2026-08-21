@@ -11,7 +11,7 @@ public:
 	SSBO<T>(unsigned int sz);
 	~SSBO();
 
-	void bind(unsigned int slot = 0) const;
+	void bind(unsigned int slot) const;
 	void unbind() const;
 
 	inline unsigned int getSize() const { return size; }

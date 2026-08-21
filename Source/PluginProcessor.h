@@ -54,6 +54,8 @@ public:
     Atomic<float> threshPeak;
     MultiBandMaxDetector multiBandDetector;
 
+    void detachComponent();
+
 private:
 
     SimpleFilter bandPass;
@@ -69,11 +71,7 @@ private:
 
     void parameterChanged(const String& paramID, float newValue) override;
 
-    //GLFWwindow* windowPtr;
-    //GLAudioWindow* glAudioWindow;
-
-    OpenGLContext openGLContext; //Deve essere dichiarato prima del renderer
-    AudioRenderer renderer;
+    AudioRenderer* rendererPtr = nullptr;
 
     //==============================================================================
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MultiMeterAudioProcessor)

@@ -830,6 +830,8 @@
           <FILE id="XNIp3g" name="updateGrid.comp" compile="0" resource="1" file="Source/shaders/updateGrid.comp"/>
           <FILE id="dUe7cu" name="Vertex.vert" compile="0" resource="1" file="Source/shaders/Vertex.vert"/>
         </GROUP>
+        <FILE id="wGdunj" name="VertexBufferLayout.h" compile="0" resource="0"
+              file="Source/VertexBufferLayout.h"/>
         <FILE id="zAxi6t" name="IndexBuffer.cpp" compile="1" resource="0" file="Source/IndexBuffer.cpp"/>
         <FILE id="PxofZ9" name="IndexBuffer.h" compile="0" resource="0" file="Source/IndexBuffer.h"/>
         <FILE id="IDplvM" name="Utilities.cpp" compile="1" resource="0" file="Source/Utilities.cpp"/>

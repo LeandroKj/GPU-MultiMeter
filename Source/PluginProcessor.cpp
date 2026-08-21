@@ -144,11 +144,13 @@ void MultiMeterAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
     /*if(!glfwWindowShouldClose(windowPtr))
     {
         glfwMakeContextCurrent(windowPtr);
-        glAudioWindow->copyAudioBufferToGPUMemory(buffer);
         glAudioWindow->draw();
     }*/
 
-    renderer.renderOpenGL();
+    if (rendererPtr != nullptr)
+    {
+        rendererPtr->copyAudioBufferToGPUMemory(buffer);
+    }
 
     //Processing
     //bandPass.processBlock(buffer);
@@ -165,8 +167,9 @@ bool MultiMeterAudioProcessor::hasEditor() const
 juce::AudioProcessorEditor* MultiMeterAudioProcessor::createEditor()
 {
     auto ptr = new MultiMeterAudioProcessorEditor(*this, parameters);
-    openGLContext.setRenderer(&renderer);
-    openGLContext.attachTo(*ptr);
+
+    rendererPtr = ptr->getRenderer();
+
     return ptr;
 }
 
@@ -210,3 +213,4 @@ juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
     return new MultiMeterAudioProcessor();
 }
+

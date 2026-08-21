@@ -1,6 +1,5 @@
 #pragma once
 
-//#include <GLFW/glfw3.h>
 #include <JuceHeader.h>
 #include "Utilities.h"
 
@@ -151,6 +150,8 @@
 //    int W, H;
 //};
 
+#define GPU_BUFFER_SIZE (512)
+#define GPU_BUFFER_SIZE_BYTES (sizeof(float) * GPU_BUFFER_SIZE)
 class AudioRenderer
     : public OpenGLRenderer
 {
@@ -158,27 +159,72 @@ class AudioRenderer
 public:
     AudioRenderer()
     {
+        tempBuffer.setSize(2, GPU_BUFFER_SIZE);
     }
 
     ~AudioRenderer()
     {
-
+        tempBuffer.setSize(0, 0);
     }
 
     void newOpenGLContextCreated() override
     {
 
+        OpenGLContext* context = OpenGLContext::getCurrentContext();
+
+        context->setContinuousRepainting(true);
+
         screenShader = std::make_unique<OpenGLShaderProgram>(*OpenGLContext::getCurrentContext());
-        screenShader->addVertexShader(Program::readShader("../../Source/shaders/Vertex.vert"));
-        screenShader->addFragmentShader(Program::readShader("../../Source/shaders/Fragment.frag"));
+
+        auto vertex = Program::readShader("../../Source/shaders/Vertex.vert");
+        auto fragment = Program::readShader("../../Source/shaders/Fragment.frag");
+
+        screenShader->addVertexShader(vertex);
+        screenShader->addFragmentShader(fragment);
         screenShader->link();
 
+        /*va = std::make_unique<VertexArray>();
         vb = std::make_unique<VertexBuffer>(positions, sizeof(positions));
-        ib = std::make_unique<IndexBuffer>(indices, sizeof(indices) / sizeof(*indices));
-        va = std::make_unique<VertexArray>();
+
         layout = std::make_unique<VertexBufferLayout>();
         layout->push<float>(2);
         va->addBuffer(*vb, *layout);
+
+        ib = std::make_unique<IndexBuffer>(indices, sizeof(indices) / sizeof(*indices));
+
+        audioBufferSSBO = std::make_unique<SSBO<float>>(2 * GPU_BUFFER_SIZE);*/
+
+        //GLuint vb = 0;
+        //glGenBuffers(1, &vb);
+        //glBindBuffer(GL_ARRAY_BUFFER, vb);
+        //glBufferData(GL_ARRAY_BUFFER, 8 * sizeof(float), positions, GL_STATIC_DRAW);
+
+        //glGenVertexArrays(1, &quadVAO);
+        //glGenBuffers(1, &quadVBO);
+
+        //glBindVertexArray(quadVAO);
+
+        //glBindBuffer(GL_ARRAY_BUFFER, quadVBO);
+        //glBufferData(
+        //    GL_ARRAY_BUFFER,
+        //    sizeof(positions),
+        //    positions,
+        //    GL_STATIC_DRAW
+        //);
+
+        //glEnableVertexAttribArray(0);
+
+        //glVertexAttribPointer(
+        //    0,              // location
+        //    2,              // x, y
+        //    GL_FLOAT,
+        //    GL_FALSE,
+        //    2 * sizeof(float),
+        //    nullptr
+        //);
+
+        //glBindVertexArray(0);
+
 
     }
 
@@ -188,10 +234,45 @@ public:
 
         if (OpenGLContext::getCurrentContext() == nullptr) { return; }
 
-        screenShader->use();
+        clear();
+
+        //Sincronizzazione tra thread audio e thread OpenGL
+        int rdCh = readChannel.get();
+
+        auto cmpPtr = OpenGLContext::getCurrentContext()->getTargetComponent();
+
+        //glViewport(0, 0, cmpPtr->getWidth(), cmpPtr->getHeight());
+
+        glClearColor(0.2f, 0.0f, 0.0f, 1.0f);
+        
+        /*if (rdCh != -1) { 
+        
+            audioBufferSSBO->bind(2);
+            glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, GPU_BUFFER_SIZE_BYTES, (void*)tempBuffer.getReadPointer(rdCh));
+        
+        }*/
+
+        /*screenShader->use();
+        va->bind();
         ib->bind();
-        vb->bind();
-        glDrawElements(GL_TRIANGLES, ib->GetCount(), GL_UNSIGNED_INT, nullptr);
+        glDrawElements(GL_TRIANGLES, ib->getCount(), GL_UNSIGNED_INT, nullptr);*/
+
+        screenShader->use();
+
+        /*glBindVertexArray(quadVAO);
+
+        glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+
+        glBindVertexArray(0);*/
+
+        glBegin(GL_POLYGON);
+        glVertex2f(-1.0f, -1.0f);
+        glVertex2f(-1.0f, 1.0f);
+        glVertex2f(1.0f, 1.0f);
+        glVertex2f(1.0f, -1.0f);
+        glEnd();
+
+
     }
 
     void openGLContextClosing() override
@@ -201,6 +282,27 @@ public:
         vb.reset();
         layout.reset();
         screenShader.reset();
+        audioBufferSSBO.reset();
+    }
+
+    void copyAudioBufferToGPUMemory(const AudioBuffer<float>& buffer)
+    {
+        auto bufferData = buffer.getArrayOfReadPointers();
+        auto numSamples = buffer.getNumSamples();
+        
+        //PER ORA è SOLO MONO!!!!
+
+        //!!!MANCA LA GESTIONE DELLA BUFFERSIZE CHE DEVE RIENTRARE NEI 512 CAMPIONI DELLA GPU
+        
+        int wrCh = writeChannel.get();
+
+        jassert(wrCh == 0 || wrCh == 1);
+        
+        tempBuffer.copyFrom(wrCh, 0, bufferData[0], jmin(numSamples, GPU_BUFFER_SIZE));
+
+        readChannel.set(wrCh);
+
+        writeChannel.set(1 - wrCh);
     }
 
 private:
@@ -217,11 +319,23 @@ private:
         0,  2,  3
     };
 
+    void clear()
+    {
+        gl::glClear(GL_COLOR_BUFFER_BIT);
+    }
+
+        GLuint quadVAO = 0;
     std::unique_ptr<OpenGLShaderProgram> screenShader;
     std::unique_ptr<VertexBuffer> vb;
     std::unique_ptr<IndexBuffer> ib;
     std::unique_ptr<VertexArray> va;
     std::unique_ptr<VertexBufferLayout> layout;
+
+    std::unique_ptr<SSBO<float>> audioBufferSSBO;
+
+    AudioBuffer<float> tempBuffer;
+    Atomic<int> writeChannel = 0;
+    Atomic<int> readChannel = -1;
 };
 
 

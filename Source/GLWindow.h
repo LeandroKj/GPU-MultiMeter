@@ -183,7 +183,7 @@ public:
         screenShader->addFragmentShader(fragment);
         screenShader->link();
 
-        audioBufferSSBO = std::make_unique<SSBO<float>>(2 * GPU_BUFFER_SIZE);
+        audioBufferSSBO = std::make_unique<SSBO<float>>(GPU_BUFFER_SIZE);
 
     }
 
@@ -206,7 +206,8 @@ public:
         
             audioBufferSSBO->bind(0);
             unsigned int numBytes = jmin(GPU_BUFFER_SIZE_BYTES, sizeof(float) * tempBuffer.getNumSamples());
-            glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, numBytes, (void*)tempBuffer.getReadPointer(rdCh));
+            glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, numBytes, (void*)tempBuffer.getReadPointer(0));
+            rframeCount++;
         
         }
 
@@ -233,6 +234,10 @@ public:
 
     void copyAudioBufferToGPUMemory(const AudioBuffer<float>& buffer)
     {
+        using namespace juce::gl;
+
+        //if (!contextActive.get()) { return; }
+
         auto bufferData = buffer.getArrayOfReadPointers();
         auto numSamples = buffer.getNumSamples();
         
@@ -240,6 +245,7 @@ public:
 
         //!!!MANCA LA GESTIONE DELLA BUFFERSIZE CHE DEVE RIENTRARE NEI 512 CAMPIONI DELLA GPU
         
+
         int wrCh = writeChannel.get();
 
         jassert(wrCh == 0 || wrCh == 1);
@@ -249,6 +255,8 @@ public:
         readChannel.set(wrCh);
 
         writeChannel.set(1 - wrCh);
+
+        wframeCount++;
     }
 
 private:
@@ -265,6 +273,10 @@ private:
     AudioBuffer<float> tempBuffer;
     Atomic<int> writeChannel = 0;
     Atomic<int> readChannel = -1;
+
+    float wframeCount = 0.0f;//temp
+    float rframeCount = 0.0f;//temp
+
 };
 
 

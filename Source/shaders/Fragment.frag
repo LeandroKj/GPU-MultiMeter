@@ -14,6 +14,6 @@ void main()
 
     uint x =  uint(floor(st.x * 512));
     float value = (1 + audioBuffer[x]) / 2.0;
-    float color = value;//smoothstep(value - 0.01, value, st.y) - smoothstep(value, 0.01 + value, st.y);
+    float color = smoothstep(value - 0.01, value, st.y) - smoothstep(value, 0.01 + value, st.y);
     gl_FragColor = vec4(vec3(color), 1.0);
 }

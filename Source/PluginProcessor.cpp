@@ -141,12 +141,6 @@ void MultiMeterAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
     monoCopyBuffer.applyGain(1.0f / numCh);
     multiBandDetector.processMonoBlock(monoCopyBuffer);
 
-    /*if(!glfwWindowShouldClose(windowPtr))
-    {
-        glfwMakeContextCurrent(windowPtr);
-        glAudioWindow->draw();
-    }*/
-
     if (rendererPtr != nullptr)
     {
         rendererPtr->copyAudioBufferToGPUMemory(buffer);

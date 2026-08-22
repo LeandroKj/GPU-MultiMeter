@@ -173,6 +173,7 @@ public:
         OpenGLContext* context = OpenGLContext::getCurrentContext();
 
         context->setContinuousRepainting(true);
+        context->setSwapInterval(0);
 
         screenShader = std::make_unique<OpenGLShaderProgram>(*OpenGLContext::getCurrentContext());
 
@@ -202,12 +203,17 @@ public:
 
         glClearColor(0.2f, 0.0f, 0.0f, 1.0f);
         
-        if (rdCh != -1) { 
+        if (rdCh != -1 && rdCh!=lastReadChannel) { 
+
+
+            //Qui la logica sarebbe che se il frame è già stato letto, non si eseguono le compute shader di DSP
+            //Per ora il "DSP" è solamente copiare il buffer
         
             audioBufferSSBO->bind(0);
             unsigned int numBytes = jmin(GPU_BUFFER_SIZE_BYTES, sizeof(float) * tempBuffer.getNumSamples());
             glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, numBytes, (void*)tempBuffer.getReadPointer(0));
             rframeCount++;
+            lastReadChannel = rdCh;
         
         }
 
@@ -215,13 +221,7 @@ public:
 
         screenShader->setUniform("u_ScreenSize", cmpPtr->getWidth(), cmpPtr->getHeight());
 
-        glBegin(GL_QUADS);
-        glVertex2f(-1.0f, -1.0f);
-        glVertex2f(-1.0f, 1.0f);
-        glVertex2f(1.0f, 1.0f);
-        glVertex2f(1.0f, -1.0f);
-        glEnd();
-
+        drawQuad();
 
     }
 
@@ -266,6 +266,19 @@ private:
         gl::glClear(gl::GL_COLOR_BUFFER_BIT);
     }
 
+    void drawQuad()
+    {
+        using namespace juce::gl;
+
+        glBegin(GL_QUADS);
+        glVertex2f(-1.0f, -1.0f);
+        glVertex2f(-1.0f, 1.0f);
+        glVertex2f(1.0f, 1.0f);
+        glVertex2f(1.0f, -1.0f);
+        glEnd();
+
+    }
+
     std::unique_ptr<OpenGLShaderProgram> screenShader;
 
     std::unique_ptr<SSBO<float>> audioBufferSSBO;
@@ -273,6 +286,7 @@ private:
     AudioBuffer<float> tempBuffer;
     Atomic<int> writeChannel = 0;
     Atomic<int> readChannel = -1;
+    int lastReadChannel = -1;
 
     float wframeCount = 0.0f;//temp
     float rframeCount = 0.0f;//temp

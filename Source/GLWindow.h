@@ -211,7 +211,7 @@ public:
         
             audioBufferSSBO->bind(0);
             unsigned int numBytes = jmin(GPU_BUFFER_SIZE_BYTES, sizeof(float) * tempBuffer.getNumSamples());
-            glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, numBytes, (void*)tempBuffer.getReadPointer(0));
+            glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, numBytes, (void*)tempBuffer.getReadPointer(rdCh));
             rframeCount++;
             lastReadChannel = rdCh;
         

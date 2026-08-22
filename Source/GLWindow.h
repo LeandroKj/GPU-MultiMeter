@@ -72,12 +72,12 @@ public:
         context->setContinuousRepainting(true);
         context->setSwapInterval(0);
 
-        auto vertex = Program::readShader("../../Source/shaders/Vertex.vert");
-        auto fragment = Program::readShader("../../Source/shaders/Fragment.frag");
+        auto vertexsrc = Program::readShader("../../Source/shaders/Vertex.vert");
+        auto fragmentsrc = Program::readShader("../../Source/shaders/Fragment.frag");
 
         waveformDisplayer = std::make_unique<GPUMeter>(*context
-                                                        , vertex
-                                                        , fragment);
+                                                        , vertexsrc
+                                                        , fragmentsrc);
 
         audioBufferSSBO = std::make_unique<SSBO<float>>(GPU_BUFFER_SIZE);
 

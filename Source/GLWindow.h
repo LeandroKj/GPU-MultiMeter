@@ -5,150 +5,7 @@
 
 #include "Shaders.h"
 //#include "ComputeShader.h"
-//#include "IndexBuffer.h"
-//#include "Renderer.h"
-//#include "VertexArray.h"
-//#include "VertexBuffer.h"
-//#include "VertexBufferLayout.h"
-//#include "Texture.h"
 #include "SSBO.h"
-
-
-//class GLAudioWindow
-//{
-//public:
-//
-//    GLAudioWindow(GLFWwindow* wndptr)
-//        : vb(positions, sizeof(positions))
-//        , ib(indices, sizeof(indices) / sizeof(*indices))
-//        //Serve una funzione dedicata per compilare le shader
-//        , screenShader("../../Source/shaders/Vertex.vert", "../../Source/shaders/Fragment.frag")
-//        , audioBufferSSBO(2 * 512)
-//        , windowPtr(wndptr)
-//    {
-//        glfwGetWindowSize(windowPtr, &W, &H);
-//
-//        start = clock();
-//        next_time = start + CLOCKS_PER_SEC;
-//
-//        layout.push<float>(2);
-//        va.addBuffer(vb, layout);
-//
-//        audioBufferSSBO.bind(2);
-//        audioPtr = glMapBuffer(GL_SHADER_STORAGE_BUFFER, GL_READ_WRITE); //Funziona perchè audioBufferSSBO è già bindato
-//        jassert(audioPtr != nullptr);
-//    }
-//
-//    ~GLAudioWindow()
-//    {
-//
-//    }
-//    
-//    static GLFWwindow* createWindow(int WID, int HEI)
-//    {
-//        GLFWwindow* window;
-//
-//        /* Initialize the library */
-//        if (!glfwInit())
-//            return false;
-//
-//
-//        /* Create a windowed mode window and its OpenGL context */
-//        const char* windowName = "MultiMeter";
-//        window = glfwCreateWindow(WID, HEI, windowName, NULL, NULL);
-//        if (!window)
-//        {
-//            glfwTerminate();
-//            return nullptr;
-//        }
-//
-//        /* Make the window's context current */
-//        glfwMakeContextCurrent(window);
-//
-//        glfwSwapInterval(0);
-//
-//        if (glewInit() != GLEW_OK)
-//        {
-//            //std::cout << "Errore con Glew!!!";
-//        }
-//
-//        std::cout << glGetString(GL_VERSION) << std::endl;
-//
-//
-//        GLCall(glEnable(GL_BLEND));
-//        GLCall(glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA));
-//        GLCall(glBlendEquation(GL_MAX));
-//
-//        return window;
-//    }
-//
-//
-//    void draw()
-//    {
-//        /* Render here */
-//        renderer.clear();
-//
-//
-//        float secs = float(clock() - start) / CLOCKS_PER_SEC;
-//
-//
-//        if (clock() > next_time) {
-//            /*calculateGridShader.compute(GRID_W, GRID_H, 1);
-//            updateGridShader.compute(GRID_W, GRID_H, 1);*/
-//            next_time += 0.0005 * CLOCKS_PER_SEC;
-//            //std::cout << "Update!\n";
-//        }
-//
-//        screenShader.setUniform1f("u_Time", secs);
-//        screenShader.setUniform2f("u_ScreenSize", W, H);
-//        renderer.draw(va, ib, screenShader);
-//
-//        /* Swap front and back buffers */
-//        glfwSwapBuffers(windowPtr);
-//
-//        /* Poll for and process events */
-//        glfwPollEvents();
-//    }
-//
-//    void copyAudioBufferToGPUMemory(const AudioBuffer<float>& buffer)
-//    {
-//        //PER ORA è SOLO MONO!!!!
-//        auto bufferData = buffer.getArrayOfReadPointers();
-//        memmove(audioPtr, bufferData[0], 4 * 480);
-//    }
-//
-//private:
-//
-//    GLFWwindow* windowPtr;
-//    void* audioPtr;
-//
-//    float positions[8] = {
-//        -1.0f,  -1.0f,
-//        1.0f,   -1.0f,
-//        1.0f,   1.0f,
-//        -1.0f,  1.0f,
-//    };
-//
-//    unsigned int indices[6] = {
-//
-//        0,  1,  2,
-//        0,  2,  3
-//    };
-//
-//    VertexArray va;
-//    VertexBuffer vb;
-//    VertexBufferLayout layout;
-//    IndexBuffer ib;
-//
-//    ScreenShader screenShader;
-//    SSBO<float> audioBufferSSBO;
-//    
-//    Renderer renderer;
-//
-//    clock_t start, next_time;
-//
-//    int W, H;
-//};
 
 #define GPU_BUFFER_SIZE (512)
 #define GPU_BUFFER_SIZE_BYTES (sizeof(float) * GPU_BUFFER_SIZE)
@@ -292,6 +149,143 @@ private:
     float rframeCount = 0.0f;//temp
 
 };
+
+//class GLAudioWindow
+//{
+//public:
+//
+//    GLAudioWindow(GLFWwindow* wndptr)
+//        : vb(positions, sizeof(positions))
+//        , ib(indices, sizeof(indices) / sizeof(*indices))
+//        //Serve una funzione dedicata per compilare le shader
+//        , screenShader("../../Source/shaders/Vertex.vert", "../../Source/shaders/Fragment.frag")
+//        , audioBufferSSBO(2 * 512)
+//        , windowPtr(wndptr)
+//    {
+//        glfwGetWindowSize(windowPtr, &W, &H);
+//
+//        start = clock();
+//        next_time = start + CLOCKS_PER_SEC;
+//
+//        layout.push<float>(2);
+//        va.addBuffer(vb, layout);
+//
+//        audioBufferSSBO.bind(2);
+//        audioPtr = glMapBuffer(GL_SHADER_STORAGE_BUFFER, GL_READ_WRITE); //Funziona perchè audioBufferSSBO è già bindato
+//        jassert(audioPtr != nullptr);
+//    }
+//
+//    ~GLAudioWindow()
+//    {
+//
+//    }
+//    
+//    static GLFWwindow* createWindow(int WID, int HEI)
+//    {
+//        GLFWwindow* window;
+//
+//        /* Initialize the library */
+//        if (!glfwInit())
+//            return false;
+//
+//
+//        /* Create a windowed mode window and its OpenGL context */
+//        const char* windowName = "MultiMeter";
+//        window = glfwCreateWindow(WID, HEI, windowName, NULL, NULL);
+//        if (!window)
+//        {
+//            glfwTerminate();
+//            return nullptr;
+//        }
+//
+//        /* Make the window's context current */
+//        glfwMakeContextCurrent(window);
+//
+//        glfwSwapInterval(0);
+//
+//        if (glewInit() != GLEW_OK)
+//        {
+//            //std::cout << "Errore con Glew!!!";
+//        }
+//
+//        std::cout << glGetString(GL_VERSION) << std::endl;
+//
+//
+//        GLCall(glEnable(GL_BLEND));
+//        GLCall(glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA));
+//        GLCall(glBlendEquation(GL_MAX));
+//
+//        return window;
+//    }
+//
+//
+//    void draw()
+//    {
+//        /* Render here */
+//        renderer.clear();
+//
+//
+//        float secs = float(clock() - start) / CLOCKS_PER_SEC;
+//
+//
+//        if (clock() > next_time) {
+//            /*calculateGridShader.compute(GRID_W, GRID_H, 1);
+//            updateGridShader.compute(GRID_W, GRID_H, 1);*/
+//            next_time += 0.0005 * CLOCKS_PER_SEC;
+//            //std::cout << "Update!\n";
+//        }
+//
+//        screenShader.setUniform1f("u_Time", secs);
+//        screenShader.setUniform2f("u_ScreenSize", W, H);
+//        renderer.draw(va, ib, screenShader);
+//
+//        /* Swap front and back buffers */
+//        glfwSwapBuffers(windowPtr);
+//
+//        /* Poll for and process events */
+//        glfwPollEvents();
+//    }
+//
+//    void copyAudioBufferToGPUMemory(const AudioBuffer<float>& buffer)
+//    {
+//        //PER ORA è SOLO MONO!!!!
+//        auto bufferData = buffer.getArrayOfReadPointers();
+//        memmove(audioPtr, bufferData[0], 4 * 480);
+//    }
+//
+//private:
+//
+//    GLFWwindow* windowPtr;
+//    void* audioPtr;
+//
+//    float positions[8] = {
+//        -1.0f,  -1.0f,
+//        1.0f,   -1.0f,
+//        1.0f,   1.0f,
+//        -1.0f,  1.0f,
+//    };
+//
+//    unsigned int indices[6] = {
+//
+//        0,  1,  2,
+//        0,  2,  3
+//    };
+//
+//    VertexArray va;
+//    VertexBuffer vb;
+//    VertexBufferLayout layout;
+//    IndexBuffer ib;
+//
+//    ScreenShader screenShader;
+//    SSBO<float> audioBufferSSBO;
+//    
+//    Renderer renderer;
+//
+//    clock_t start, next_time;
+//
+//    int W, H;
+//};
+
 
 
 

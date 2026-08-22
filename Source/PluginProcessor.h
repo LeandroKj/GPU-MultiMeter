@@ -49,25 +49,12 @@ public:
     void setStateInformation (const void* data, int sizeInBytes) override;
 
 public:
-    Atomic<float> envelope[2];
-    Atomic<float> RMS[2];
-    Atomic<float> threshPeak;
-    MultiBandMaxDetector multiBandDetector;
 
     void detachComponent();
 
 private:
 
-    SimpleFilter bandPass;
-
-    StereoRMSCalculator rmsFollower;
-
     AudioProcessorValueTreeState parameters;
-
-    AudioBuffer<float> auxRMSBuffer;
-    AudioBuffer<float> monoCopyBuffer;
-
-    float peakDetectionThreshold;
 
     void parameterChanged(const String& paramID, float newValue) override;
 

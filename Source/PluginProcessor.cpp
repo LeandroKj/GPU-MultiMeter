@@ -6,17 +6,8 @@
 //==============================================================================
 MultiMeterAudioProcessor::MultiMeterAudioProcessor()
     : parameters(*this, nullptr, "MultiMeter", Parameters::createrParameterLayout())
-    , peakDetectionThreshold(0.7)
-    , bandPass(getMainBusNumOutputChannels()
-        , dsp::StateVariableFilter::Parameters<float>::Type::bandPass
-        , Parameters::defaultResonance)
-    , multiBandDetector(16)
 {
     Parameters::addListenerToAllParameters(parameters, this);
-
-    envelope[0].set(0.0f); envelope[1].set(0.0f);
-    RMS[0].set(0.0f); RMS[1].set(0.0f);
-    threshPeak.set(0.0f);
 }
 
 MultiMeterAudioProcessor::~MultiMeterAudioProcessor()
@@ -88,26 +79,11 @@ void MultiMeterAudioProcessor::changeProgramName (int index, const juce::String&
 //==============================================================================
 void MultiMeterAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
-    auxRMSBuffer.setSize(2, samplesPerBlock);
-    monoCopyBuffer.setSize(1, samplesPerBlock);
-    bandPass.prepareToPlay(sampleRate, samplesPerBlock, 1000.0f);
-    multiBandDetector.prepareToPlay(sampleRate, samplesPerBlock);
-
-    /*windowPtr = GLAudioWindow::createWindow(1000, 500);
-    glAudioWindow = new GLAudioWindow(windowPtr);
-    glfwMakeContextCurrent(nullptr);*/
     
 }
 
 void MultiMeterAudioProcessor::releaseResources()
 {
-    auxRMSBuffer.setSize(0, 0);
-    monoCopyBuffer.setSize(0, 0);
-    multiBandDetector.releaseResources();
-
-    //ASSOLUTAMENTE in questo ordine
-    /*delete  &glAudioWindow;
-    glfwTerminate();*/
 
 }
 
@@ -122,32 +98,12 @@ void MultiMeterAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
 
     //Metering
 
-    if (buffer.getMagnitude(0, numSamples) > peakDetectionThreshold) { threshPeak.set(1.0f); }
-
-    auxRMSBuffer.clear();
-    monoCopyBuffer.clear();
-
-    for (int ch = 0; ch < numCh; ch++)
-    {
-        monoCopyBuffer.addFrom(0, 0, bufferData[ch], numSamples);
-
-        envelope[ch].set(jmax(buffer.getMagnitude(ch, 0, numSamples), envelope[ch].get()));
-
-        auxRMSBuffer.copyFrom(ch, 0, buffer, ch, 0,numSamples);
-        rmsFollower.calculate(auxRMSBuffer, ch, numSamples);
-        RMS[ch].set(jmax(rmsFollower.getCalculatedValues(ch), RMS[ch].get()));
-    }
-
-    monoCopyBuffer.applyGain(1.0f / numCh);
-    multiBandDetector.processMonoBlock(monoCopyBuffer);
-
     if (rendererPtr != nullptr)
     {
         rendererPtr->copyAudioBufferToGPUMemory(buffer);
     }
 
     //Processing
-    //bandPass.processBlock(buffer);
     buffer.clear(); //MUTA L'AUDIO ATTENZIONE
 
 }
@@ -185,20 +141,6 @@ void MultiMeterAudioProcessor::setStateInformation (const void* data, int sizeIn
 
 void MultiMeterAudioProcessor::parameterChanged(const String& paramID, float newValue)
 {
-    if (paramID == "THRESH")
-    {
-        peakDetectionThreshold = Decibels::decibelsToGain(newValue);
-    }
-
-    if (paramID == "RES")
-    {
-        bandPass.setResonance(newValue);
-    }
-
-    if (paramID == "CUTOFF")
-    {
-        bandPass.setFrequencyHz(newValue);
-    }
 
 }
 

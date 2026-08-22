@@ -58,7 +58,7 @@ private:
 
     void parameterChanged(const String& paramID, float newValue) override;
 
-    AudioRenderer* rendererPtr = nullptr;
+    MultiMeterRenderer* rendererPtr = nullptr;
 
     //==============================================================================
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MultiMeterAudioProcessor)

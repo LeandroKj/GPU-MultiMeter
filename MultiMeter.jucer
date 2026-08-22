@@ -819,6 +819,9 @@
     </GROUP>
     <GROUP id="{305CE158-A27A-2766-EDDE-22EC3FEB85BC}" name="Source">
       <GROUP id="{0777CE9E-77F0-D8ED-8538-3EC0B8CFBC5B}" name="OpenGL">
+        <FILE id="v2rGsZ" name="ComputeShader.cpp" compile="1" resource="0"
+              file="Source/ComputeShader.cpp"/>
+        <FILE id="Y0A1dz" name="ComputeShader.h" compile="0" resource="0" file="Source/ComputeShader.h"/>
         <GROUP id="{4B05D936-72DC-E0A6-1AE6-389E174EF515}" name="shaders">
           <FILE id="TfSJaK" name="calculateGrid.comp" compile="0" resource="1"
                 file="Source/shaders/calculateGrid.comp"/>

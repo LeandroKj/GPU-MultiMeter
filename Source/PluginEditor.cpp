@@ -28,7 +28,7 @@ void MultiMeterAudioProcessorEditor::parameterChanged(const String& paramID, flo
 {
 }
 
-AudioRenderer* MultiMeterAudioProcessorEditor::getRenderer()
+MultiMeterRenderer* MultiMeterAudioProcessorEditor::getRenderer()
 {
     return &renderer;
 }

@@ -4,22 +4,62 @@
 #include "Utilities.h"
 
 #include "Shaders.h"
-//#include "ComputeShader.h"
 #include "SSBO.h"
 
 #define GPU_BUFFER_SIZE (512)
 #define GPU_BUFFER_SIZE_BYTES (sizeof(float) * GPU_BUFFER_SIZE)
-class AudioRenderer
+
+class GPUMeter
+{
+
+public:
+    GPUMeter(const OpenGLContext& ctx, const std::string& vertsrc, const std::string& fragsrc)
+        : screenShaderProgram(ctx)
+
+    {
+        screenShaderProgram.addVertexShader(vertsrc);
+        screenShaderProgram.addFragmentShader(fragsrc);
+        screenShaderProgram.link();
+    }
+
+    ~GPUMeter()
+    {}
+
+    virtual void draw()
+    {
+        using namespace juce::gl;
+
+        screenShaderProgram.use();
+
+        screenShaderProgram.setUniform("u_ScreenSize", 500, 400);
+
+        glBegin(GL_QUADS);
+        glVertex2f(-1.0f, -1.0f);
+        glVertex2f(-1.0f, 1.0f);
+        glVertex2f(1.0f, 1.0f);
+        glVertex2f(1.0f, -1.0f);
+        glEnd();
+    }
+
+private:
+    float normalizedPosition[2] = { 0.0f, 0.0f };
+    float size[2] = { 0.0f, 0.0f };
+
+    OpenGLShaderProgram screenShaderProgram;
+
+};
+
+class MultiMeterRenderer
     : public OpenGLRenderer
 {
 
 public:
-    AudioRenderer()
+    MultiMeterRenderer()
     {
         tempBuffer.setSize(2, GPU_BUFFER_SIZE);
     }
 
-    ~AudioRenderer()
+    ~MultiMeterRenderer()
     {
         tempBuffer.setSize(0, 0);
     }
@@ -32,14 +72,12 @@ public:
         context->setContinuousRepainting(true);
         context->setSwapInterval(0);
 
-        screenShader = std::make_unique<OpenGLShaderProgram>(*OpenGLContext::getCurrentContext());
-
         auto vertex = Program::readShader("../../Source/shaders/Vertex.vert");
         auto fragment = Program::readShader("../../Source/shaders/Fragment.frag");
 
-        screenShader->addVertexShader(vertex);
-        screenShader->addFragmentShader(fragment);
-        screenShader->link();
+        waveformDisplayer = std::make_unique<GPUMeter>(*context
+                                                        , vertex
+                                                        , fragment);
 
         audioBufferSSBO = std::make_unique<SSBO<float>>(GPU_BUFFER_SIZE);
 
@@ -74,18 +112,15 @@ public:
         
         }
 
-        screenShader->use();
 
-        screenShader->setUniform("u_ScreenSize", cmpPtr->getWidth(), cmpPtr->getHeight());
-
-        drawQuad();
+        waveformDisplayer->draw();
 
     }
 
     void openGLContextClosing() override
     {
 
-        screenShader.reset();
+        waveformDisplayer.reset();
         audioBufferSSBO.reset();
     }
 
@@ -136,7 +171,7 @@ private:
 
     }
 
-    std::unique_ptr<OpenGLShaderProgram> screenShader;
+    std::unique_ptr<GPUMeter> waveformDisplayer;
 
     std::unique_ptr<SSBO<float>> audioBufferSSBO;
 
@@ -149,6 +184,8 @@ private:
     float rframeCount = 0.0f;//temp
 
 };
+
+
 
 //class GLAudioWindow
 //{

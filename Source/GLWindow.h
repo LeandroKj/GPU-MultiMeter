@@ -10,17 +10,27 @@
 #define GPU_BUFFER_SIZE (512)
 #define GPU_BUFFER_SIZE_BYTES (sizeof(float) * GPU_BUFFER_SIZE)
 
+struct NormalizedCorners
+{
+    float L = 0.0f;
+    float R = 0.0f;
+    float U = 0.0f;
+    float D = 0.0f;
+};
+
 class GPUMeter
 {
 
 public:
-    GPUMeter(const OpenGLContext& ctx, const std::string& vertsrc, const std::string& fragsrc)
-        : screenShaderProgram(ctx)
+    GPUMeter(const OpenGLContext& context, const std::string& vertexSource, const std::string& fragmentSource)
+        : screenShaderProgram(context)
+        , parentComponent(context.getTargetComponent())
 
     {
-        screenShaderProgram.addVertexShader(vertsrc);
-        screenShaderProgram.addFragmentShader(fragsrc);
+        screenShaderProgram.addVertexShader(vertexSource);
+        screenShaderProgram.addFragmentShader(fragmentSource);
         screenShaderProgram.link();
+
     }
 
     ~GPUMeter()
@@ -30,23 +40,73 @@ public:
     {
         using namespace juce::gl;
 
+        if (parentComponent == nullptr) { return; }
+
         screenShaderProgram.use();
 
-        screenShaderProgram.setUniform("u_ScreenSize", 500, 400);
+        screenShaderProgram.setUniformMat3("u_NormalizationMatrix", normMatrix.getRawDataPointer(), 1, true);
 
-        glBegin(GL_QUADS);
-        glVertex2f(-1.0f, -1.0f);
-        glVertex2f(-1.0f, 1.0f);
-        glVertex2f(1.0f, 1.0f);
-        glVertex2f(1.0f, -1.0f);
-        glEnd();
+        drawQuad(corners);
+
+    }
+
+    void setSize(float w, float h) {
+
+        size[0] = w;
+        size[1] = h;
+        updateNormalizationMatrix();
+    }
+
+    void setNormalizedPosition(float x, float y)
+    {
+        corners.L = x;
+        corners.D = y;
+        updateNormalizationMatrix();
     }
 
 private:
-    float normalizedPosition[2] = { 0.0f, 0.0f };
+
+    void updateNormalizationMatrix()
+    {
+
+        if (parentComponent == nullptr) { return; }
+        float W = 625.0f;//(float)(parentComponent->getWidth());
+        float H = 500.0f;//(float)(parentComponent->getHeight());
+
+        corners.R = corners.L + 2.0f * size[0] / W;
+        corners.U = corners.D + 2.0f * size[1] / H;
+
+        float transMatrixData[9] = { 1.0f, 0.0f,    -((1.0f + corners.L) * W * 0.5),
+                                    0.0f, 1.0f,     -((1.0f + corners.D) * H * 0.5),
+                                    0.0f, 0.0f,     1.0f };
+
+        float scaleMatrixData[9] = { 1.0f / size[0],    0.0f,           0.0f,
+                                     0.0f,              1.0f / size[1], 0.0f,
+                                     0.0f,              0.0f,           1.0f };
+
+        normMatrix = dsp::Matrix<float>(3, 3, scaleMatrixData) * dsp::Matrix<float>(3, 3, transMatrixData);
+
+    }
+
+    void drawQuad(const NormalizedCorners corn)
+    {
+        glBegin(GL_QUADS);
+        glVertex2f(corn.L, corn.U);
+        glVertex2f(corn.R, corn.U);
+        glVertex2f(corn.R, corn.D);
+        glVertex2f(corn.L, corn.D);
+        glEnd();
+
+    }
+
     float size[2] = { 0.0f, 0.0f };
 
+    NormalizedCorners corners;
+
+    dsp::Matrix<float> normMatrix = dsp::Matrix<float>(3,3);
+
     OpenGLShaderProgram screenShaderProgram;
+    Component* parentComponent = nullptr;
 
 };
 
@@ -78,6 +138,8 @@ public:
         waveformDisplayer = std::make_unique<GPUMeter>(*context
                                                         , vertexsrc
                                                         , fragmentsrc);
+        waveformDisplayer->setNormalizedPosition(-0.5f, -0.5f);
+        waveformDisplayer->setSize(200,250);
 
         audioBufferSSBO = std::make_unique<SSBO<float>>(GPU_BUFFER_SIZE);
 
@@ -94,19 +156,14 @@ public:
         //Sincronizzazione tra thread audio e thread OpenGL
         MultiMeterAudioProcessor::SyncInfo info = processor.getReadChannelSyncInfo();
 
-        glClearColor(0.2f, 0.0f, 0.0f, 1.0f);
+        glClearColor(0.2f, 0.0f, 0.0f, 1.0f); //Solo per debug
         
         if (info.chPtr != nullptr) { 
 
 
             //Qui la logica sarebbe che se il frame è già stato letto, non si eseguono le compute shader di DSP
             //Per ora il "DSP" è solamente copiare il buffer
-        
-            audioBufferSSBO->bind(0);
-            unsigned int numBytes = jmin(GPU_BUFFER_SIZE_BYTES, sizeof(float) * info.numSamples);
-            glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, numBytes, info.chPtr);
-            rframeCount++;
-            processor.setLastReadChannel(info.rdCh);
+            copyBufferToGPUMemory(info);
         
         }
 
@@ -131,16 +188,13 @@ private:
         gl::glClear(gl::GL_COLOR_BUFFER_BIT);
     }
 
-    void drawQuad()
+    void copyBufferToGPUMemory(const MultiMeterAudioProcessor::SyncInfo& info)
     {
-        using namespace juce::gl;
-
-        glBegin(GL_QUADS);
-        glVertex2f(-1.0f, -1.0f);
-        glVertex2f(-1.0f, 1.0f);
-        glVertex2f(1.0f, 1.0f);
-        glVertex2f(1.0f, -1.0f);
-        glEnd();
+        audioBufferSSBO->bind(0);
+        unsigned int numBytes = jmin(GPU_BUFFER_SIZE_BYTES, sizeof(float) * info.numSamples);
+        glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, numBytes, info.chPtr);
+        rframeCount++;
+        processor.setLastReadChannel(info.rdCh);
 
     }
 

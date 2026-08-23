@@ -2,7 +2,7 @@
 
 #include <JuceHeader.h>
 #include "PluginProcessor.h"
-#include "Meters.h"
+#include "GLWindow.h"
 
 //==============================================================================
 

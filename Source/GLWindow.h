@@ -5,6 +5,7 @@
 
 #include "Shaders.h"
 #include "SSBO.h"
+#include "PluginProcessor.h"
 
 #define GPU_BUFFER_SIZE (512)
 #define GPU_BUFFER_SIZE_BYTES (sizeof(float) * GPU_BUFFER_SIZE)
@@ -54,14 +55,13 @@ class MultiMeterRenderer
 {
 
 public:
-    MultiMeterRenderer()
+    MultiMeterRenderer(MultiMeterAudioProcessor& p)
+        : processor(p)
     {
-        tempBuffer.setSize(2, GPU_BUFFER_SIZE);
     }
 
     ~MultiMeterRenderer()
     {
-        tempBuffer.setSize(0, 0);
     }
 
     void newOpenGLContextCreated() override
@@ -92,23 +92,21 @@ public:
         clear();
 
         //Sincronizzazione tra thread audio e thread OpenGL
-        int rdCh = readChannel.get();
-
-        auto cmpPtr = OpenGLContext::getCurrentContext()->getTargetComponent();
+        MultiMeterAudioProcessor::SyncInfo info = processor.getReadChannelSyncInfo();
 
         glClearColor(0.2f, 0.0f, 0.0f, 1.0f);
         
-        if (rdCh != -1 && rdCh!=lastReadChannel) { 
+        if (info.chPtr != nullptr) { 
 
 
             //Qui la logica sarebbe che se il frame è già stato letto, non si eseguono le compute shader di DSP
             //Per ora il "DSP" è solamente copiare il buffer
         
             audioBufferSSBO->bind(0);
-            unsigned int numBytes = jmin(GPU_BUFFER_SIZE_BYTES, sizeof(float) * tempBuffer.getNumSamples());
-            glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, numBytes, (void*)tempBuffer.getReadPointer(rdCh));
+            unsigned int numBytes = jmin(GPU_BUFFER_SIZE_BYTES, sizeof(float) * info.numSamples);
+            glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, numBytes, info.chPtr);
             rframeCount++;
-            lastReadChannel = rdCh;
+            processor.setLastReadChannel(info.rdCh);
         
         }
 
@@ -124,32 +122,7 @@ public:
         audioBufferSSBO.reset();
     }
 
-    void copyAudioBufferToGPUMemory(const AudioBuffer<float>& buffer)
-    {
-        using namespace juce::gl;
-
-        //if (!contextActive.get()) { return; }
-
-        auto bufferData = buffer.getArrayOfReadPointers();
-        auto numSamples = buffer.getNumSamples();
-        
-        //PER ORA è SOLO MONO!!!!
-
-        //!!!MANCA LA GESTIONE DELLA BUFFERSIZE CHE DEVE RIENTRARE NEI 512 CAMPIONI DELLA GPU
-        
-
-        int wrCh = writeChannel.get();
-
-        jassert(wrCh == 0 || wrCh == 1);
-        
-        tempBuffer.copyFrom(wrCh, 0, bufferData[0], jmin(numSamples, GPU_BUFFER_SIZE));
-
-        readChannel.set(wrCh);
-
-        writeChannel.set(1 - wrCh);
-
-        wframeCount++;
-    }
+    
 
 private:
 
@@ -175,10 +148,7 @@ private:
 
     std::unique_ptr<SSBO<float>> audioBufferSSBO;
 
-    AudioBuffer<float> tempBuffer;
-    Atomic<int> writeChannel = 0;
-    Atomic<int> readChannel = -1;
-    int lastReadChannel = -1;
+    MultiMeterAudioProcessor& processor;
 
     float wframeCount = 0.0f;//temp
     float rframeCount = 0.0f;//temp

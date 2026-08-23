@@ -7,6 +7,7 @@ MultiMeterAudioProcessorEditor::MultiMeterAudioProcessorEditor(MultiMeterAudioPr
     , audioProcessor(p)
     , valueTree(apvts)
     , openGLContext()
+    , renderer(p)
 {
     Parameters::addListenerToAllParameters(apvts, this);
 

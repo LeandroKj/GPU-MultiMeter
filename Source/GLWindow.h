@@ -70,8 +70,8 @@ private:
     {
 
         if (parentComponent == nullptr) { return; }
-        float W = 625.0f;//(float)(parentComponent->getWidth());
-        float H = 500.0f;//(float)(parentComponent->getHeight());
+        float W = (float)(parentComponent->getWidth());
+        float H = (float)(parentComponent->getHeight());
 
         corners.R = corners.L + 2.0f * size[0] / W;
         corners.U = corners.D + 2.0f * size[1] / H;

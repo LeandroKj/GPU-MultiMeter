@@ -11,7 +11,7 @@ MultiMeterAudioProcessorEditor::MultiMeterAudioProcessorEditor(MultiMeterAudioPr
 {
     Parameters::addListenerToAllParameters(apvts, this);
 
-    setSize(500, 400);
+    setSize(800, 600);
 
     openGLContext.setRenderer(&renderer);
     openGLContext.attachTo(*this);

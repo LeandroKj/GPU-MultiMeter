@@ -8,11 +8,88 @@
 
 using namespace juce::gl;
 
-bool Program::ok() {
-    return m_RendererID != 0;
+ComputeShaderProgram::ComputeShaderProgram()
+{
+    GLCall(unsigned int program = glCreateProgram());
+    m_RendererID = program;
 }
 
-void Program::printUniforms() {
+ComputeShaderProgram::~ComputeShaderProgram()
+{
+    for (auto c : shaderIDs)
+    {
+        GLCall(glDeleteShader(c));
+    }
+
+    GLCall(glDeleteProgram(m_RendererID));
+}
+
+bool ComputeShaderProgram::ok() const{
+    return m_RendererID != 0;
+}
+void ComputeShaderProgram::bind() const
+{
+    if(ok())
+    {
+        GLCall(glUseProgram(m_RendererID));
+    }
+}
+
+void ComputeShaderProgram::unbind() const
+{
+    GLCall(glUseProgram(0));
+}
+
+void ComputeShaderProgram::setUniform1f(const std::string& name, float f0)
+{
+    bind();
+    GLCall(glUniform1f(getUniformLocation(name), f0));
+}
+
+void ComputeShaderProgram::setUniform1i(const std::string& name, int i0)
+{
+    bind();
+    GLCall(glUniform1i(getUniformLocation(name), i0));
+}
+
+void ComputeShaderProgram::setUniform2f(const std::string& name, float f0, float f1)
+{
+    bind();
+    GLCall(glUniform2f(getUniformLocation(name), f0, f1));
+}
+
+void ComputeShaderProgram::setUniform2ui(const std::string& name, unsigned int i0, unsigned int i1)
+{
+    bind();
+    GLCall(glUniform2ui(getUniformLocation(name), i0, i1));
+}
+
+void ComputeShaderProgram::setUniform3ui(const std::string& name, unsigned int i0, unsigned int i1, unsigned int i2)
+{
+    bind();
+    GLCall(glUniform3ui(getUniformLocation(name), i0, i1, i2));
+}
+
+void ComputeShaderProgram::setUniform4f(const std::string& name, float f0, float f1, float f2, float f3)
+{
+    bind();
+    GLCall(glUniform4f(getUniformLocation(name), f0, f1, f2, f3));
+}
+
+void ComputeShaderProgram::setUniform4ui(const std::string& name, unsigned int i0, unsigned int i1, unsigned int i2, unsigned int i3)
+{
+    bind();
+    GLCall(glUniform4ui(getUniformLocation(name), i0, i1, i2, i3));
+}
+
+void ComputeShaderProgram::setUniformMat4f(const std::string& name, const glm::mat4& matrix)
+{
+    bind();
+    GLCall(glUniformMatrix4fv(getUniformLocation(name), 1, GL_FALSE, &matrix[0][0]));
+}
+
+
+void ComputeShaderProgram::printUniforms() {
 
     GLint i;
     GLint count;
@@ -39,76 +116,7 @@ void Program::printUniforms() {
 
 }
 
-Program::Program(const unsigned int& id = 0)
-	: m_RendererID(id)
-{
-
-}
-
-Program::~Program()
-{
-    GLCall(glDeleteProgram(m_RendererID));
-}
-
-void Program::bind() const
-{
-    GLCall(glUseProgram(m_RendererID));
-}
-
-void Program::unbind() const
-{
-    GLCall(glUseProgram(0));
-}
-
-void Program::setUniform1f(const std::string& name, float f0)
-{
-    bind();
-    GLCall(glUniform1f(getUniformLocation(name), f0));
-}
-
-void Program::setUniform1i(const std::string& name, int i0)
-{
-    bind();
-    GLCall(glUniform1i(getUniformLocation(name), i0));
-}
-
-void Program::setUniform2f(const std::string& name, float f0, float f1)
-{
-    bind();
-    GLCall(glUniform2f(getUniformLocation(name), f0, f1));
-}
-
-void Program::setUniform2ui(const std::string& name, unsigned int i0, unsigned int i1)
-{
-    bind();
-    GLCall(glUniform2ui(getUniformLocation(name), i0, i1));
-}
-
-void Program::setUniform3ui(const std::string& name, unsigned int i0, unsigned int i1, unsigned int i2)
-{
-    bind();
-    GLCall(glUniform3ui(getUniformLocation(name), i0, i1, i2));
-}
-
-void Program::setUniform4f(const std::string& name, float f0, float f1, float f2, float f3)
-{
-    bind();
-    GLCall(glUniform4f(getUniformLocation(name), f0, f1, f2, f3));
-}
-
-void Program::setUniform4ui(const std::string& name, unsigned int i0, unsigned int i1, unsigned int i2, unsigned int i3)
-{
-    bind();
-    GLCall(glUniform4ui(getUniformLocation(name), i0, i1, i2, i3));
-}
-
-void Program::setUniformMat4f(const std::string& name, const glm::mat4& matrix)
-{
-    bind();
-    GLCall(glUniformMatrix4fv(getUniformLocation(name), 1, GL_FALSE, &matrix[0][0]));
-}
-
-unsigned int Program::compileShader(unsigned int type, const std::string& source)
+unsigned int ComputeShaderProgram::compileShader(unsigned int type, const std::string& source)
 {
     GLCall(unsigned int id = glCreateShader(type));
     const char* src = source.c_str();
@@ -135,7 +143,7 @@ unsigned int Program::compileShader(unsigned int type, const std::string& source
     return id;
 }
 
-std::string Program::readShader(const std::string& filepath)
+std::string ComputeShaderProgram::readShader(const std::string& filepath)
 {
     std::ifstream stream(filepath);
 
@@ -150,69 +158,7 @@ std::string Program::readShader(const std::string& filepath)
     return ss.str();
 }
 
-unsigned int Program::createScreenShaderProgram(const std::string& vertpath, const std::string& fragpath)
-{
-    GLCall(unsigned int program = glCreateProgram());
-    std::string vssrc = Program::readShader(vertpath);
-    std::string fssrc = Program::readShader(fragpath);
-    unsigned int vs = compileShader(GL_VERTEX_SHADER, vssrc);
-    unsigned int fs = compileShader(GL_FRAGMENT_SHADER, fssrc);
-
-    if (fs * vs == 0) {
-        return 0;
-    }
-
-    GLCall(glAttachShader(program, vs));
-    GLCall(glAttachShader(program, fs));
-    GLCall(glLinkProgram(program));
-    GLCall(glValidateProgram(program));
-
-    int result;
-    GLCall(glGetProgramiv(program, GL_VALIDATE_STATUS, &result));
-    if (result == GL_FALSE)
-    {
-        int length;
-        GLCall(glGetProgramiv(program, GL_INFO_LOG_LENGTH, &length));
-        char* message = (char*)alloca(length * sizeof(char));
-        GLCall(glGetProgramInfoLog(program, length, &length, message));
-        std::cout << "Validazione della screen shader con sorgenti "
-            << vertpath << " e " << fragpath
-            << " fallita: " << std::endl;
-        std::cout << message << std::endl;
-        GLCall(glDeleteProgram(program));
-        return 0;
-    }
-
-    GLCall(glDeleteShader(vs));
-    GLCall(glDeleteShader(fs));
-
-    return program;
-
-}
-
-unsigned int Program::createComputeShaderProgram(const std::vector<std::string>& filepaths)
-{
-    GLCall(unsigned int program = glCreateProgram());
-
-    for (int i = 0; i < filepaths.size(); i++) {
-        std::string cmpsrc = Program::readShader(filepaths[i]);
-        unsigned int cs = compileShader(GL_COMPUTE_SHADER, cmpsrc);
-
-        if (!cs) { return 0; }
-
-        GLCall(glAttachShader(program, cs));
-        GLCall(glDeleteShader(cs));
-
-    }
-
-    GLCall(glLinkProgram(program));
-    GLCall(glValidateProgram(program));
-
-
-    return program;
-}
-
-int Program::getUniformLocation(const std::string & name)
+int ComputeShaderProgram::getUniformLocation(const std::string & name)
 {
     if (m_UniformLocationCache.find(name) != m_UniformLocationCache.end())
         return m_UniformLocationCache[name];
@@ -224,23 +170,84 @@ int Program::getUniformLocation(const std::string & name)
     return location;
 }
 
-ScreenShader::ScreenShader(const std::string& vertpath, const std::string& fragpath)
-    : Program()
+
+
+
+bool ComputeShaderProgram::addComputeShader(const std::string& filepath)
 {
-    m_RendererID = createScreenShaderProgram(vertpath, fragpath);
-    printUniforms();
+    std::string cmpsrc = ComputeShaderProgram::readShader(filepath);
+    unsigned int cs = ComputeShaderProgram::compileShader(GL_COMPUTE_SHADER, cmpsrc);
+
+    if (!cs) { return false; }
+
+    GLCall(glAttachShader(m_RendererID, cs));
+    shaderIDs.push_back(cs);
+
+    return true;
 }
 
-ComputeShader::ComputeShader(const std::vector<std::string>& filepaths)
-    : Program()
+void ComputeShaderProgram::link()
 {
-    m_RendererID = createComputeShaderProgram(filepaths);
-    printUniforms();
+    bool ok = glIsProgram(m_RendererID);
+    const char* version = (const char*)juce::gl::glGetString(juce::gl::GL_VERSION);
+    DBG(version);
+    auto ptr = OpenGLContext::getCurrentContext();
+    auto ok2 = ptr->isActive();
+    GLCall(glLinkProgram(m_RendererID));
+    GLCall(glValidateProgram(m_RendererID));
+
 }
 
-void ComputeShader::compute(unsigned int xGroupsize, unsigned int yGroupsize, unsigned int zGroupsize)
+void ComputeShaderProgram::compute(unsigned int xGroupsize, unsigned int yGroupsize, unsigned int zGroupsize)
 {
     bind();
     GLCall(glDispatchCompute(xGroupsize, yGroupsize, zGroupsize));
     GLCall(glMemoryBarrier(GL_ALL_BARRIER_BITS));
 }
+
+//ScreenShader::ScreenShader(const std::string& vertpath, const std::string& fragpath)
+//    : ComputeShaderProgram()
+//{
+//    m_RendererID = createScreenShaderProgram(vertpath, fragpath);
+//    printUniforms();
+//}
+// 
+//unsigned int ComputeShaderProgram::createScreenShaderProgram(const std::string& vertpath, const std::string& fragpath)
+//{
+//    GLCall(unsigned int program = glCreateProgram());
+//    std::string vssrc = ComputeShaderProgram::readShader(vertpath);
+//    std::string fssrc = ComputeShaderProgram::readShader(fragpath);
+//    unsigned int vs = compileShader(GL_VERTEX_SHADER, vssrc);
+//    unsigned int fs = compileShader(GL_FRAGMENT_SHADER, fssrc);
+//
+//    if (fs * vs == 0) {
+//        return 0;
+//    }
+//
+//    GLCall(glAttachShader(program, vs));
+//    GLCall(glAttachShader(program, fs));
+//    GLCall(glLinkProgram(program));
+//    GLCall(glValidateProgram(program));
+//
+//    int result;
+//    GLCall(glGetProgramiv(program, GL_VALIDATE_STATUS, &result));
+//    if (result == GL_FALSE)
+//    {
+//        int length;
+//        GLCall(glGetProgramiv(program, GL_INFO_LOG_LENGTH, &length));
+//        char* message = (char*)alloca(length * sizeof(char));
+//        GLCall(glGetProgramInfoLog(program, length, &length, message));
+//        std::cout << "Validazione della screen shader con sorgenti "
+//            << vertpath << " e " << fragpath
+//            << " fallita: " << std::endl;
+//        std::cout << message << std::endl;
+//        GLCall(glDeleteProgram(program));
+//        return 0;
+//    }
+//
+//    GLCall(glDeleteShader(vs));
+//    GLCall(glDeleteShader(fs));
+//
+//    return program;
+//
+//}

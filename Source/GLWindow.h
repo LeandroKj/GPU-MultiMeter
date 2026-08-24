@@ -22,13 +22,13 @@ class GPUMeter
 {
 
 public:
-    GPUMeter(const OpenGLContext& context, const std::string& vertexSource, const std::string& fragmentSource)
+    GPUMeter(const OpenGLContext& context, const std::string& vertexFilepath, const std::string& fragmentFilepath)
         : screenShaderProgram(context)
         , parentComponent(context.getTargetComponent())
 
     {
-        screenShaderProgram.addVertexShader(vertexSource);
-        screenShaderProgram.addFragmentShader(fragmentSource);
+        screenShaderProgram.addVertexShader(ComputeShaderProgram::readShader(vertexFilepath));
+        screenShaderProgram.addFragmentShader(ComputeShaderProgram::readShader(fragmentFilepath));
         screenShaderProgram.link();
 
     }
@@ -106,6 +106,7 @@ private:
     dsp::Matrix<float> normMatrix = dsp::Matrix<float>(3,3);
 
     OpenGLShaderProgram screenShaderProgram;
+
     Component* parentComponent = nullptr;
 
 };
@@ -132,16 +133,25 @@ public:
         context->setContinuousRepainting(true);
         context->setSwapInterval(0);
 
-        auto vertexsrc = Program::readShader("../../Source/shaders/Vertex.vert");
-        auto fragmentsrc = Program::readShader("../../Source/shaders/Fragment.frag");
+        audioBufferSSBO = std::make_unique<SSBO<float>>(GPU_BUFFER_SIZE, 0);
+        extractedFeaturesSSBO = std::make_unique<SSBO<float>>(1, 1);
 
         waveformDisplayer = std::make_unique<GPUMeter>(*context
-                                                        , vertexsrc
-                                                        , fragmentsrc);
+                                                        , "../../Source/shaders/Vertex.vert"
+                                                        , "../../Source/shaders/Waveform.frag");
         waveformDisplayer->setNormalizedPosition(-0.5f, -0.5f);
-        waveformDisplayer->setSize(200,250);
+        waveformDisplayer->setSize(300,350);
 
-        audioBufferSSBO = std::make_unique<SSBO<float>>(GPU_BUFFER_SIZE);
+        rmsMeter = std::make_unique<GPUMeter>(*context
+                                                        , "../../Source/shaders/Vertex.vert"
+                                                        , "../../Source/shaders/RMS.frag");
+        rmsMeter->setNormalizedPosition(0.7f, -0.5f);
+        rmsMeter->setSize(30,350);
+
+        rmsComputer = std::make_unique<ComputeShaderProgram>();
+        rmsComputer->addComputeShader("../../Source/shaders/RmsComputer.comp");
+        rmsComputer->link();
+
 
     }
 
@@ -160,15 +170,17 @@ public:
         
         if (info.chPtr != nullptr) { 
 
-
             //Qui la logica sarebbe che se il frame è già stato letto, non si eseguono le compute shader di DSP
-            //Per ora il "DSP" è solamente copiare il buffer
+
             copyBufferToGPUMemory(info);
+
+            rmsComputer->compute(1,1,1);
         
         }
 
 
         waveformDisplayer->draw();
+        rmsMeter->draw();
 
     }
 
@@ -176,7 +188,12 @@ public:
     {
 
         waveformDisplayer.reset();
+        rmsMeter.reset();
+
         audioBufferSSBO.reset();
+        extractedFeaturesSSBO.reset();
+
+        rmsComputer.reset();
     }
 
     
@@ -190,7 +207,7 @@ private:
 
     void copyBufferToGPUMemory(const MultiMeterAudioProcessor::SyncInfo& info)
     {
-        audioBufferSSBO->bind(0);
+        audioBufferSSBO->bind();
         unsigned int numBytes = jmin(GPU_BUFFER_SIZE_BYTES, sizeof(float) * info.numSamples);
         glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, numBytes, info.chPtr);
         rframeCount++;
@@ -199,8 +216,13 @@ private:
     }
 
     std::unique_ptr<GPUMeter> waveformDisplayer;
+    std::unique_ptr<GPUMeter> rmsMeter;
 
     std::unique_ptr<SSBO<float>> audioBufferSSBO;
+    std::unique_ptr<SSBO<float>> extractedFeaturesSSBO;
+
+    //Compute shaders
+    std::unique_ptr<ComputeShaderProgram> rmsComputer;
 
     MultiMeterAudioProcessor& processor;
 

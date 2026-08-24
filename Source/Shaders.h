@@ -5,34 +5,14 @@
 
 #include "glm/glm.hpp"
 
-class Program
+class ComputeShaderProgram
 {
 
-protected:
-	unsigned int m_RendererID;
-	std::unordered_map<std::string, int> m_UniformLocationCache;
-
-	Program(const unsigned int& id);
-	~Program();
-
-	int getUniformLocation(const std::string& name);
-
-	static unsigned int createScreenShaderProgram(const std::string& vertpath, const std::string& fragpath);
-	static unsigned int createComputeShaderProgram(const std::vector<std::string>& filepaths);
-
-private:
-	static unsigned int compileShader(unsigned int type, const std::string& source);
-
-
 public:
+	ComputeShaderProgram();
+	~ComputeShaderProgram();
 
-	static std::string readShader(const std::string& filepath);
-	void printUniforms();
 
-	void bind() const;
-	void unbind() const;
-
-	bool ok();
 
 	//Set uniforms
 	void setUniform1f(const std::string& name, float f0);
@@ -44,23 +24,24 @@ public:
 	void setUniform4f(const std::string& name, float f0, float f1, float f2, float f3);
 	void setUniformMat4f(const std::string& name, const glm::mat4& matrix);
 
-};
+	static std::string readShader(const std::string& filepath);
 
-class ComputeShader :
-	public Program
-{
-
-public:
-	ComputeShader(const std::vector<std::string>& filepaths);
+	bool addComputeShader(const std::string& filepath);
+	void link();
 	void compute(unsigned int xGroupsize, unsigned int yGroupsize, unsigned int zGroupsize);
 
+private:
+	static unsigned int compileShader(unsigned int type, const std::string& source);
+
+	bool ok() const;
+	void bind() const;
+	void unbind() const;
+
+	int getUniformLocation(const std::string& name);
+	void printUniforms();
+
+	unsigned int m_RendererID;
+	std::unordered_map<std::string, int> m_UniformLocationCache;
+
+	std::vector<unsigned int> shaderIDs;
 };
-
-class ScreenShader
-	: public Program
-{
-
-public:
-	ScreenShader(const std::string& vertpath, const std::string& fragpath);
-};
-

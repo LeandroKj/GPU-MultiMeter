@@ -13,6 +13,7 @@ MultiMeterAudioProcessorEditor::MultiMeterAudioProcessorEditor(MultiMeterAudioPr
 
     setSize(800, 600);
 
+    //openGLContext.setOpenGLVersionRequired(juce::OpenGLContext::openGL4_3);
     openGLContext.setRenderer(&renderer);
     openGLContext.attachTo(*this);
 

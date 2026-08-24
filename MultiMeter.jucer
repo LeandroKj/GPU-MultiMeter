@@ -2,80 +2,9 @@
 
 <JUCERPROJECT id="ctlNAR" name="MultiMeter" projectType="audioplug" useAppConfig="0"
               jucerFormatVersion="1" pluginChannelConfigs="{2,2}" pluginManufacturer="LeaPlugins"
-              headerPath="..\..\Dependencies\GLFW\include&#10;..\..\Dependencies\GLEW\include&#10;..\..\Dependencies\vendor">
+              headerPath="..\..\Dependencies\vendor">
   <MAINGROUP id="ToBvl5" name="MultiMeter">
     <GROUP id="{E9BFF612-867C-E6A2-A77D-550377E7C835}" name="Dependencies">
-      <GROUP id="{F646E774-24B6-1DCF-D22F-0B70F573744E}" name="GLEW">
-        <GROUP id="{C6351EF2-2F7E-3C8B-9502-F42B022CDC6F}" name="bin">
-          <GROUP id="{54C42BCD-AC47-B279-5EA5-3F79B8385B28}" name="Release">
-            <GROUP id="{ED6AD2B3-C09D-C4C7-A845-50A65D91D584}" name="Win32">
-              <FILE id="nZpOMA" name="glew32.dll" compile="0" resource="1" file="Dependencies/GLEW/bin/Release/Win32/glew32.dll"/>
-              <FILE id="o9Z0AF" name="glewinfo.exe" compile="0" resource="1" file="Dependencies/GLEW/bin/Release/Win32/glewinfo.exe"/>
-              <FILE id="pOCKRp" name="visualinfo.exe" compile="0" resource="1" file="Dependencies/GLEW/bin/Release/Win32/visualinfo.exe"/>
-            </GROUP>
-            <GROUP id="{8E73F0A8-1292-0871-4435-03E91F308586}" name="x64">
-              <FILE id="AohPG1" name="glew32.dll" compile="0" resource="1" file="Dependencies/GLEW/bin/Release/x64/glew32.dll"/>
-              <FILE id="EfDoQe" name="glewinfo.exe" compile="0" resource="1" file="Dependencies/GLEW/bin/Release/x64/glewinfo.exe"/>
-              <FILE id="gp0cMV" name="visualinfo.exe" compile="0" resource="1" file="Dependencies/GLEW/bin/Release/x64/visualinfo.exe"/>
-            </GROUP>
-          </GROUP>
-        </GROUP>
-        <GROUP id="{5E2F60A1-BF88-01AA-BFAF-33E89BACDBA1}" name="doc">
-          <FILE id="ODBJfS" name="advanced.html" compile="0" resource="1" file="Dependencies/GLEW/doc/advanced.html"/>
-          <FILE id="so8hM8" name="basic.html" compile="0" resource="1" file="Dependencies/GLEW/doc/basic.html"/>
-          <FILE id="q46auq" name="build.html" compile="0" resource="1" file="Dependencies/GLEW/doc/build.html"/>
-          <FILE id="MSYytX" name="credits.html" compile="0" resource="1" file="Dependencies/GLEW/doc/credits.html"/>
-          <FILE id="SfJ6T1" name="eglew.html" compile="0" resource="1" file="Dependencies/GLEW/doc/eglew.html"/>
-          <FILE id="F55E4T" name="github.png" compile="0" resource="1" file="Dependencies/GLEW/doc/github.png"/>
-          <FILE id="OCo5wy" name="glew.css" compile="0" resource="1" file="Dependencies/GLEW/doc/glew.css"/>
-          <FILE id="gpxuwh" name="glew.html" compile="0" resource="1" file="Dependencies/GLEW/doc/glew.html"/>
-          <FILE id="ssHLNF" name="glew.png" compile="0" resource="1" file="Dependencies/GLEW/doc/glew.png"/>
-          <FILE id="JNTa2n" name="glew.txt" compile="0" resource="1" file="Dependencies/GLEW/doc/glew.txt"/>
-          <FILE id="uHb7gT" name="glxew.html" compile="0" resource="1" file="Dependencies/GLEW/doc/glxew.html"/>
-          <FILE id="h1SCYU" name="gpl.txt" compile="0" resource="1" file="Dependencies/GLEW/doc/gpl.txt"/>
-          <FILE id="yb2h3N" name="index.html" compile="0" resource="1" file="Dependencies/GLEW/doc/index.html"/>
-          <FILE id="RnxzHZ" name="install.html" compile="0" resource="1" file="Dependencies/GLEW/doc/install.html"/>
-          <FILE id="Z9HmNF" name="khronos.txt" compile="0" resource="1" file="Dependencies/GLEW/doc/khronos.txt"/>
-          <FILE id="QyS2Gk" name="log.html" compile="0" resource="1" file="Dependencies/GLEW/doc/log.html"/>
-          <FILE id="uwRx9t" name="mesa.txt" compile="0" resource="1" file="Dependencies/GLEW/doc/mesa.txt"/>
-          <FILE id="TpOQ9C" name="new.png" compile="0" resource="1" file="Dependencies/GLEW/doc/new.png"/>
-          <FILE id="IvJL3L" name="ogl_sm.jpg" compile="0" resource="1" file="Dependencies/GLEW/doc/ogl_sm.jpg"/>
-          <FILE id="kHAHUo" name="wglew.html" compile="0" resource="1" file="Dependencies/GLEW/doc/wglew.html"/>
-        </GROUP>
-        <GROUP id="{033DFEFD-77E1-0832-9C20-982A09D1368F}" name="include">
-          <GROUP id="{FD01EFD9-56C3-692C-B0DB-3E3E9C211B42}" name="GL">
-            <FILE id="WWRmXp" name="eglew.h" compile="0" resource="0" file="Dependencies/GLEW/include/GL/eglew.h"/>
-            <FILE id="Lte6oD" name="glew.h" compile="0" resource="0" file="Dependencies/GLEW/include/GL/glew.h"/>
-            <FILE id="jiWJoU" name="glxew.h" compile="0" resource="0" file="Dependencies/GLEW/include/GL/glxew.h"/>
-            <FILE id="Rh9rqg" name="wglew.h" compile="0" resource="0" file="Dependencies/GLEW/include/GL/wglew.h"/>
-          </GROUP>
-        </GROUP>
-        <GROUP id="{B9B855BA-50E0-9354-5E29-EC4E9B0EACF5}" name="lib">
-          <GROUP id="{7B8F2599-3499-D100-41F6-2EB1A29D63D5}" name="Release">
-            <GROUP id="{C5B75A22-29DB-3370-D3E6-DA827FE2D1CE}" name="Win32">
-              <FILE id="fTXaFg" name="glew32.lib" compile="0" resource="1" file="Dependencies/GLEW/lib/Release/Win32/glew32.lib"/>
-              <FILE id="KVrqbJ" name="glew32s.lib" compile="0" resource="1" file="Dependencies/GLEW/lib/Release/Win32/glew32s.lib"/>
-            </GROUP>
-            <GROUP id="{8A6FD2E4-9518-1B32-C598-4BC4858E6E78}" name="x64">
-              <FILE id="SVNrnE" name="glew32.lib" compile="0" resource="1" file="Dependencies/GLEW/lib/Release/x64/glew32.lib"/>
-              <FILE id="QNddnd" name="glew32s.lib" compile="0" resource="1" file="Dependencies/GLEW/lib/Release/x64/glew32s.lib"/>
-            </GROUP>
-          </GROUP>
-        </GROUP>
-        <FILE id="ZzramO" name="LICENSE.txt" compile="0" resource="1" file="Dependencies/GLEW/LICENSE.txt"/>
-      </GROUP>
-      <GROUP id="{E68DF404-1E9E-EF62-1FEA-94E8B3F039E5}" name="GLFW">
-        <GROUP id="{F1F6D42A-FC4D-A4FA-E98B-FDF4F475F0D3}" name="include">
-          <GROUP id="{73BD2998-EA3B-85DC-3E90-A3E6D8F9508B}" name="GLFW">
-            <FILE id="mQO5iZ" name="glfw3.h" compile="0" resource="0" file="Dependencies/GLFW/include/GLFW/glfw3.h"/>
-            <FILE id="e4hkQF" name="glfw3native.h" compile="0" resource="0" file="Dependencies/GLFW/include/GLFW/glfw3native.h"/>
-          </GROUP>
-        </GROUP>
-        <GROUP id="{D6AF2686-7023-D684-6736-24E9C49D830D}" name="lib-vc2022">
-          <FILE id="Cw6msz" name="glfw3.lib" compile="0" resource="1" file="Dependencies/GLFW/lib-vc2022/glfw3.lib"/>
-          <FILE id="z18LCM" name="glfw3_mt.lib" compile="0" resource="1" file="Dependencies/GLFW/lib-vc2022/glfw3_mt.lib"/>
-        </GROUP>
-      </GROUP>
       <GROUP id="{030C3DAA-8B20-B9D1-264A-7CFD2E216AB8}" name="vendor">
         <GROUP id="{FFAEC7E3-800A-D817-4C0A-66F4E920F108}" name="glm">
           <GROUP id="{E3BD21AD-A7D3-F34C-98D6-68E935B8EDCB}" name="detail">
@@ -823,10 +752,13 @@
               file="Source/ComputeShader.cpp"/>
         <FILE id="Y0A1dz" name="ComputeShader.h" compile="0" resource="0" file="Source/ComputeShader.h"/>
         <GROUP id="{4B05D936-72DC-E0A6-1AE6-389E174EF515}" name="shaders">
+          <FILE id="ZKEmWC" name="RMS.frag" compile="1" resource="0" file="Source/shaders/RMS.frag"/>
           <FILE id="TfSJaK" name="calculateGrid.comp" compile="0" resource="1"
                 file="Source/shaders/calculateGrid.comp"/>
-          <FILE id="BQ6SfH" name="Fragment.frag" compile="0" resource="1" file="Source/shaders/Fragment.frag"/>
+          <FILE id="BQ6SfH" name="Waveform.frag" compile="0" resource="1" file="Source/shaders/Waveform.frag"/>
           <FILE id="roC4yL" name="initComp.comp" compile="0" resource="1" file="Source/shaders/initComp.comp"/>
+          <FILE id="HyfPev" name="RmsComputer.comp" compile="1" resource="0"
+                file="Source/shaders/RmsComputer.comp"/>
           <FILE id="mSzC6Y" name="sphere.comp" compile="0" resource="1" file="Source/shaders/sphere.comp"/>
           <FILE id="VVhubN" name="testComp.comp" compile="0" resource="1" file="Source/shaders/testComp.comp"/>
           <FILE id="egfa55" name="testFrag.frag" compile="0" resource="1" file="Source/shaders/testFrag.frag"/>
@@ -890,8 +822,7 @@
   </MODULES>
   <JUCEOPTIONS JUCE_STRICT_REFCOUNTEDPOINTER="1" JUCE_VST3_CAN_REPLACE_VST2="0"/>
   <EXPORTFORMATS>
-    <VS2026 targetFolder="Builds/VisualStudio2026" externalLibraries="..\..\Dependencies\GLFW\lib-vc2022\glfw3.lib&#10;..\..\Dependencies\GLEW\lib\Release\x64\glew32s.lib&#10;opengl32.lib"
-            extraDefs="GLEW_STATIC">
+    <VS2026 targetFolder="Builds/VisualStudio2026">
       <CONFIGURATIONS>
         <CONFIGURATION isDebug="1" name="Debug" targetName="MultiMeter" defines="GLEW_STATIC"/>
         <CONFIGURATION isDebug="0" name="Release" targetName="MultiMeter" defines="GLEW_STATIC"/>

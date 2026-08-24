@@ -1,0 +1,31 @@
+#version 430 core
+layout(local_size_x = 1, local_size_y = 1, local_size_z = 1) in;
+layout (binding = 0) buffer audio
+
+{
+  float audioBuffer[];
+};
+
+layout (binding = 1) buffer features
+{
+  float extractedFeatures[];
+};
+
+void main()
+{
+
+	//Questo algortitmo fa chiaramente cagare perchè è PROCEDURALE E NON PARALLELO
+	//é solo un test
+
+	float rms = 0;
+	float bufLength = audioBuffer.length();
+
+	for (int i = 0; i < bufLength; i++)
+	{
+		rms += pow(audioBuffer[0], 2.0);
+	}
+	
+	rms = sqrt(rms / bufLength);
+
+	extractedFeatures[0] = rms;
+}

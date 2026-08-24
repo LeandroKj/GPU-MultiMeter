@@ -10,10 +10,11 @@ private:
 	unsigned int m_RendererID;
 	unsigned int size;
 public:
-	SSBO<T>(unsigned int sz);
+	SSBO<T>(unsigned int sz, unsigned int slot);
 	~SSBO();
 
-	void bind(unsigned int slot) const;
+	void bind() const;
+	void bindBase(unsigned int slot) const;
 	void unbind() const;
 
 	inline unsigned int getSize() const { return size; }
@@ -21,11 +22,12 @@ public:
 
 //Implementazione
 template <typename T>
-SSBO<T>::SSBO<T>(unsigned int sz)
+SSBO<T>::SSBO<T>(unsigned int sz, unsigned int slot)
     : m_RendererID(0), size(sz)
 {
     GLCall(glGenBuffers(1, &m_RendererID));
-    GLCall(glBindBuffer(GL_SHADER_STORAGE_BUFFER, m_RendererID));
+    bind();
+    bindBase(slot);
 
     GLCall(glBufferData(
         GL_SHADER_STORAGE_BUFFER,
@@ -43,7 +45,13 @@ SSBO<T>::~SSBO()
 }
 
 template <typename T>
-void SSBO<T>::bind(unsigned int slot) const
+void SSBO<T>::bind() const
+{
+    GLCall(glBindBuffer(GL_SHADER_STORAGE_BUFFER, m_RendererID));
+}
+
+template <typename T>
+void SSBO<T>::bindBase(unsigned int slot) const
 {
     GLCall(glBindBufferBase(GL_SHADER_STORAGE_BUFFER, slot, m_RendererID));
     GLCall(glBindBuffer(GL_SHADER_STORAGE_BUFFER, m_RendererID));

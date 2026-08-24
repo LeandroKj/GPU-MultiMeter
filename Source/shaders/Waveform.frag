@@ -8,18 +8,23 @@ layout (binding = 0) buffer audio
   float[] audioBuffer;
 };
 
+layout (binding = 1) buffer features
+{
+  float extractedFeatures[];
+};
+
 void main()
 {
     vec2 st = (u_NormalizationMatrix * vec3(gl_FragCoord.x, gl_FragCoord.y, 1.0)).xy;
 
     uint x =  uint(floor(st.x * 512));
-    float value = (1 + audioBuffer[x]) / 2.0;
-    float color = smoothstep(value - 0.01, value, st.y) - smoothstep(value, 0.01 + value, st.y);
+    float value = (1 + audioBuffer[x]) * 0.5;
+    float color = (smoothstep(value - 0.01, value, st.y) - smoothstep(value, 0.01 + value, st.y));
     gl_FragColor = vec4(vec3(color), 1.0);
 
     //debug
     //gl_FragColor = vec4(st.x, st.y, 0.0, 1.0);
     float linex = 0.5;
-    if (abs(st.x - linex) < 0.005 || abs(st.y - linex) < 0.005) {gl_FragColor = vec4(1.0);}
+    if (abs(st.x - linex) < 0.002 || abs(st.y - linex) < 0.002) {gl_FragColor = vec4(1.0);}
 
 }

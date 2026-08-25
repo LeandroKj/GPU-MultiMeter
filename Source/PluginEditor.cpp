@@ -11,11 +11,11 @@ MultiMeterAudioProcessorEditor::MultiMeterAudioProcessorEditor(MultiMeterAudioPr
 {
     Parameters::addListenerToAllParameters(apvts, this);
 
-    setSize(800, 600);
 
     //openGLContext.setOpenGLVersionRequired(juce::OpenGLContext::openGL4_3);
     openGLContext.setRenderer(&renderer);
     openGLContext.attachTo(*this);
+    setSize(800, 600);
 
 }
 
@@ -41,5 +41,10 @@ void MultiMeterAudioProcessorEditor::paint (juce::Graphics& g)
 }
 
 void MultiMeterAudioProcessorEditor::resized()
+{
+    renderer.updateDPIScaleFactor();
+}
+
+void MultiMeterAudioProcessorEditor::setScaleFactor(float newScale)
 {
 }

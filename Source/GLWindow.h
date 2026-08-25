@@ -48,6 +48,8 @@ public:
 
         drawQuad(corners);
 
+
+
     }
 
     void setSize(float w, float h) {
@@ -64,14 +66,22 @@ public:
         updateNormalizationMatrix();
     }
 
+    void updateDPIScaleFactor()
+    {
+        if (parentComponent == nullptr) { return; }
+        DPIScaleFactor = parentComponent->getPeer()->getPlatformScaleFactor();
+        updateNormalizationMatrix();
+    }
+
 private:
 
     void updateNormalizationMatrix()
     {
 
         if (parentComponent == nullptr) { return; }
-        float W = (float)(parentComponent->getWidth());
-        float H = (float)(parentComponent->getHeight());
+
+        float W = (float)(parentComponent->getWidth()) * DPIScaleFactor;
+        float H = (float)(parentComponent->getHeight()) * DPIScaleFactor;
 
         corners.R = corners.L + 2.0f * size[0] / W;
         corners.U = corners.D + 2.0f * size[1] / H;
@@ -109,6 +119,8 @@ private:
 
     Component* parentComponent = nullptr;
 
+    float DPIScaleFactor;
+
 };
 
 class MultiMeterRenderer
@@ -136,6 +148,7 @@ public:
         audioBufferSSBO = std::make_unique<SSBO<float>>(GPU_BUFFER_SIZE, 0);
         extractedFeaturesSSBO = std::make_unique<SSBO<float>>(1, 1);
 
+        //GPUMeter============================
         waveformDisplayer = std::make_unique<GPUMeter>(*context
                                                         , "../../Source/shaders/Vertex.vert"
                                                         , "../../Source/shaders/Waveform.frag");
@@ -148,18 +161,22 @@ public:
         rmsMeter->setNormalizedPosition(0.7f, -0.5f);
         rmsMeter->setSize(30,350);
 
+        //Computers========================
         rmsComputer = std::make_unique<ComputeShaderProgram>();
         rmsComputer->addComputeShader("../../Source/shaders/RmsComputer.comp");
         rmsComputer->link();
 
+        initialised.set(true);
 
+        //Deve stare dopo che initialised diventa true
+        updateDPIScaleFactor();
     }
 
     void renderOpenGL() override
     {
         using namespace juce::gl;
 
-        if (OpenGLContext::getCurrentContext() == nullptr) { return; }
+        if (!initialised.get()) { return; }
 
         clear();
 
@@ -186,6 +203,8 @@ public:
 
     void openGLContextClosing() override
     {
+        //deve stare all'inizio
+        initialised.set(false);
 
         waveformDisplayer.reset();
         rmsMeter.reset();
@@ -196,7 +215,13 @@ public:
         rmsComputer.reset();
     }
 
-    
+    void updateDPIScaleFactor()
+    {
+        if (!initialised.get()) { return; }
+
+        waveformDisplayer->updateDPIScaleFactor();
+        rmsMeter->updateDPIScaleFactor();
+    }
 
 private:
 
@@ -228,6 +253,8 @@ private:
 
     float wframeCount = 0.0f;//temp
     float rframeCount = 0.0f;//temp
+
+    Atomic<bool> initialised = false;
 
 };
 

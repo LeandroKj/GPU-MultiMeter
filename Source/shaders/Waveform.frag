@@ -25,6 +25,7 @@ void main()
     //debug
     //gl_FragColor = vec4(st.x, st.y, 0.0, 1.0);
     float linex = 0.5;
-    if (abs(st.x - linex) < 0.002 || abs(st.y - linex) < 0.002) {gl_FragColor = vec4(1.0);}
+    float toll = 0.002;
+    //if (abs(st.x - linex) < toll || abs(st.y - linex) < toll) {gl_FragColor = vec4(1.0);}
 
 }

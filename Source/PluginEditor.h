@@ -19,6 +19,7 @@ public:
     //==============================================================================
     void paint (juce::Graphics&) override;
     void resized() override;
+    void setScaleFactor(float newScale) override;
 
 private:
 

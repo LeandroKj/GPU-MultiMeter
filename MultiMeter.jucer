@@ -723,23 +723,6 @@
           <FILE id="IxRyli" name="vector_relational.hpp" compile="0" resource="0"
                 file="Dependencies/vendor/glm/vector_relational.hpp"/>
         </GROUP>
-        <GROUP id="{A6E5428F-BF3A-3A39-5D2F-41079C871F70}" name="imgui">
-          <FILE id="qWnfgG" name="imconfig.h" compile="0" resource="0" file="Dependencies/vendor/imgui/imconfig.h"/>
-          <FILE id="DX2kXa" name="imgui.cpp" compile="1" resource="0" file="Dependencies/vendor/imgui/imgui.cpp"/>
-          <FILE id="A5kI9K" name="imgui.h" compile="0" resource="0" file="Dependencies/vendor/imgui/imgui.h"/>
-          <FILE id="dh3dem" name="imgui_demo.cpp" compile="1" resource="0" file="Dependencies/vendor/imgui/imgui_demo.cpp"/>
-          <FILE id="iBdJlw" name="imgui_draw.cpp" compile="1" resource="0" file="Dependencies/vendor/imgui/imgui_draw.cpp"/>
-          <FILE id="rJZkK3" name="imgui_impl_glfw_gl3.cpp" compile="1" resource="0"
-                file="Dependencies/vendor/imgui/imgui_impl_glfw_gl3.cpp"/>
-          <FILE id="r0IPvh" name="imgui_impl_glfw_gl3.h" compile="0" resource="0"
-                file="Dependencies/vendor/imgui/imgui_impl_glfw_gl3.h"/>
-          <FILE id="c5WntK" name="imgui_internal.h" compile="0" resource="0"
-                file="Dependencies/vendor/imgui/imgui_internal.h"/>
-          <FILE id="t47nQy" name="main.cpp" compile="1" resource="0" file="Dependencies/vendor/imgui/main.cpp"/>
-          <FILE id="XsrQAu" name="stb_rect_pack.h" compile="0" resource="0" file="Dependencies/vendor/imgui/stb_rect_pack.h"/>
-          <FILE id="b0ruTU" name="stb_textedit.h" compile="0" resource="0" file="Dependencies/vendor/imgui/stb_textedit.h"/>
-          <FILE id="tL2QIR" name="stb_truetype.h" compile="0" resource="0" file="Dependencies/vendor/imgui/stb_truetype.h"/>
-        </GROUP>
         <GROUP id="{7819879F-B29B-C46E-DDB6-5AA5EB6533E0}" name="stb_image">
           <FILE id="FINSuN" name="stb_image.cpp" compile="1" resource="0" file="Dependencies/vendor/stb_image/stb_image.cpp"/>
           <FILE id="o7ce7O" name="stb_image.h" compile="0" resource="0" file="Dependencies/vendor/stb_image/stb_image.h"/>

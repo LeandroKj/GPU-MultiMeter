@@ -5,14 +5,14 @@ uniform mat3 u_NormalizationMatrix;
 
 layout (binding = 1) buffer features
 {
-  float extractedFeatures[];
+  float rms;
 };
 
 void main()
 {
     vec2 st = (u_NormalizationMatrix * vec3(gl_FragCoord.x, gl_FragCoord.y, 1.0)).xy;
 
-    float color = extractedFeatures[0];///10000.0;
+    float color = step(st.y, rms);
 
     gl_FragColor = vec4(color, 0.0, 0.0, 1.0);
 

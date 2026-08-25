@@ -5,7 +5,7 @@ uniform mat3 u_NormalizationMatrix;
 
 layout (binding = 0) buffer audio
 {
-  float[] audioBuffer;
+  readonly float[] audioBuffer;
 };
 
 layout (binding = 1) buffer features

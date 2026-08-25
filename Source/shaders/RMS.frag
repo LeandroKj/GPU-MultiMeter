@@ -12,7 +12,8 @@ void main()
 {
     vec2 st = (u_NormalizationMatrix * vec3(gl_FragCoord.x, gl_FragCoord.y, 1.0)).xy;
 
-    float color = step(st.y, rms);
+    float rmsDB = 20 * (log(rms)/log(10));
+    float color = step(st.y, (1.0 + rmsDB / 90.0));
 
     gl_FragColor = vec4(color, 0.0, 0.0, 1.0);
 

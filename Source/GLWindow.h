@@ -154,8 +154,8 @@ public:
         waveformDisplayer = std::make_unique<GPUMeter>(*context
                                                         , "../../Source/shaders/Vertex.vert"
                                                         , "../../Source/shaders/Waveform.frag");
-        waveformDisplayer->setNormalizedPosition(-0.5f, -0.5f);
-        waveformDisplayer->setSize(300,350);
+        waveformDisplayer->setNormalizedPosition(-0.8f, -0.5f);
+        waveformDisplayer->setSize(500,350);
 
         rmsMeter = std::make_unique<GPUMeter>(*context
                                                         , "../../Source/shaders/Vertex.vert"

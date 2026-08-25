@@ -17,6 +17,7 @@ public:
 	//Set uniforms
 	void setUniform1f(const std::string& name, float f0);
 	void setUniform1i(const std::string& name, int i0);
+	void setUniform1ui(const std::string& name, unsigned int i0);
 	void setUniform2f(const std::string& name, float f0, float f1);
 	void setUniform2ui(const std::string& name, unsigned int i0, unsigned int i1);
 	void setUniform3ui(const std::string& name, unsigned int i0, unsigned int i1, unsigned int i2);

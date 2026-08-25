@@ -13,7 +13,8 @@ layout (binding = 1) buffer features
 };
 
 shared uint sum, bufLength;
-shared float quantums; //In una migliore implementazione dovrebbe essere una uniform
+uniform uint u_Quantums;
+uniform float u_Alpha;
 
 void main()
 {
@@ -24,8 +25,7 @@ void main()
 	
 		sum = 0;
 		bufLength = audioBuffer.length();
-		quantums = float(1<<10);
-		rms = 0.0;
+		rms = rms * u_Alpha;
 	
 	}
 
@@ -35,7 +35,7 @@ void main()
 	uint stride = bufLength / 32;
 	for (uint i = gl_LocalInvocationID.x * stride; i < (gl_LocalInvocationID.x + 1) * stride; i++)
 	{
-		int integerSample = int(audioBuffer[i] * quantums);
+		int integerSample = int(audioBuffer[i] * float(u_Quantums));
 		atomicAdd(sum, integerSample * integerSample);
 
 	}
@@ -45,6 +45,6 @@ void main()
 
 	if(first)
 	{
-		rms = sqrt(float(sum) / (quantums * quantums * bufLength)) ;
+		rms = max(rms, sqrt(float(sum) / float(u_Quantums * u_Quantums * bufLength)));
 	}
 }

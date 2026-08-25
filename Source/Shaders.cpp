@@ -52,6 +52,12 @@ void ComputeShaderProgram::setUniform1i(const std::string& name, int i0)
     GLCall(glUniform1i(getUniformLocation(name), i0));
 }
 
+void ComputeShaderProgram::setUniform1ui(const std::string& name, unsigned int i0)
+{
+    bind();
+    GLCall(glUniform1ui(getUniformLocation(name), i0));
+}
+
 void ComputeShaderProgram::setUniform2f(const std::string& name, float f0, float f1)
 {
     bind();

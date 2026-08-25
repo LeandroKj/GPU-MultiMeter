@@ -9,6 +9,8 @@
 
 #define GPU_BUFFER_SIZE (512)
 #define GPU_BUFFER_SIZE_BYTES (sizeof(float) * GPU_BUFFER_SIZE)
+#define FPS 60
+#define RT 0.25f
 
 struct NormalizedCorners
 {
@@ -191,6 +193,8 @@ public:
 
             copyBufferToGPUMemory(info);
 
+            rmsComputer->setUniform1ui("u_Quantums", 1 << 10);
+            rmsComputer->setUniform1f("u_Alpha", exp(-1.0f / (FPS * RT)));
             rmsComputer->compute(1,1,1);
         
         }

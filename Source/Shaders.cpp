@@ -16,11 +16,6 @@ ComputeShaderProgram::ComputeShaderProgram()
 
 ComputeShaderProgram::~ComputeShaderProgram()
 {
-    for (auto c : shaderIDs)
-    {
-        GLCall(glDeleteShader(c));
-    }
-
     GLCall(glDeleteProgram(m_RendererID));
 }
 
@@ -179,7 +174,7 @@ int ComputeShaderProgram::getUniformLocation(const std::string & name)
 
 
 
-bool ComputeShaderProgram::addComputeShader(const std::string& filepath)
+bool ComputeShaderProgram::createFromFilepath(const std::string& filepath)
 {
     std::string cmpsrc = ComputeShaderProgram::readShader(filepath);
     unsigned int cs = ComputeShaderProgram::compileShader(GL_COMPUTE_SHADER, cmpsrc);
@@ -187,20 +182,20 @@ bool ComputeShaderProgram::addComputeShader(const std::string& filepath)
     if (!cs) { return false; }
 
     GLCall(glAttachShader(m_RendererID, cs));
-    shaderIDs.push_back(cs);
-
-    return true;
+    return link();
 }
 
-void ComputeShaderProgram::link()
+bool ComputeShaderProgram::link()
 {
     bool ok = glIsProgram(m_RendererID);
-    const char* version = (const char*)juce::gl::glGetString(juce::gl::GL_VERSION);
-    DBG(version);
-    auto ptr = OpenGLContext::getCurrentContext();
-    auto ok2 = ptr->isActive();
-    GLCall(glLinkProgram(m_RendererID));
-    GLCall(glValidateProgram(m_RendererID));
+    glLinkProgram(m_RendererID);
+    glValidateProgram(m_RendererID);
+    int res;
+    glGetProgramiv(m_RendererID, GL_LINK_STATUS, &res);
+    ok = ok && (res == GL_TRUE);
+    glGetProgramiv(m_RendererID, GL_VALIDATE_STATUS, &res);
+    ok = ok && (res == GL_TRUE);
+    return ok;
 
 }
 

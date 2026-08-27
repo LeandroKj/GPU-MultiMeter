@@ -15,16 +15,12 @@ layout (binding = 1) buffer features
 
 layout (binding = 2) buffer processedAudio
 {
-  float auxBuffer[];
+  float processedBuffer[];
 };
 
 void main()
 {
-	//Algoritmo di merda sequenziale di stocazzo perchè per come è il design adesso bisogna eseguire ogni shader con lo stesso numero di workgroups
-	for (int i = 0; i < srcBuffer.length(); i++)
-	{
-		auxBuffer[i] = srcBuffer[i] / envelope;
-
-	}
+	uint i = gl_GlobalInvocationID.x;
+	processedBuffer[i] = srcBuffer[i] / envelope;
 	
 }

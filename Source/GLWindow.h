@@ -141,6 +141,7 @@ public:
 
     void newOpenGLContextCreated() override
     {
+        bool ok = true;
 
         OpenGLContext* context = OpenGLContext::getCurrentContext();
 
@@ -177,24 +178,21 @@ public:
 
         //Computers========================
         rmsComputer = std::make_unique<ComputeShaderProgram>();
-        rmsComputer->addComputeShader("../../Source/shaders/RmsComputer.comp");
-        rmsComputer->link();
+        ok = ok && rmsComputer->createFromFilepath("../../Source/shaders/RmsComputer.comp");
 
-        envelopeComputer = std::make_unique<ComputeShaderProgram>();
+        partialLocalPeakFinder = std::make_unique<ComputeShaderProgram>();
+        ok = ok && partialLocalPeakFinder->createFromFilepath("../../Source/shaders/PartialLocalPeakFinder.comp");
 
         //Per come è costruita la classe ora, attaccare una shader a un programma equivale a leggerla e compilarla,
         // devi implementare una sorta di banca di shaders che poi attacchi a piacere ai programmi,
         // dato che per esempio ti servirà in molti posti diversi un filtro o un envelope follower.
-        //envelopeComputer->addComputeShader("../../Source/shaders/LocalPeaksFinder.comp");
-        envelopeComputer->addComputeShader("../../Source/shaders/EnvelopeFollower.comp");
-        //envelopeComputer->addComputeShader("../../Source/shaders/EnvelopeFollower.comp");
-        envelopeComputer->link();
+        //partialLocalPeakFinder->addComputeShader("../../Source/shaders/LocalPeaksFinder.comp");
+        //partialLocalPeakFinder->addComputeShader("../../Source/shaders/EnvelopeFollower.comp");
 
         envelopeDivider = std::make_unique<ComputeShaderProgram>();
-        envelopeDivider->addComputeShader("../../Source/shaders/EnvelopeDivider.comp");
-        envelopeDivider->link();
+        ok = ok && envelopeDivider->createFromFilepath("../../Source/shaders/EnvelopeDivider.comp");
 
-        initialised.set(true);
+        initialised.set(ok);
 
         //Deve stare dopo che initialised diventa true
         updateDPIScaleFactor();
@@ -204,7 +202,7 @@ public:
     {
         using namespace juce::gl;
 
-        if (!initialised.get()) { return; }
+        if (!initialised.get()) { drawErrorPage(); return; }
 
 
         //Sincronizzazione tra thread audio e thread OpenGL
@@ -221,8 +219,12 @@ public:
             rmsComputer->setUniform1f("u_Alpha", exp(-1.0f / (FPS * RT)));
             rmsComputer->compute(1,1,1);
 
-            envelopeComputer->compute(1, 1, 1);
-            envelopeDivider->compute(1, 1, 1);
+            for (int numGroups = GPU_BUFFER_SIZE / (2); numGroups > 0; numGroups /= 2)
+            {
+                partialLocalPeakFinder->setUniform1f("u_Init", float(numGroups == (GPU_BUFFER_SIZE / 2)));
+                partialLocalPeakFinder->compute(numGroups, 1, 1);
+            }
+            envelopeDivider->compute(GPU_BUFFER_SIZE, 1, 1);
         
         }
 
@@ -231,6 +233,8 @@ public:
         waveformDisplayer->draw();
         brightnessMeter->draw();
         rmsMeter->draw();
+
+        //drawErrorPage();
 
     }
 
@@ -251,7 +255,7 @@ public:
 
         //Computers========
         rmsComputer.reset();
-        envelopeComputer.reset();
+        partialLocalPeakFinder.reset();
         envelopeDivider.reset();
     }
 
@@ -282,6 +286,18 @@ private:
 
     }
 
+    void drawErrorPage()
+    {
+        clear();
+        glBegin(GL_LINES);
+        glColor3f(1.0f, 1.0f, 1.0f);
+        glVertex2f( -1.0f,   -1.0f);
+        glVertex2f( 1.0f,   1.0f);
+        glVertex2f( -1.0f,    1.0f);
+        glVertex2f( 1.0f,    -1.0f);
+        glEnd();
+    }
+
     //SSBO
     std::unique_ptr<SSBO<float>> sourceBufferSSBO;
     std::unique_ptr<SSBO<float>> auxBufferSSBO;
@@ -295,7 +311,7 @@ private:
 
     //Compute shaders
     std::unique_ptr<ComputeShaderProgram> rmsComputer;
-    std::unique_ptr<ComputeShaderProgram> envelopeComputer;
+    std::unique_ptr<ComputeShaderProgram> partialLocalPeakFinder;
     std::unique_ptr<ComputeShaderProgram> envelopeDivider;
 
     MultiMeterAudioProcessor& processor;

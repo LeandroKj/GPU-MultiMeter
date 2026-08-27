@@ -25,14 +25,14 @@ public:
 	void setUniform4f(const std::string& name, float f0, float f1, float f2, float f3);
 	void setUniformMat4f(const std::string& name, const glm::mat4& matrix);
 
-	static std::string readShader(const std::string& filepath);
 
-	bool addComputeShader(const std::string& filepath);
-	void link();
+	bool createFromFilepath(const std::string& filepath);
 	void compute(unsigned int xGroupsize, unsigned int yGroupsize, unsigned int zGroupsize);
 
-private:
+	static std::string readShader(const std::string& filepath);
 	static unsigned int compileShader(unsigned int type, const std::string& source);
+private:
+	bool link();
 
 	bool ok() const;
 	void bind() const;
@@ -43,6 +43,4 @@ private:
 
 	unsigned int m_RendererID;
 	std::unordered_map<std::string, int> m_UniformLocationCache;
-
-	std::vector<unsigned int> shaderIDs;
 };

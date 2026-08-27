@@ -180,16 +180,19 @@ public:
         rmsComputer->addComputeShader("../../Source/shaders/RmsComputer.comp");
         rmsComputer->link();
 
-        brightnessComputer = std::make_unique<ComputeShaderProgram>();
+        envelopeComputer = std::make_unique<ComputeShaderProgram>();
 
         //Per come è costruita la classe ora, attaccare una shader a un programma equivale a leggerla e compilarla,
         // devi implementare una sorta di banca di shaders che poi attacchi a piacere ai programmi,
         // dato che per esempio ti servirà in molti posti diversi un filtro o un envelope follower.
-        //brightnessComputer->addComputeShader("../../Source/shaders/LocalPeaksFinder.comp");
-        brightnessComputer->addComputeShader("../../Source/shaders/EnvelopeFollower.comp");
-        //brightnessComputer->addComputeShader("../../Source/shaders/HighPassFilter.comp");
-        //brightnessComputer->addComputeShader("../../Source/shaders/EnvelopeFollower.comp");
-        brightnessComputer->link();
+        //envelopeComputer->addComputeShader("../../Source/shaders/LocalPeaksFinder.comp");
+        envelopeComputer->addComputeShader("../../Source/shaders/EnvelopeFollower.comp");
+        //envelopeComputer->addComputeShader("../../Source/shaders/EnvelopeFollower.comp");
+        envelopeComputer->link();
+
+        envelopeDivider = std::make_unique<ComputeShaderProgram>();
+        envelopeDivider->addComputeShader("../../Source/shaders/EnvelopeDivider.comp");
+        envelopeDivider->link();
 
         initialised.set(true);
 
@@ -218,7 +221,8 @@ public:
             rmsComputer->setUniform1f("u_Alpha", exp(-1.0f / (FPS * RT)));
             rmsComputer->compute(1,1,1);
 
-            brightnessComputer->compute(1, 1, 1);
+            envelopeComputer->compute(1, 1, 1);
+            envelopeDivider->compute(1, 1, 1);
         
         }
 
@@ -247,7 +251,8 @@ public:
 
         //Computers========
         rmsComputer.reset();
-        brightnessComputer.reset();
+        envelopeComputer.reset();
+        envelopeDivider.reset();
     }
 
     void updateDPIScaleFactor()
@@ -263,8 +268,8 @@ private:
 
     void clear()
     {
-        //gl::glClear(gl::GL_COLOR_BUFFER_BIT);
-        glClearColor(0.2f, 0.0f, 0.0f, 1.0f);
+        gl::glClear(gl::GL_COLOR_BUFFER_BIT);
+        glClearColor(0.0f, 0.0f, 0.5f, 1.0f);
     }
 
     void copyBufferToGPUMemory(const MultiMeterAudioProcessor::SyncInfo& info)
@@ -290,7 +295,8 @@ private:
 
     //Compute shaders
     std::unique_ptr<ComputeShaderProgram> rmsComputer;
-    std::unique_ptr<ComputeShaderProgram> brightnessComputer;
+    std::unique_ptr<ComputeShaderProgram> envelopeComputer;
+    std::unique_ptr<ComputeShaderProgram> envelopeDivider;
 
     MultiMeterAudioProcessor& processor;
 

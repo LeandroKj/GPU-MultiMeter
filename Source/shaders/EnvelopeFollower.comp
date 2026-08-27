@@ -11,7 +11,7 @@ layout (binding = 1) buffer features
 {
   readonly float rms;
   float envelope;
-  uint idx;
+  //uint idx;
 };
 
 shared uint bufLength;
@@ -26,7 +26,7 @@ void main()
 	if (first) {
 	
 		bufLength = audioBuffer.length();
-		envelope = 0;//envelope * u_Alpha;
+		envelope = envelope * u_Alpha;
 		
 	}
 
@@ -35,12 +35,12 @@ void main()
 	//Successivamente una shader che fa un compito solo ovvero trovare il massimo tra i picchi locali (in tempo logN)
 	for (int i = 0; i < bufLength; i++)
 	{
-		//envelope = max(envelope, audioBuffer[i]);
-		if (abs(audioBuffer[i]) > envelope)
-		{
-			envelope = abs(audioBuffer[i]);
-			idx = i;
-		}
+		envelope = max(envelope, abs(audioBuffer[i]));
+//		if (abs(audioBuffer[i]) > envelope)
+//		{
+//			envelope = abs(audioBuffer[i]);
+//			idx = i;
+//		}
 	}
 
 }

@@ -1,6 +1,6 @@
 #version 430 core
 
-layout(local_size_x = 32, local_size_y = 1, local_size_z = 1) in;
+layout(local_size_x = 1, local_size_y = 1, local_size_z = 1) in;
 
 layout (binding = 0) buffer srcAudio
 {
@@ -10,6 +10,7 @@ layout (binding = 0) buffer srcAudio
 layout (binding = 1) buffer features
 {
   readonly float rms;
+  readonly float envelope;
 };
 
 layout (binding = 2) buffer processedAudio
@@ -19,7 +20,11 @@ layout (binding = 2) buffer processedAudio
 
 void main()
 {
+	//Algoritmo di merda sequenziale di stocazzo perchè per come è il design adesso bisogna eseguire ogni shader con lo stesso numero di workgroups
+	for (int i = 0; i < srcBuffer.length(); i++)
+	{
+		auxBuffer[i] = srcBuffer[i] / envelope;
 
-	auxBuffer[gl_GlobalInvocationID.x] = srcBuffer[gl_GlobalInvocationID.x] / rms;
+	}
 	
 }

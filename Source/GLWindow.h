@@ -100,7 +100,7 @@ private:
 
     }
 
-    void drawQuad(const NormalizedCorners corn)
+    inline void drawQuad(const NormalizedCorners corn)
     {
         glBegin(GL_QUADS);
         glVertex2f(corn.L, corn.U);
@@ -147,26 +147,49 @@ public:
         context->setContinuousRepainting(true);
         context->setSwapInterval(0);
 
-        audioBufferSSBO = std::make_unique<SSBO<float>>(GPU_BUFFER_SIZE, 0);
-        extractedFeaturesSSBO = std::make_unique<SSBO<float>>(1, 1);
+        //SSBO================================
+        //Un design migliore sarebbe avere una variabile statica della classe ssbo che tiene conto di quanti ce ne sono 
+        // e assegna automaticamente i binding spots
+        //Inoltre servirebbe semplificare semplicemente specificando quanti byte servono per l'ssbo, senza stare a fare i calcoli sui tipi,
+        //tanto se non sbaglio è tutto allineato a 32 bit (controlla)
+        sourceBufferSSBO = std::make_unique<SSBO<float>>(GPU_BUFFER_SIZE, 0);
+        extractedFeaturesSSBO = std::make_unique<SSBO<float>>(3, 1);
+        auxBufferSSBO = std::make_unique<SSBO<float>>(GPU_BUFFER_SIZE, 2);
 
         //GPUMeter============================
         waveformDisplayer = std::make_unique<GPUMeter>(*context
                                                         , "../../Source/shaders/Vertex.vert"
                                                         , "../../Source/shaders/Waveform.frag");
-        waveformDisplayer->setNormalizedPosition(-0.8f, -0.5f);
-        waveformDisplayer->setSize(500,350);
+        waveformDisplayer->setNormalizedPosition(-1.0f, -1.0f);
+        waveformDisplayer->setSize(500,300);
+
+        brightnessMeter = std::make_unique<GPUMeter>(*context
+                                                        , "../../Source/shaders/Vertex.vert"
+                                                        , "../../Source/shaders/Brightness.frag");
+        brightnessMeter->setNormalizedPosition(-1.0f, -0.0f);
+        brightnessMeter->setSize(500, 300);
 
         rmsMeter = std::make_unique<GPUMeter>(*context
                                                         , "../../Source/shaders/Vertex.vert"
                                                         , "../../Source/shaders/RMS.frag");
-        rmsMeter->setNormalizedPosition(0.7f, -0.5f);
+        rmsMeter->setNormalizedPosition(0.9f, -1.0f);
         rmsMeter->setSize(30,350);
 
         //Computers========================
         rmsComputer = std::make_unique<ComputeShaderProgram>();
         rmsComputer->addComputeShader("../../Source/shaders/RmsComputer.comp");
         rmsComputer->link();
+
+        brightnessComputer = std::make_unique<ComputeShaderProgram>();
+
+        //Per come è costruita la classe ora, attaccare una shader a un programma equivale a leggerla e compilarla,
+        // devi implementare una sorta di banca di shaders che poi attacchi a piacere ai programmi,
+        // dato che per esempio ti servirà in molti posti diversi un filtro o un envelope follower.
+        //brightnessComputer->addComputeShader("../../Source/shaders/LocalPeaksFinder.comp");
+        brightnessComputer->addComputeShader("../../Source/shaders/EnvelopeFollower.comp");
+        //brightnessComputer->addComputeShader("../../Source/shaders/HighPassFilter.comp");
+        //brightnessComputer->addComputeShader("../../Source/shaders/EnvelopeFollower.comp");
+        brightnessComputer->link();
 
         initialised.set(true);
 
@@ -180,27 +203,29 @@ public:
 
         if (!initialised.get()) { return; }
 
-        clear();
 
         //Sincronizzazione tra thread audio e thread OpenGL
-        MultiMeterAudioProcessor::SyncInfo info = processor.getReadChannelSyncInfo();
+        MultiMeterAudioProcessor::SyncInfo syncInfo = processor.getReadChannelSyncInfo();
 
-        glClearColor(0.2f, 0.0f, 0.0f, 1.0f); //Solo per debug
         
-        if (info.chPtr != nullptr) { 
+        if (syncInfo.chPtr != nullptr) { 
 
             //Qui la logica sarebbe che se il frame è già stato letto, non si eseguono le compute shader di DSP
 
-            copyBufferToGPUMemory(info);
+            copyBufferToGPUMemory(syncInfo);
 
             rmsComputer->setUniform1ui("u_Quantums", 1 << 10);
             rmsComputer->setUniform1f("u_Alpha", exp(-1.0f / (FPS * RT)));
             rmsComputer->compute(1,1,1);
+
+            brightnessComputer->compute(1, 1, 1);
         
         }
 
+        clear();
 
         waveformDisplayer->draw();
+        brightnessMeter->draw();
         rmsMeter->draw();
 
     }
@@ -210,13 +235,19 @@ public:
         //deve stare all'inizio
         initialised.set(false);
 
+        //GPUMeter=========
         waveformDisplayer.reset();
+        brightnessMeter.reset();
         rmsMeter.reset();
 
-        audioBufferSSBO.reset();
+        //SSBO=============
+        sourceBufferSSBO.reset();
+        auxBufferSSBO.reset();
         extractedFeaturesSSBO.reset();
 
+        //Computers========
         rmsComputer.reset();
+        brightnessComputer.reset();
     }
 
     void updateDPIScaleFactor()
@@ -225,18 +256,20 @@ public:
 
         waveformDisplayer->updateDPIScaleFactor();
         rmsMeter->updateDPIScaleFactor();
+        brightnessMeter->updateDPIScaleFactor();
     }
 
 private:
 
     void clear()
     {
-        gl::glClear(gl::GL_COLOR_BUFFER_BIT);
+        //gl::glClear(gl::GL_COLOR_BUFFER_BIT);
+        glClearColor(0.2f, 0.0f, 0.0f, 1.0f);
     }
 
     void copyBufferToGPUMemory(const MultiMeterAudioProcessor::SyncInfo& info)
     {
-        audioBufferSSBO->bind();
+        sourceBufferSSBO->bind();
         unsigned int numBytes = jmin(GPU_BUFFER_SIZE_BYTES, sizeof(float) * info.numSamples);
         glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, numBytes, info.chPtr);
         rframeCount++;
@@ -244,14 +277,20 @@ private:
 
     }
 
+    //SSBO
+    std::unique_ptr<SSBO<float>> sourceBufferSSBO;
+    std::unique_ptr<SSBO<float>> auxBufferSSBO;
+    std::unique_ptr<SSBO<float>> extractedFeaturesSSBO;
+
+    //GPUMeter
     std::unique_ptr<GPUMeter> waveformDisplayer;
+    std::unique_ptr<GPUMeter> brightnessMeter;
     std::unique_ptr<GPUMeter> rmsMeter;
 
-    std::unique_ptr<SSBO<float>> audioBufferSSBO;
-    std::unique_ptr<SSBO<float>> extractedFeaturesSSBO;
 
     //Compute shaders
     std::unique_ptr<ComputeShaderProgram> rmsComputer;
+    std::unique_ptr<ComputeShaderProgram> brightnessComputer;
 
     MultiMeterAudioProcessor& processor;
 
@@ -273,7 +312,7 @@ private:
 //        , ib(indices, sizeof(indices) / sizeof(*indices))
 //        //Serve una funzione dedicata per compilare le shader
 //        , screenShader("../../Source/shaders/Vertex.vert", "../../Source/shaders/Fragment.frag")
-//        , audioBufferSSBO(2 * 512)
+//        , sourceBufferSSBO(2 * 512)
 //        , windowPtr(wndptr)
 //    {
 //        glfwGetWindowSize(windowPtr, &W, &H);
@@ -284,8 +323,8 @@ private:
 //        layout.push<float>(2);
 //        va.addBuffer(vb, layout);
 //
-//        audioBufferSSBO.bind(2);
-//        audioPtr = glMapBuffer(GL_SHADER_STORAGE_BUFFER, GL_READ_WRITE); //Funziona perchè audioBufferSSBO è già bindato
+//        sourceBufferSSBO.bind(2);
+//        audioPtr = glMapBuffer(GL_SHADER_STORAGE_BUFFER, GL_READ_WRITE); //Funziona perchè sourceBufferSSBO è già bindato
 //        jassert(audioPtr != nullptr);
 //    }
 //
@@ -391,7 +430,7 @@ private:
 //    IndexBuffer ib;
 //
 //    ScreenShader screenShader;
-//    SSBO<float> audioBufferSSBO;
+//    SSBO<float> sourceBufferSSBO;
 //    
 //    Renderer renderer;
 //

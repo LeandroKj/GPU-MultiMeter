@@ -150,7 +150,7 @@ void MultiMeterAudioProcessor::copyAudioToSyncBuffer(const AudioBuffer<float>& b
 
     jassert(wrCh == 0 || wrCh == 1);
 
-    //if (numSamples < GPU_BUFFER_SIZE) { syncBuffer.clear(wrCh, numSamples, GPU_BUFFER_SIZE - numSamples); }
+    if (numSamples < GPU_BUFFER_SIZE) { syncBuffer.clear(wrCh, numSamples, GPU_BUFFER_SIZE - numSamples); }
     syncBuffer.copyFrom(wrCh, 0, bufferData[0], jmin(numSamples, GPU_BUFFER_SIZE));
 
     readChannel.set(wrCh);

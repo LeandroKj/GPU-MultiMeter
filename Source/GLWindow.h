@@ -221,6 +221,15 @@ public:
 
             for (int numGroups = GPU_BUFFER_SIZE / (2); numGroups > 0; numGroups /= 2)
             {
+                //Al posto di sta storia dell'u_Init servirebbe una shader apposta per copiare un buffer in un altro
+
+                //Code da fare domani 
+                // 1. Impostare la divisione dell'envelope divider in modo che interpoli (almeno quadraticamente) tra i picchi tra un frame e l'altro
+                // 2. Implementare un filtro passa-alto (FIR!!!!!!!)
+                // 3. Ergo finire il brightness calculator
+                // 4. Riorganizzare il design implementando un DSPManager, GPUMemoryManager e GPUMeterManager
+                // 5. Eliminare tutte le GLCall(x);
+                // 6. Fare un export carino e mandare al presti con I vari dubbi????
                 partialLocalPeakFinder->setUniform1f("u_Init", float(numGroups == (GPU_BUFFER_SIZE / 2)));
                 partialLocalPeakFinder->compute(numGroups, 1, 1);
             }

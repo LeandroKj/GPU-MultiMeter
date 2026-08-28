@@ -12,6 +12,19 @@
 #define FPS 60
 #define RT 0.25f
 
+class GPUMemoryManager
+{
+public:
+    static unsigned int addSSBO(const unsigned int sizeInFourBytesBlocks);
+
+    static void reset();
+private:
+
+    static unsigned int bindingsCount;
+
+    GPUMemoryManager() = delete;
+};
+
 struct NormalizedCorners
 {
     float L = 0.0f;
@@ -230,9 +243,12 @@ public:
                 //Al posto di sta storia dell'u_Init servirebbe una shader apposta per copiare un buffer in un altro
 
                 //Code da fare domani 
-                // 3. Ergo finire il brightness calculator
-                // 4. Riorganizzare il design implementando un DSPManager, GPUMemoryManager e GPUMeterManager
+                // 3. Riorganizzare il design implementando un DSPManager, GPUMemoryManager e GPUMeterManager
+                // Implementare delle compute shader generiche che elaborano buffer generici da poter riutilizzare in giro
+                // Anche attraverso shaders che contengono funzioni utilities non main da linkare insieme alle shaders principali
+                // 4. Ergo finire il brightness calculator
                 // 5. Eliminare tutte le GLCall(x);
+                // Organizzare tutto in vari file non monoloitci divisi tra .h e .cpp
                 // 6. Fare un export carino e mandare al presti con I vari dubbi????
                 partialLocalPeakFinder->setUniform1f("u_Init", float(numGroups == (GPU_BUFFER_SIZE / 2)));
                 partialLocalPeakFinder->compute(numGroups, 1, 1);

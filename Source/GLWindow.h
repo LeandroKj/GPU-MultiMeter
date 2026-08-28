@@ -39,7 +39,7 @@ private:
 
     static unsigned int bindingsCount;
     static int audioSourceBinding;
-    static std::vector<std::unique_ptr<SSBO<float>>> SSBOs;
+    static std::vector<std::unique_ptr<SSBO>> SSBOs;
 
     GPUMemoryManager() = delete;
 };

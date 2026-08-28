@@ -6,7 +6,7 @@
 //GPUMemoryManager========================
 unsigned int GPUMemoryManager::addSSBO(const unsigned int sizeInFourBytesBlocks, const bool isAudioSource = false)
 {
-    SSBOs.emplace_back(std::make_unique<SSBO<float>>(sizeInFourBytesBlocks, bindingsCount));
+    SSBOs.emplace_back(std::make_unique<SSBO>(sizeInFourBytesBlocks, bindingsCount));
 
     if (isAudioSource) { audioSourceBinding = bindingsCount; }
 
@@ -34,7 +34,7 @@ bool GPUMemoryManager::bindAudioSource()
 
 unsigned int GPUMemoryManager::bindingsCount = 0;
 int GPUMemoryManager::audioSourceBinding = -1;
-std::vector<std::unique_ptr<SSBO<float>>> GPUMemoryManager::SSBOs;
+std::vector<std::unique_ptr<SSBO>> GPUMemoryManager::SSBOs;
 
 //MetersManager===========================
 void MeterManager::addMeter(const std::string& vertexFilepath, const std::string& fragmentFilepath

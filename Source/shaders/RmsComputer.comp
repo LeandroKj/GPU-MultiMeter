@@ -10,12 +10,14 @@ layout (binding = 0) buffer audio
 
 layout (binding = 1) buffer features
 {
-  float rms;
+  float feats[];
 };
 
 shared uint sum;
-uniform uint u_Quantums;
-uniform float u_Alpha;
+uniform readonly uint u_Quantums;
+uniform readonly float u_Alpha;
+uniform readonly uint u_SrcBufferIndex;
+uniform readonly uint u_RMSIndex;
 
 void main()
 {
@@ -25,10 +27,10 @@ void main()
 	if (first) {
 	
 		sum = 0;
-		rms = rms * u_Alpha;
+		feats[u_RMSIndex] = feats[u_RMSIndex] * u_Alpha;
 	
 	}
-
+	
 	memoryBarrier();
 	barrier();
 
@@ -45,6 +47,6 @@ void main()
 
 	if(first)
 	{
-		rms = max(rms, sqrt(float(sum) / float(u_Quantums * u_Quantums * GPU_BUFFER_SIZE)));
+		feats[u_RMSIndex] = max(feats[u_RMSIndex], sqrt(float(sum) / float(u_Quantums * u_Quantums * GPU_BUFFER_SIZE)));
 	}
 }

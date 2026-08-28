@@ -1,16 +1,12 @@
 #version 430 core
+#define GPU_BUFFER_SIZE 512
 
 uniform float u_Time;
 uniform mat3 u_NormalizationMatrix;
 
 layout (binding = 0) buffer audio
 {
-  readonly float[] audioBuffer;
-};
-
-layout (binding = 1) buffer features
-{
-  float extractedFeatures[];
+  readonly float audioBuffer[][GPU_BUFFER_SIZE];
 };
 
 void main()
@@ -18,7 +14,7 @@ void main()
     vec2 st = (u_NormalizationMatrix * vec3(gl_FragCoord.x, gl_FragCoord.y, 1.0)).xy;
 
     uint x =  uint(floor(st.x * 512));
-    float value = (1 + audioBuffer[x]) * 0.5;
+    float value = (1 + audioBuffer[0][x]) * 0.5;
     float color = (smoothstep(value - 0.01, value, st.y) - smoothstep(value, 0.01 + value, st.y));
     gl_FragColor = vec4(vec3(color), 1.0);
 

@@ -37,18 +37,18 @@ int GPUMemoryManager::audioSourceBinding = -1;
 std::vector<std::unique_ptr<SSBO<float>>> GPUMemoryManager::SSBOs;
 
 //MetersManager===========================
-void GPUMetersManager::addMeter(const std::string& vertexFilepath, const std::string& fragmentFilepath
+void MeterManager::addMeter(const std::string& vertexFilepath, const std::string& fragmentFilepath
                                 , float normX, float normY
                                 , float width, float height)
 {
-    meters.emplace_back(std::make_unique<GPUMeter>(*contextPtr, vertexFilepath, fragmentFilepath));
+    meters.emplace_back(std::make_unique<Meter>(*contextPtr, vertexFilepath, fragmentFilepath));
     int idx = meters.size() - 1;
     meters[idx]->setNormalizedPosition(normX, normY);
     meters[idx]->setSize(width, height);
 
 }
 
-void GPUMetersManager::reset()
+void MeterManager::reset()
 {
     while (meters.size() != 0)
     {
@@ -58,7 +58,7 @@ void GPUMetersManager::reset()
 
 }
 
-void GPUMetersManager::updateDPIScaleFactor()
+void MeterManager::updateDPIScaleFactor()
 {
     for (int i = 0; i < meters.size(); i++)
     {
@@ -67,7 +67,7 @@ void GPUMetersManager::updateDPIScaleFactor()
 
 }
 
-void GPUMetersManager::draw()
+void MeterManager::draw()
 {
     for (int i = 0; i < meters.size(); i++)
     {
@@ -76,18 +76,18 @@ void GPUMetersManager::draw()
 
 }
 
-void GPUMetersManager::setContext(OpenGLContext* context)
+void MeterManager::setContext(OpenGLContext* context)
 {
     contextPtr = context;
 
 }
 
-OpenGLContext* GPUMetersManager::contextPtr = nullptr;
-std::vector<std::unique_ptr<GPUMeter>> GPUMetersManager::meters;
+OpenGLContext* MeterManager::contextPtr = nullptr;
+std::vector<std::unique_ptr<Meter>> MeterManager::meters;
 
 
-//GPUMeter====================================
-GPUMeter::GPUMeter(const OpenGLContext& context, const std::string& vertexFilepath, const std::string& fragmentFilepath)
+//Meter====================================
+Meter::Meter(const OpenGLContext& context, const std::string& vertexFilepath, const std::string& fragmentFilepath)
     : screenShaderProgram(context)
     , parentComponent(context.getTargetComponent())
 
@@ -98,9 +98,9 @@ GPUMeter::GPUMeter(const OpenGLContext& context, const std::string& vertexFilepa
 
 }
 
-GPUMeter::~GPUMeter() {}
+Meter::~Meter() {}
 
-void GPUMeter::draw()
+void Meter::draw()
 {
     using namespace juce::gl;
 
@@ -114,28 +114,28 @@ void GPUMeter::draw()
 
 }
 
-void GPUMeter::setSize(float w, float h) {
+void Meter::setSize(float w, float h) {
 
     size[0] = w;
     size[1] = h;
     updateNormalizationMatrix();
 }
 
-void GPUMeter::setNormalizedPosition(float x, float y)
+void Meter::setNormalizedPosition(float x, float y)
 {
     corners.L = x;
     corners.D = y;
     updateNormalizationMatrix();
 }
 
-void GPUMeter::updateDPIScaleFactor()
+void Meter::updateDPIScaleFactor()
 {
     if (parentComponent == nullptr) { return; }
     DPIScaleFactor = parentComponent->getPeer()->getPlatformScaleFactor();
     updateNormalizationMatrix();
 }
 
-void GPUMeter::updateNormalizationMatrix()
+void Meter::updateNormalizationMatrix()
 {
 
     //Sarebbe meglio se la gestione della matrice fosse in un file separato con una funzione che poi tutte le fragmentShader chiamano
@@ -160,7 +160,7 @@ void GPUMeter::updateNormalizationMatrix()
 
 }
 
-void GPUMeter::drawQuad(const NormalizedCorners corn)
+void Meter::drawQuad(const NormalizedCorners corn)
 {
     glBegin(GL_QUADS);
     glVertex2f(corn.L, corn.U);
@@ -170,6 +170,92 @@ void GPUMeter::drawQuad(const NormalizedCorners corn)
     glEnd();
 
 }
+
+//DSPManager==========================
+bool DSPManager::initialize()
+{
+    bool ok = true;
+
+    ok = ok && addUnit(rmsComputerUnit, "../../Source/shaders/RmsComputer.comp");
+
+    ok = ok && addUnit(partialPeakFinderUnit, "../../Source/shaders/PartialPeakFinder.comp");
+
+    ok = ok && addUnit(gainApplierUnit, "../../Source/shaders/GainApplier.comp");
+
+    ok = ok && addUnit(highPassFilterUnit, "../../Source/shaders/HighPassFilter.comp");
+
+    return ok;
+}
+
+bool DSPManager::addUnit(std::shared_ptr<ComputeShaderProgram>& ptr, const std::string& filepath)
+{
+    ptr = std::make_unique<ComputeShaderProgram>();
+    return ptr->createFromFilepath(filepath);
+}
+
+
+void DSPManager::highPassFilter(const unsigned int srcBufferIndex, const unsigned int destBufferIndex)
+{
+    highPassFilterUnit->setUniform1ui("u_SrcBufferIndex", srcBufferIndex);
+    highPassFilterUnit->setUniform1ui("u_DestBufferIndex", destBufferIndex);
+    highPassFilterUnit->compute(GPU_BUFFER_SIZE, 1, 1);
+}
+
+void DSPManager::gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const float gain)
+{
+    gainApplierUnit->setUniform1ui("u_SrcBufferIndex", srcBufferIndex);
+    gainApplierUnit->setUniform1ui("u_DestBufferIndex", destBufferIndex);
+    gainApplierUnit->setUniform1i("u_FeatureIndex", -1);
+    gainApplierUnit->setUniform1f("u_Gain", gain);
+    gainApplierUnit->compute(GPU_BUFFER_SIZE, 1, 1);
+}
+
+void DSPManager::gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const unsigned int featureIndex)
+{
+    gainApplierUnit->setUniform1ui("u_SrcBufferIndex", srcBufferIndex);
+    gainApplierUnit->setUniform1ui("u_DestBufferIndex", destBufferIndex);
+    gainApplierUnit->setUniform1i("u_FeatureIndex", int(featureIndex));
+    gainApplierUnit->compute(GPU_BUFFER_SIZE, 1, 1);
+}
+
+void DSPManager::magnitudeComputer(const unsigned int srcBufferIndex, const unsigned int auxBufferIndex, const unsigned int magnitudeIndex, const unsigned int inverseMagnitudeIndex)
+{
+    for (int numGroups = GPU_BUFFER_SIZE / (2); numGroups > 0; numGroups /= 2)
+    {
+        //Al posto di sta storia dell'u_Init servirebbe una dsp unit apposta per copiare un buffer in un altro
+
+        partialPeakFinderUnit->setUniform1f("u_Init", float(numGroups == (GPU_BUFFER_SIZE / 2)));
+        partialPeakFinderUnit->setUniform1ui("u_SrcBufferIndex", srcBufferIndex);
+        partialPeakFinderUnit->setUniform1ui("u_AuxBufferIndex", auxBufferIndex);
+        partialPeakFinderUnit->setUniform1ui("u_MagnitudeIndex", magnitudeIndex);
+        partialPeakFinderUnit->setUniform1ui("u_InverseMagnitudeIndex", inverseMagnitudeIndex);
+        partialPeakFinderUnit->compute(numGroups, 1, 1);
+    }
+
+}
+
+void DSPManager::rmsComputer(const unsigned int srcBufferIndex, const unsigned int rmsIndex, const float alpha)
+{
+    rmsComputerUnit->setUniform1ui("u_Quantums", 1 << 10);
+    rmsComputerUnit->setUniform1f("u_Alpha", alpha);
+    rmsComputerUnit->setUniform1ui("u_SrcBufferIndex", srcBufferIndex);
+    rmsComputerUnit->setUniform1ui("u_RMSIndex", rmsIndex);
+    rmsComputerUnit->compute(1, 1, 1);
+}
+
+void DSPManager::reset()
+{
+    rmsComputerUnit.reset();
+    partialPeakFinderUnit.reset();
+    gainApplierUnit.reset();
+    highPassFilterUnit.reset();
+
+}
+
+std::shared_ptr<ComputeShaderProgram> DSPManager::rmsComputerUnit;
+std::shared_ptr<ComputeShaderProgram> DSPManager::partialPeakFinderUnit;
+std::shared_ptr<ComputeShaderProgram> DSPManager::gainApplierUnit;
+std::shared_ptr<ComputeShaderProgram> DSPManager::highPassFilterUnit;
 
 MultiMeterRenderer::MultiMeterRenderer(MultiMeterAudioProcessor& p)
     : processor(p)
@@ -186,24 +272,24 @@ void MultiMeterRenderer::newOpenGLContextCreated()
 
     context->setContinuousRepainting(true);
     context->setSwapInterval(0);
-    GPUMetersManager::setContext(context);
+    MeterManager::setContext(context);
 
     //SSBO================================
-    GPUMemoryManager::addSSBO(GPU_BUFFER_SIZE, true); //Questo è il buffer dove viene passato l'audio buffer
-    GPUMemoryManager::addSSBO(3);
+    GPUMemoryManager::addSSBO(GPU_BUFFER_SIZE * 5, true); //Questo è il buffer dove viene passato l'audio buffer
+    GPUMemoryManager::addSSBO(8);
     GPUMemoryManager::addSSBO(GPU_BUFFER_SIZE * 3);
     GPUMemoryManager::addSSBO(2);
 
-    //GPUMeter============================
-    GPUMetersManager::addMeter("../../Source/shaders/Vertex.vert"
+    //Meter============================
+    MeterManager::addMeter("../../Source/shaders/Vertex.vert"
                                 , "../../Source/shaders/Waveform.frag"
                                 , -1.0f, -1.0f
-                                , 500, 300);
-    GPUMetersManager::addMeter("../../Source/shaders/Vertex.vert"
+                                , 800, 300);
+    MeterManager::addMeter("../../Source/shaders/Vertex.vert"
                                 , "../../Source/shaders/Brightness.frag"
                                 , -1.0f, 0.0f
-                                , 500, 300);
-    GPUMetersManager::addMeter("../../Source/shaders/Vertex.vert"
+                                , 800, 300);
+    MeterManager::addMeter("../../Source/shaders/Vertex.vert"
                                 , "../../Source/shaders/RMS.frag"
                                 , 0.9f, -1.0f
                                 , 30, 350);
@@ -213,19 +299,15 @@ void MultiMeterRenderer::newOpenGLContextCreated()
     ok = ok && rmsComputer->createFromFilepath("../../Source/shaders/RmsComputer.comp");
 
     partialLocalPeakFinder = std::make_unique<ComputeShaderProgram>();
-    ok = ok && partialLocalPeakFinder->createFromFilepath("../../Source/shaders/PartialLocalPeakFinder.comp");
-
-    //Per come è costruita la classe ora, attaccare una shader a un programma equivale a leggerla e compilarla,
-    // devi implementare una sorta di banca di shaders che poi attacchi a piacere ai programmi,
-    // dato che per esempio ti servirà in molti posti diversi un filtro o un envelope follower.
-    //partialLocalPeakFinder->addComputeShader("../../Source/shaders/LocalPeaksFinder.comp");
-    //partialLocalPeakFinder->addComputeShader("../../Source/shaders/EnvelopeFollower.comp");
+    ok = ok && partialLocalPeakFinder->createFromFilepath("../../Source/shaders/PartialPeakFinder.comp");
 
     envelopeDivider = std::make_unique<ComputeShaderProgram>();
-    ok = ok && envelopeDivider->createFromFilepath("../../Source/shaders/EnvelopeDivider.comp");
+    ok = ok && envelopeDivider->createFromFilepath("../../Source/shaders/GainApplier.comp");
 
     highPassFilter = std::make_unique<ComputeShaderProgram>();
     ok = ok && highPassFilter->createFromFilepath("../../Source/shaders/HighPassFilter.comp");
+
+    ok = ok && DSPManager::initialize();
 
     initialised.set(ok);
 
@@ -250,33 +332,22 @@ void MultiMeterRenderer::renderOpenGL()
 
         copyBufferToGPUMemory(syncInfo);
 
-        rmsComputer->setUniform1ui("u_Quantums", 1 << 10);
-        rmsComputer->setUniform1f("u_Alpha", exp(-1.0f / (FPS * RT)));
-        rmsComputer->compute(1, 1, 1);
+        //Cose da fare domani 
+        // 4. Ergo finire il brightness calculator
+        // 5. Implementare una migliore gestione degli errori con relative error pages
+        // Organizzare tutto in vari file non monoloitci divisi tra .h e .cpp
+        // 6. Fare un export carino e mandare al presti con I vari dubbi????
 
-        for (int numGroups = GPU_BUFFER_SIZE / (2); numGroups > 0; numGroups /= 2)
-        {
-            //Al posto di sta storia dell'u_Init servirebbe una shader apposta per copiare un buffer in un altro
-
-            //Code da fare domani 
-            // 3. Riorganizzare il design implementando un DSPManager, GPUMemoryManager e GPUMeterManager
-            // Implementare delle compute shader generiche che elaborano buffer generici da poter riutilizzare in giro
-            // Anche attraverso shaders che contengono funzioni utilities non main da linkare insieme alle shaders principali
-            // 4. Ergo finire il brightness calculator
-            // 5. Implementare una migliore gestione degli errori con relative error pages
-            // Organizzare tutto in vari file non monoloitci divisi tra .h e .cpp
-            // 6. Fare un export carino e mandare al presti con I vari dubbi????
-            partialLocalPeakFinder->setUniform1f("u_Init", float(numGroups == (GPU_BUFFER_SIZE / 2)));
-            partialLocalPeakFinder->compute(numGroups, 1, 1);
-        }
-        envelopeDivider->compute(GPU_BUFFER_SIZE, 1, 1);
-        highPassFilter->compute(GPU_BUFFER_SIZE, 1, 1);
+        DSPManager::rmsComputer(0, RMS_INDEX, exp(-1.0f / (FPS * RT)));
+        DSPManager::magnitudeComputer(0, 1, MAGNITUDE_INDEX, INV_MAGNITUDE_INDEX);
+        DSPManager::gainApplier(0, 2, INV_MAGNITUDE_INDEX);
+        DSPManager::highPassFilter(0, 2);
 
     }
 
     clear();
 
-    GPUMetersManager::draw();
+    MeterManager::draw();
 
     //drawErrorPage();
 
@@ -287,8 +358,8 @@ void MultiMeterRenderer::openGLContextClosing()
     //deve stare all'inizio
     initialised.set(false);
 
-    //GPUMeter=========
-    GPUMetersManager::reset();
+    //Meter=========
+    MeterManager::reset();
 
     //SSBO=============
     GPUMemoryManager::reset();
@@ -298,13 +369,14 @@ void MultiMeterRenderer::openGLContextClosing()
     partialLocalPeakFinder.reset();
     envelopeDivider.reset();
     highPassFilter.reset();
+    DSPManager::reset();
 }
 
 void MultiMeterRenderer::updateDPIScaleFactor()
 {
     if (!initialised.get()) { return; }
 
-    GPUMetersManager::updateDPIScaleFactor();
+    MeterManager::updateDPIScaleFactor();
 }
 
 void MultiMeterRenderer::clear()
@@ -334,3 +406,4 @@ void MultiMeterRenderer::drawErrorPage()
     glVertex2f(1.0f, -1.0f);
     glEnd();
 }
+

@@ -3,32 +3,34 @@
 
 layout(local_size_x = 1, local_size_y = 1, local_size_z = 1) in;
 
-layout (binding = 2) buffer audio
+layout (binding = 0) buffer audio
 {
-  readonly float srcBuffer[GPU_BUFFER_SIZE];
-  float destBuffer[GPU_BUFFER_SIZE];
+  float buffers[][GPU_BUFFER_SIZE];
 };
 
-layout (binding = 3) buffer data
+layout (binding = 2) buffer data
 {
   float lastSample;
 };
+
+readonly uniform uint u_SrcBufferIndex;
+readonly uniform uint u_DestBufferIndex;
 
 void main()
 {
 	uint i = gl_GlobalInvocationID.x;
 
-	float s = srcBuffer[i];
+	float s = buffers[u_SrcBufferIndex][i];
 
 	float prev;
 	if (i==0)
 	{
 		prev = lastSample;
-		lastSample = srcBuffer[GPU_BUFFER_SIZE - 1];
+		lastSample = buffers[u_SrcBufferIndex][GPU_BUFFER_SIZE - 1];
 	} else {
-		prev = srcBuffer[i-1];
+		prev = buffers[u_SrcBufferIndex][i-1];
 	}
 
-	destBuffer[i] = s - prev;
+	buffers[u_DestBufferIndex][i] = s - prev;
 	
 }

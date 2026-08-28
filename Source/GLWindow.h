@@ -14,6 +14,18 @@
     #define GPU_BUFFER_SIZE_BYTES (sizeof(float) * GPU_BUFFER_SIZE)
 #endif
 
+#ifndef RMS_INDEX
+    #define RMS_INDEX 0u
+#endif
+
+#ifndef MAGNITUDE_INDEX
+    #define MAGNITUDE_INDEX 1u
+#endif
+
+#ifndef INV_MAGNITUDE_INDEX
+    #define INV_MAGNITUDE_INDEX 2u
+#endif
+
 #define FPS 60
 #define RT 0.25f
 
@@ -41,12 +53,12 @@ struct NormalizedCorners
     float D = 0.0f;
 };
 
-class GPUMeter
+class Meter
 {
 
 public:
-    GPUMeter(const OpenGLContext& context, const std::string& vertexFilepath, const std::string& fragmentFilepath);
-    ~GPUMeter();
+    Meter(const OpenGLContext& context, const std::string& vertexFilepath, const std::string& fragmentFilepath);
+    ~Meter();
 
     virtual void draw();
     void setSize(float w, float h);
@@ -68,7 +80,7 @@ private:
 
 };
 
-class GPUMetersManager
+class MeterManager
 {
 public:
     static void addMeter(const std::string& vertexFilepath, const std::string& fragmentFilepath
@@ -81,9 +93,40 @@ public:
 private:
 
     static OpenGLContext* contextPtr;
-    static std::vector<std::unique_ptr<GPUMeter>> meters;
+    static std::vector<std::unique_ptr<Meter>> meters;
 
-    GPUMetersManager() = delete;
+    MeterManager() = delete;
+};
+
+class DSPManager
+{
+    //DSP units:
+    // 1. Filtro high-pass (readonly uint u_SrcBufferIndex, uint u_DestBufferIndex)
+    // 2. GainApplier (readonly uint u_SrcBufferIndex, uint u_DestBufferIndex, readonly float u_Gain)
+    // 2. GainApplier (readonly uint u_SrcBufferIndex, uint u_DestBufferIndex, readonly uint u_FeatureIndex = -1)
+    // 3. Magnitude computer (readonly uint u_SrcBufferIndex, readonly uint u_DestIndex)
+    // 4. Rms computer (readonly uint u_SrcBufferIndex, readonly uint u_DestIndex)
+    
+public:
+    static bool initialize();
+
+    static void highPassFilter(const unsigned int srcBufferIndex, const unsigned int destBufferIndex);
+    static void gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const float gain);
+    static void gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const unsigned int featureIndex);
+    static void magnitudeComputer(const unsigned int srcBufferIndex, const unsigned int auxBufferIndex, const unsigned int magnitudeIndex, const unsigned int reverseMagnitudeIndex);
+    static void rmsComputer(const unsigned int srcBufferIndex, const unsigned int rmsIndex, const float alpha);
+
+    static void reset();
+
+private:
+    static bool addUnit(std::shared_ptr<ComputeShaderProgram>& ptr, const std::string& filepath);
+
+    static std::shared_ptr<ComputeShaderProgram> rmsComputerUnit;
+    static std::shared_ptr<ComputeShaderProgram> partialPeakFinderUnit;
+    static std::shared_ptr<ComputeShaderProgram> gainApplierUnit;
+    static std::shared_ptr<ComputeShaderProgram> highPassFilterUnit;
+
+    DSPManager() = delete;
 };
 
 class MultiMeterRenderer

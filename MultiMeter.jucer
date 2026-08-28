@@ -732,10 +732,10 @@
     <GROUP id="{305CE158-A27A-2766-EDDE-22EC3FEB85BC}" name="Source">
       <GROUP id="{0777CE9E-77F0-D8ED-8538-3EC0B8CFBC5B}" name="OpenGL">
         <GROUP id="{4B05D936-72DC-E0A6-1AE6-389E174EF515}" name="shaders">
-          <FILE id="vcV4P6" name="EnvelopeFollower.comp" compile="1" resource="0"
-                file="Source/shaders/EnvelopeFollower.comp"/>
-          <FILE id="OqoXL5" name="EnvelopeDivider.comp" compile="0" resource="1"
-                file="Source/shaders/EnvelopeDivider.comp"/>
+          <FILE id="pTiKzi" name="PartialPeakFinder.comp" compile="0" resource="1"
+                file="Source/shaders/PartialPeakFinder.comp"/>
+          <FILE id="OqoXL5" name="GainApplier.comp" compile="0" resource="1"
+                file="Source/shaders/GainApplier.comp"/>
           <FILE id="Kd7bvo" name="HighPassFilter.comp" compile="0" resource="1"
                 file="Source/shaders/HighPassFilter.comp"/>
           <FILE id="E7ONTk" name="Brightness.frag" compile="1" resource="1" file="Source/shaders/Brightness.frag"/>

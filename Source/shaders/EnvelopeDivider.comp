@@ -19,9 +19,21 @@ layout (binding = 2) buffer processedAudio
   float processedBuffer[GPU_BUFFER_SIZE];
 };
 
+layout (binding = 3) buffer auxData
+{
+  readonly float f;
+  float lastEnv;
+};
+
 void main()
 {
 	uint i = gl_GlobalInvocationID.x;
-	processedBuffer[i] = srcBuffer[i] / envelope;
+
+	float normalizedIndex = float(i) / float(GPU_BUFFER_SIZE);
+	float larpEnvelope = (normalizedIndex) * envelope + (1-normalizedIndex) * lastEnv;
+
+	lastEnv = envelope;
+
+	processedBuffer[i] = srcBuffer[i] / larpEnvelope;
 	
 }

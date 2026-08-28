@@ -230,7 +230,6 @@ public:
                 //Al posto di sta storia dell'u_Init servirebbe una shader apposta per copiare un buffer in un altro
 
                 //Code da fare domani 
-                // 1. Impostare la divisione dell'envelope divider in modo che interpoli (almeno quadraticamente) tra i picchi tra un frame e l'altro
                 // 3. Ergo finire il brightness calculator
                 // 4. Riorganizzare il design implementando un DSPManager, GPUMemoryManager e GPUMeterManager
                 // 5. Eliminare tutte le GLCall(x);

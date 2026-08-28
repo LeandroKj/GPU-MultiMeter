@@ -1,4 +1,5 @@
 #version 430 core
+#define GPU_BUFFER_SIZE 512
 
 uniform float u_Time;
 uniform mat3 u_NormalizationMatrix;
@@ -16,7 +17,8 @@ layout (binding = 1) buffer features
 
 layout (binding = 2) buffer processedAudio
 {
-  float auxBuffer[];
+  readonly float processedBuffer1[GPU_BUFFER_SIZE];
+  readonly float processedBuffer2[GPU_BUFFER_SIZE];
 };
 
 
@@ -25,7 +27,7 @@ void main()
     vec2 st = (u_NormalizationMatrix * vec3(gl_FragCoord.x, gl_FragCoord.y, 1.0)).xy;
 
     uint x =  uint(floor(st.x * 512));
-    float value = (auxBuffer[x] + 1.0) / 2.0;
+    float value = (processedBuffer2[x] + 1.0) / 2.0;
     float peakValue = (envelope + 1.0) / 2.0;
     float r = (smoothstep(value - 0.01, value, st.y) - smoothstep(value, 0.01 + value, st.y));
     float g = (smoothstep(peakValue - 0.01, peakValue, st.y) - smoothstep(peakValue, 0.01 + peakValue, st.y));

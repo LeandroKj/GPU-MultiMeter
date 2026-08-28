@@ -1,10 +1,12 @@
 #version 430 core
+#define GPU_BUFFER_SIZE 512
 
 layout(local_size_x = 1, local_size_y = 1, local_size_z = 1) in;
 
 layout (binding = 2) buffer audio
 {
-  float audioBuffer[];
+  readonly float srcBuffer[GPU_BUFFER_SIZE];
+  float destBuffer[GPU_BUFFER_SIZE];
 };
 
 layout (binding = 3) buffer data
@@ -15,6 +17,18 @@ layout (binding = 3) buffer data
 void main()
 {
 	uint i = gl_GlobalInvocationID.x;
-	audioBuffer[i] = audioBuffer[i] - audioBuffer[i-1];
+
+	float s = srcBuffer[i];
+
+	float prev;
+	if (i==0)
+	{
+		prev = lastSample;
+		lastSample = srcBuffer[GPU_BUFFER_SIZE - 1];
+	} else {
+		prev = srcBuffer[i-1];
+	}
+
+	destBuffer[i] = s - prev;
 	
 }

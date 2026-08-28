@@ -240,7 +240,7 @@ public:
                 partialLocalPeakFinder->compute(numGroups, 1, 1);
             }
             envelopeDivider->compute(GPU_BUFFER_SIZE, 1, 1);
-            //highPassFilter->compute(GPU_BUFFER_SIZE, 1, 1);
+            highPassFilter->compute(GPU_BUFFER_SIZE, 1, 1);
         
         }
 

@@ -19,6 +19,7 @@ layout (binding = 2) buffer processedAudio
 {
   readonly float processedBuffer1[GPU_BUFFER_SIZE];
   readonly float processedBuffer2[GPU_BUFFER_SIZE];
+  readonly float processedBuffer3[GPU_BUFFER_SIZE];
 };
 
 

@@ -157,8 +157,8 @@ public:
         //tanto se non sbaglio è tutto allineato a 32 bit (controlla)
         sourceBufferSSBO = std::make_unique<SSBO<float>>(GPU_BUFFER_SIZE, 0);
         extractedFeaturesSSBO = std::make_unique<SSBO<float>>(3, 1);
-        auxBufferSSBO = std::make_unique<SSBO<float>>(GPU_BUFFER_SIZE * 2, 2);
-        auxDataSSBO = std::make_unique<SSBO<float>>(1, 3);
+        auxBufferSSBO = std::make_unique<SSBO<float>>(GPU_BUFFER_SIZE * 3, 2);
+        auxDataSSBO = std::make_unique<SSBO<float>>(2, 3);
 
         //GPUMeter============================
         waveformDisplayer = std::make_unique<GPUMeter>(*context
@@ -231,7 +231,6 @@ public:
 
                 //Code da fare domani 
                 // 1. Impostare la divisione dell'envelope divider in modo che interpoli (almeno quadraticamente) tra i picchi tra un frame e l'altro
-                // 2. Implementare un filtro passa-alto (FIR!!!!!!!)
                 // 3. Ergo finire il brightness calculator
                 // 4. Riorganizzare il design implementando un DSPManager, GPUMemoryManager e GPUMeterManager
                 // 5. Eliminare tutte le GLCall(x);

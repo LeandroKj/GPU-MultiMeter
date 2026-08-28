@@ -6,13 +6,11 @@ MultiMeterAudioProcessor::MultiMeterAudioProcessor()
     : parameters(*this, nullptr, "MultiMeter", Parameters::createrParameterLayout())
 {
     Parameters::addListenerToAllParameters(parameters, this);
-    syncBuffer.setSize(2, GPU_BUFFER_SIZE);
 
 }
 
 MultiMeterAudioProcessor::~MultiMeterAudioProcessor()
 {
-    syncBuffer.setSize(0, 0);
 
 }
 
@@ -81,26 +79,20 @@ void MultiMeterAudioProcessor::changeProgramName (int index, const juce::String&
 //==============================================================================
 void MultiMeterAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
-    
+    syncBuffer.prepareToPlay(samplesPerBlock);
 }
 
 void MultiMeterAudioProcessor::releaseResources()
 {
-
+    syncBuffer.releaseResources();
 }
 
 void MultiMeterAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiMessages)
 {
     juce::ScopedNoDenormals noDenormals;
 
-    auto numCh = buffer.getNumChannels();
-    auto numSamples = buffer.getNumSamples();
-
-    auto bufferData = buffer.getArrayOfReadPointers();
-
     //Metering
-
-    copyAudioToSyncBuffer(buffer);
+    syncBuffer.copyAudio(buffer);
 
     //Processing
     buffer.clear(); //MUTA L'AUDIO ATTENZIONE
@@ -136,51 +128,21 @@ void MultiMeterAudioProcessor::setStateInformation (const void* data, int sizeIn
 
 //===================================================================================
 
-void MultiMeterAudioProcessor::copyAudioToSyncBuffer(const AudioBuffer<float>& buffer)
-{
-    auto bufferData = buffer.getArrayOfReadPointers();
-    auto numSamples = buffer.getNumSamples();
-
-    //PER ORA è SOLO MONO!!!!
-
-    //!!!MANCA LA GESTIONE DELLA BUFFERSIZE CHE DEVE RIENTRARE NEI 512 CAMPIONI DELLA GPU
-
-    int wrCh = writeChannel.get();
-
-    jassert(wrCh == 0 || wrCh == 1);
-
-    if (numSamples < GPU_BUFFER_SIZE) { syncBuffer.clear(wrCh, numSamples, GPU_BUFFER_SIZE - numSamples); }
-    syncBuffer.copyFrom(wrCh, 0, bufferData[0], jmin(numSamples, GPU_BUFFER_SIZE));
-
-    readChannel.set(wrCh);
-
-    writeChannel.set(1 - wrCh);
-
-    wFrameCount++;
-}
-
 void MultiMeterAudioProcessor::parameterChanged(const String& paramID, float newValue)
 {
 
 }
 
-MultiMeterAudioProcessor::SyncInfo MultiMeterAudioProcessor::getReadChannelSyncInfo()
+//=========================================================
+
+SyncInfo MultiMeterAudioProcessor::getReadChannelSyncInfo()
 {
-    SyncInfo info = SyncInfo();
-
-    if (lastReadChannel.get() != readChannel.get())
-    {
-        info.chPtr = (void*)syncBuffer.getReadPointer(readChannel.get());
-        info.numSamples = syncBuffer.getNumSamples();
-        info.rdCh = readChannel.get();
-    }
-
-    return info;
+    return syncBuffer.getReadChannelSyncInfo();
 }
 
 void MultiMeterAudioProcessor::setLastReadChannel(int ch)
 {
-    if (ch >= -1 && ch <= 1) { lastReadChannel.set(ch); rFrameCount++; }
+    syncBuffer.setLastReadChannel(ch);
 }
 
 //==============================================================================

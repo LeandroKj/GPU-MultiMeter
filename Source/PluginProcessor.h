@@ -5,6 +5,7 @@
 #include "PluginParameters.h"
 #include "Followers.h"
 #include "Filters.h"
+#include "SyncBuffer.h"
 
 //==============================================================================
 class MultiMeterAudioProcessor  : public juce::AudioProcessor, public AudioProcessorValueTreeState::Listener
@@ -49,13 +50,6 @@ public:
 
 public:
 
-    struct SyncInfo
-    {
-        void* chPtr = nullptr;
-        int rdCh = -1;
-        unsigned int numSamples = 0;
-    };
-
     SyncInfo getReadChannelSyncInfo();
     void setLastReadChannel(int ch);
 
@@ -65,15 +59,7 @@ private:
 
     void parameterChanged(const String& paramID, float newValue) override;
 
-    void MultiMeterAudioProcessor::copyAudioToSyncBuffer(const AudioBuffer<float>& buffer);
-    AudioBuffer<float> syncBuffer;
-    Atomic<int> writeChannel = 0;
-    Atomic<int> readChannel = -1;
-    Atomic<int> lastReadChannel = -1;
-
-    int wFrameCount = 0;
-    int rFrameCount = 0;
-
+    SyncBuffer syncBuffer;
 
     //==============================================================================
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MultiMeterAudioProcessor)

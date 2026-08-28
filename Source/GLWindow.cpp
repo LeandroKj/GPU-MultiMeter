@@ -323,7 +323,7 @@ void MultiMeterRenderer::renderOpenGL()
 
 
     //Sincronizzazione tra thread audio e thread OpenGL
-    MultiMeterAudioProcessor::SyncInfo syncInfo = processor.getReadChannelSyncInfo();
+    SyncInfo syncInfo = processor.getReadChannelSyncInfo();
 
 
     if (syncInfo.chPtr != nullptr) {
@@ -387,7 +387,7 @@ void MultiMeterRenderer::clear()
     glClearColor(0.0f, 0.0f, 0.5f, 1.0f);
 }
 
-void MultiMeterRenderer::copyBufferToGPUMemory(const MultiMeterAudioProcessor::SyncInfo& info)
+void MultiMeterRenderer::copyBufferToGPUMemory(const SyncInfo& info)
 {
     GPUMemoryManager::bindAudioSource();
     unsigned int numBytes = jmin(GPU_BUFFER_SIZE_BYTES, sizeof(float) * info.numSamples);

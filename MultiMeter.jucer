@@ -790,6 +790,8 @@
               file="Source/PluginProcessor.cpp"/>
         <FILE id="EoRcP8" name="PluginProcessor.h" compile="0" resource="0"
               file="Source/PluginProcessor.h"/>
+        <FILE id="mf2SNd" name="SyncBuffer.cpp" compile="1" resource="0" file="Source/SyncBuffer.cpp"/>
+        <FILE id="XbSVcy" name="SyncBuffer.h" compile="0" resource="0" file="Source/SyncBuffer.h"/>
       </GROUP>
     </GROUP>
   </MAINGROUP>

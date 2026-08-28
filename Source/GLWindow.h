@@ -146,7 +146,7 @@ public:
 private:
 
     void clear();
-    void copyBufferToGPUMemory(const MultiMeterAudioProcessor::SyncInfo& info);
+    void copyBufferToGPUMemory(const SyncInfo& info);
     void drawErrorPage();
 
     //Compute shaders

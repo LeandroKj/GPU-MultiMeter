@@ -739,35 +739,14 @@
           <FILE id="Kd7bvo" name="HighPassFilter.comp" compile="0" resource="1"
                 file="Source/shaders/HighPassFilter.comp"/>
           <FILE id="E7ONTk" name="Brightness.frag" compile="1" resource="1" file="Source/shaders/Brightness.frag"/>
-          <FILE id="fwegCP" name="CoBECalculator.comp" compile="0" resource="1"
-                file="Source/shaders/CoBECalculator.comp"/>
           <FILE id="ZKEmWC" name="RMS.frag" compile="1" resource="1" file="Source/shaders/RMS.frag"/>
-          <FILE id="TfSJaK" name="calculateGrid.comp" compile="0" resource="1"
-                file="Source/shaders/calculateGrid.comp"/>
           <FILE id="BQ6SfH" name="Waveform.frag" compile="0" resource="1" file="Source/shaders/Waveform.frag"/>
-          <FILE id="roC4yL" name="initComp.comp" compile="0" resource="1" file="Source/shaders/initComp.comp"/>
           <FILE id="HyfPev" name="RmsComputer.comp" compile="1" resource="0"
                 file="Source/shaders/RmsComputer.comp"/>
-          <FILE id="mSzC6Y" name="sphere.comp" compile="0" resource="1" file="Source/shaders/sphere.comp"/>
-          <FILE id="VVhubN" name="testComp.comp" compile="0" resource="1" file="Source/shaders/testComp.comp"/>
-          <FILE id="egfa55" name="testFrag.frag" compile="0" resource="1" file="Source/shaders/testFrag.frag"/>
-          <FILE id="XNIp3g" name="updateGrid.comp" compile="0" resource="1" file="Source/shaders/updateGrid.comp"/>
           <FILE id="dUe7cu" name="Vertex.vert" compile="0" resource="1" file="Source/shaders/Vertex.vert"/>
         </GROUP>
-        <FILE id="v2rGsZ" name="ComputeShader.cpp" compile="1" resource="0"
-              file="Source/ComputeShader.cpp"/>
-        <FILE id="Y0A1dz" name="ComputeShader.h" compile="0" resource="0" file="Source/ComputeShader.h"/>
-        <FILE id="wGdunj" name="VertexBufferLayout.h" compile="0" resource="0"
-              file="Source/VertexBufferLayout.h"/>
-        <FILE id="zAxi6t" name="IndexBuffer.cpp" compile="1" resource="0" file="Source/IndexBuffer.cpp"/>
-        <FILE id="PxofZ9" name="IndexBuffer.h" compile="0" resource="0" file="Source/IndexBuffer.h"/>
         <FILE id="IDplvM" name="Utilities.cpp" compile="1" resource="0" file="Source/Utilities.cpp"/>
         <FILE id="kLCKTj" name="Utilities.h" compile="0" resource="0" file="Source/Utilities.h"/>
-        <FILE id="droXzi" name="VertexArray.cpp" compile="1" resource="0" file="Source/VertexArray.cpp"/>
-        <FILE id="Mo4vjX" name="VertexArray.h" compile="0" resource="0" file="Source/VertexArray.h"/>
-        <FILE id="kTmqvY" name="VertexBuffer.cpp" compile="1" resource="0"
-              file="Source/VertexBuffer.cpp"/>
-        <FILE id="mPzlHl" name="VertexBuffer.h" compile="0" resource="0" file="Source/VertexBuffer.h"/>
         <FILE id="Dmzk4j" name="Shaders.cpp" compile="1" resource="0" file="Source/Shaders.cpp"/>
         <FILE id="USsMzO" name="Shaders.h" compile="0" resource="0" file="Source/Shaders.h"/>
         <FILE id="yNoUCJ" name="SSBO.cpp" compile="1" resource="0" file="Source/SSBO.cpp"/>
@@ -776,14 +755,11 @@
         <FILE id="Ubzfvy" name="GLWindow.h" compile="0" resource="0" file="Source/GLWindow.h"/>
       </GROUP>
       <GROUP id="{15662B96-2478-0FD0-7012-B23CE7FA8D79}" name="GUI">
-        <FILE id="O9PyJG" name="Meters.h" compile="0" resource="0" file="Source/Meters.h"/>
         <FILE id="txxtqj" name="PluginEditor.cpp" compile="1" resource="0"
               file="Source/PluginEditor.cpp"/>
         <FILE id="TuQOgb" name="PluginEditor.h" compile="0" resource="0" file="Source/PluginEditor.h"/>
       </GROUP>
       <GROUP id="{ABFCD591-3F79-01FA-7831-371F73134BEE}" name="DSP">
-        <FILE id="hWKDq1" name="Filters.h" compile="0" resource="0" file="Source/Filters.h"/>
-        <FILE id="ybrCVL" name="Followers.h" compile="0" resource="0" file="Source/Followers.h"/>
         <FILE id="jwld2l" name="PluginParameters.h" compile="0" resource="0"
               file="Source/PluginParameters.h"/>
         <FILE id="iRRZAe" name="PluginProcessor.cpp" compile="1" resource="0"

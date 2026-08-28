@@ -95,7 +95,7 @@ void MultiMeterAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
     syncBuffer.copyAudio(buffer);
 
     //Processing
-    //buffer.clear(); //MUTA L'AUDIO ATTENZIONE
+    buffer.clear(); //MUTA L'AUDIO ATTENZIONE
 
 }
 

@@ -12,8 +12,6 @@ public:
 	ComputeShaderProgram();
 	~ComputeShaderProgram();
 
-
-
 	//Set uniforms
 	void setUniform1f(const std::string& name, float f0);
 	void setUniform1i(const std::string& name, int i0);

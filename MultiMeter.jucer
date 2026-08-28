@@ -745,14 +745,25 @@
                 file="Source/shaders/RmsComputer.comp"/>
           <FILE id="dUe7cu" name="Vertex.vert" compile="0" resource="1" file="Source/shaders/Vertex.vert"/>
         </GROUP>
+        <FILE id="DfCX35" name="Meter.cpp" compile="1" resource="0" file="Source/Meter.cpp"/>
+        <FILE id="neydmn" name="Meter.h" compile="0" resource="0" file="Source/Meter.h"/>
+        <FILE id="yt9dpc" name="GPUMemoryManager.cpp" compile="1" resource="0"
+              file="Source/GPUMemoryManager.cpp"/>
+        <FILE id="YI692b" name="GPUMemoryManager.h" compile="0" resource="0"
+              file="Source/GPUMemoryManager.h"/>
+        <FILE id="XGRoQc" name="MetersManager.cpp" compile="1" resource="0"
+              file="Source/MetersManager.cpp"/>
+        <FILE id="w3OUnt" name="MetersManager.h" compile="0" resource="0" file="Source/MetersManager.h"/>
+        <FILE id="bfzlQk" name="DSPManager.cpp" compile="1" resource="0" file="Source/DSPManager.cpp"/>
+        <FILE id="HA7jNV" name="DSPManager.h" compile="0" resource="0" file="Source/DSPManager.h"/>
         <FILE id="IDplvM" name="Utilities.cpp" compile="1" resource="0" file="Source/Utilities.cpp"/>
         <FILE id="kLCKTj" name="Utilities.h" compile="0" resource="0" file="Source/Utilities.h"/>
         <FILE id="Dmzk4j" name="Shaders.cpp" compile="1" resource="0" file="Source/Shaders.cpp"/>
         <FILE id="USsMzO" name="Shaders.h" compile="0" resource="0" file="Source/Shaders.h"/>
         <FILE id="yNoUCJ" name="SSBO.cpp" compile="1" resource="0" file="Source/SSBO.cpp"/>
         <FILE id="C6KJj2" name="SSBO.h" compile="0" resource="0" file="Source/SSBO.h"/>
-        <FILE id="xogdjz" name="GLWindow.cpp" compile="1" resource="0" file="Source/GLWindow.cpp"/>
-        <FILE id="Ubzfvy" name="GLWindow.h" compile="0" resource="0" file="Source/GLWindow.h"/>
+        <FILE id="xogdjz" name="Renderer.cpp" compile="1" resource="0" file="Source/Renderer.cpp"/>
+        <FILE id="Ubzfvy" name="Renderer.h" compile="0" resource="0" file="Source/Renderer.h"/>
       </GROUP>
       <GROUP id="{15662B96-2478-0FD0-7012-B23CE7FA8D79}" name="GUI">
         <FILE id="txxtqj" name="PluginEditor.cpp" compile="1" resource="0"

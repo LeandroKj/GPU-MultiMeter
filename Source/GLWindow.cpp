@@ -3,9 +3,10 @@
 
 #include "Utilities.h"
 
+//GPUMemoryManager========================
 unsigned int GPUMemoryManager::addSSBO(const unsigned int sizeInFourBytesBlocks, const bool isAudioSource = false)
 {
-    ssboVector.emplace_back(std::make_unique<SSBO<float>>(sizeInFourBytesBlocks, bindingsCount));
+    SSBOs.emplace_back(std::make_unique<SSBO<float>>(sizeInFourBytesBlocks, bindingsCount));
 
     if (isAudioSource) { audioSourceBinding = bindingsCount; }
 
@@ -14,10 +15,10 @@ unsigned int GPUMemoryManager::addSSBO(const unsigned int sizeInFourBytesBlocks,
 
 void GPUMemoryManager::reset()
 {
-    while (ssboVector.size() != 0)
+    while (SSBOs.size() != 0)
     {
-        ssboVector[0].reset();
-        ssboVector.erase(ssboVector.begin());
+        SSBOs[0].reset();
+        SSBOs.erase(SSBOs.begin());
     }
 
     bindingsCount = 0;
@@ -26,17 +27,66 @@ void GPUMemoryManager::reset()
 bool GPUMemoryManager::bindAudioSource()
 {
     if (audioSourceBinding < 0 || audioSourceBinding >= bindingsCount) { return false; }
-    if (ssboVector[audioSourceBinding].get() == nullptr) { return false; }
-    ssboVector[audioSourceBinding]->bind();
+    if (SSBOs[audioSourceBinding].get() == nullptr) { return false; }
+    SSBOs[audioSourceBinding]->bind();
     return true;
 }
 
-
 unsigned int GPUMemoryManager::bindingsCount = 0;
 int GPUMemoryManager::audioSourceBinding = -1;
-std::vector<std::unique_ptr<SSBO<float>>> GPUMemoryManager::ssboVector;
+std::vector<std::unique_ptr<SSBO<float>>> GPUMemoryManager::SSBOs;
+
+//MetersManager===========================
+void GPUMetersManager::addMeter(const std::string& vertexFilepath, const std::string& fragmentFilepath
+                                , float normX, float normY
+                                , float width, float height)
+{
+    meters.emplace_back(std::make_unique<GPUMeter>(*contextPtr, vertexFilepath, fragmentFilepath));
+    int idx = meters.size() - 1;
+    meters[idx]->setNormalizedPosition(normX, normY);
+    meters[idx]->setSize(width, height);
+
+}
+
+void GPUMetersManager::reset()
+{
+    while (meters.size() != 0)
+    {
+        meters[0].reset();
+        meters.erase(meters.begin());
+    }
+
+}
+
+void GPUMetersManager::updateDPIScaleFactor()
+{
+    for (int i = 0; i < meters.size(); i++)
+    {
+        meters[i]->updateDPIScaleFactor();
+    }
+
+}
+
+void GPUMetersManager::draw()
+{
+    for (int i = 0; i < meters.size(); i++)
+    {
+        meters[i]->draw();
+    }
+
+}
+
+void GPUMetersManager::setContext(OpenGLContext* context)
+{
+    contextPtr = context;
+
+}
+
+OpenGLContext* GPUMetersManager::contextPtr = nullptr;
+std::vector<std::unique_ptr<GPUMeter>> GPUMetersManager::meters;
 
 
+//GPUMeter====================================
 GPUMeter::GPUMeter(const OpenGLContext& context, const std::string& vertexFilepath, const std::string& fragmentFilepath)
     : screenShaderProgram(context)
     , parentComponent(context.getTargetComponent())
@@ -136,6 +186,7 @@ void MultiMeterRenderer::newOpenGLContextCreated()
 
     context->setContinuousRepainting(true);
     context->setSwapInterval(0);
+    GPUMetersManager::setContext(context);
 
     //SSBO================================
     GPUMemoryManager::addSSBO(GPU_BUFFER_SIZE, true); //Questo è il buffer dove viene passato l'audio buffer
@@ -144,23 +195,18 @@ void MultiMeterRenderer::newOpenGLContextCreated()
     GPUMemoryManager::addSSBO(2);
 
     //GPUMeter============================
-    waveformDisplayer = std::make_unique<GPUMeter>(*context
-        , "../../Source/shaders/Vertex.vert"
-        , "../../Source/shaders/Waveform.frag");
-    waveformDisplayer->setNormalizedPosition(-1.0f, -1.0f);
-    waveformDisplayer->setSize(500, 300);
-
-    brightnessMeter = std::make_unique<GPUMeter>(*context
-        , "../../Source/shaders/Vertex.vert"
-        , "../../Source/shaders/Brightness.frag");
-    brightnessMeter->setNormalizedPosition(-1.0f, -0.0f);
-    brightnessMeter->setSize(500, 300);
-
-    rmsMeter = std::make_unique<GPUMeter>(*context
-        , "../../Source/shaders/Vertex.vert"
-        , "../../Source/shaders/RMS.frag");
-    rmsMeter->setNormalizedPosition(0.9f, -1.0f);
-    rmsMeter->setSize(30, 350);
+    GPUMetersManager::addMeter("../../Source/shaders/Vertex.vert"
+                                , "../../Source/shaders/Waveform.frag"
+                                , -1.0f, -1.0f
+                                , 500, 300);
+    GPUMetersManager::addMeter("../../Source/shaders/Vertex.vert"
+                                , "../../Source/shaders/Brightness.frag"
+                                , -1.0f, 0.0f
+                                , 500, 300);
+    GPUMetersManager::addMeter("../../Source/shaders/Vertex.vert"
+                                , "../../Source/shaders/RMS.frag"
+                                , 0.9f, -1.0f
+                                , 30, 350);
 
     //Computers========================
     rmsComputer = std::make_unique<ComputeShaderProgram>();
@@ -217,7 +263,7 @@ void MultiMeterRenderer::renderOpenGL()
             // Implementare delle compute shader generiche che elaborano buffer generici da poter riutilizzare in giro
             // Anche attraverso shaders che contengono funzioni utilities non main da linkare insieme alle shaders principali
             // 4. Ergo finire il brightness calculator
-            // 5. Eliminare tutte le GLCall(x);
+            // 5. Implementare una migliore gestione degli errori con relative error pages
             // Organizzare tutto in vari file non monoloitci divisi tra .h e .cpp
             // 6. Fare un export carino e mandare al presti con I vari dubbi????
             partialLocalPeakFinder->setUniform1f("u_Init", float(numGroups == (GPU_BUFFER_SIZE / 2)));
@@ -230,9 +276,7 @@ void MultiMeterRenderer::renderOpenGL()
 
     clear();
 
-    waveformDisplayer->draw();
-    brightnessMeter->draw();
-    rmsMeter->draw();
+    GPUMetersManager::draw();
 
     //drawErrorPage();
 
@@ -244,9 +288,7 @@ void MultiMeterRenderer::openGLContextClosing()
     initialised.set(false);
 
     //GPUMeter=========
-    waveformDisplayer.reset();
-    brightnessMeter.reset();
-    rmsMeter.reset();
+    GPUMetersManager::reset();
 
     //SSBO=============
     GPUMemoryManager::reset();
@@ -262,9 +304,7 @@ void MultiMeterRenderer::updateDPIScaleFactor()
 {
     if (!initialised.get()) { return; }
 
-    waveformDisplayer->updateDPIScaleFactor();
-    rmsMeter->updateDPIScaleFactor();
-    brightnessMeter->updateDPIScaleFactor();
+    GPUMetersManager::updateDPIScaleFactor();
 }
 
 void MultiMeterRenderer::clear()

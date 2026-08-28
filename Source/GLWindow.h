@@ -27,10 +27,11 @@ private:
 
     static unsigned int bindingsCount;
     static int audioSourceBinding;
-    static std::vector<std::unique_ptr<SSBO<float>>> ssboVector;
+    static std::vector<std::unique_ptr<SSBO<float>>> SSBOs;
 
     GPUMemoryManager() = delete;
 };
+
 
 struct NormalizedCorners
 {
@@ -45,35 +46,44 @@ class GPUMeter
 
 public:
     GPUMeter(const OpenGLContext& context, const std::string& vertexFilepath, const std::string& fragmentFilepath);
-
     ~GPUMeter();
 
     virtual void draw();
-
     void setSize(float w, float h);
-
     void setNormalizedPosition(float x, float y);
-
     void updateDPIScaleFactor();
 
 private:
 
     void updateNormalizationMatrix();
-
     inline void drawQuad(const NormalizedCorners corn);
 
     float size[2] = { 0.0f, 0.0f };
-
+    float DPIScaleFactor = 1.0f;
     NormalizedCorners corners;
-
     dsp::Matrix<float> normMatrix = dsp::Matrix<float>(3,3);
 
     OpenGLShaderProgram screenShaderProgram;
-
     Component* parentComponent = nullptr;
 
-    float DPIScaleFactor = 1.0f;
+};
 
+class GPUMetersManager
+{
+public:
+    static void addMeter(const std::string& vertexFilepath, const std::string& fragmentFilepath
+                        , float normX, float normY
+                        , float width, float height);
+    static void updateDPIScaleFactor();
+    static void reset();
+    static void draw();
+    static void setContext(OpenGLContext* context);
+private:
+
+    static OpenGLContext* contextPtr;
+    static std::vector<std::unique_ptr<GPUMeter>> meters;
+
+    GPUMetersManager() = delete;
 };
 
 class MultiMeterRenderer
@@ -86,26 +96,15 @@ public:
     ~MultiMeterRenderer();
 
     void newOpenGLContextCreated() override;
-
     void renderOpenGL() override;
-
     void openGLContextClosing() override;
-
     void updateDPIScaleFactor();
 
 private:
 
     void clear();
-
     void copyBufferToGPUMemory(const MultiMeterAudioProcessor::SyncInfo& info);
-
     void drawErrorPage();
-
-    //GPUMeter
-    std::unique_ptr<GPUMeter> waveformDisplayer;
-    std::unique_ptr<GPUMeter> brightnessMeter;
-    std::unique_ptr<GPUMeter> rmsMeter;
-
 
     //Compute shaders
     std::unique_ptr<ComputeShaderProgram> rmsComputer;

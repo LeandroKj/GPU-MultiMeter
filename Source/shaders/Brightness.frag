@@ -12,7 +12,6 @@ layout (binding = 1) buffer features
 {
   readonly float rms;
   readonly float envelope;
-  //readonly uint idx;
 };
 
 layout (binding = 2) buffer processedAudio

@@ -80,6 +80,8 @@ private:
     void updateNormalizationMatrix()
     {
 
+        //Sarebbe meglio se la gestione della matrice fosse in un file separato con una funzione che poi tutte le fragmentShader chiamano
+        //Oppure ancora meglio in Vertex.vert
         if (parentComponent == nullptr) { return; }
 
         float W = (float)(parentComponent->getWidth()) * DPIScaleFactor;
@@ -155,7 +157,8 @@ public:
         //tanto se non sbaglio è tutto allineato a 32 bit (controlla)
         sourceBufferSSBO = std::make_unique<SSBO<float>>(GPU_BUFFER_SIZE, 0);
         extractedFeaturesSSBO = std::make_unique<SSBO<float>>(3, 1);
-        auxBufferSSBO = std::make_unique<SSBO<float>>(GPU_BUFFER_SIZE, 2);
+        auxBufferSSBO = std::make_unique<SSBO<float>>(GPU_BUFFER_SIZE * 2, 2);
+        auxDataSSBO = std::make_unique<SSBO<float>>(1, 3);
 
         //GPUMeter============================
         waveformDisplayer = std::make_unique<GPUMeter>(*context
@@ -191,6 +194,9 @@ public:
 
         envelopeDivider = std::make_unique<ComputeShaderProgram>();
         ok = ok && envelopeDivider->createFromFilepath("../../Source/shaders/EnvelopeDivider.comp");
+
+        highPassFilter = std::make_unique<ComputeShaderProgram>();
+        ok = ok && highPassFilter->createFromFilepath("../../Source/shaders/HighPassFilter.comp");
 
         initialised.set(ok);
 
@@ -234,6 +240,7 @@ public:
                 partialLocalPeakFinder->compute(numGroups, 1, 1);
             }
             envelopeDivider->compute(GPU_BUFFER_SIZE, 1, 1);
+            //highPassFilter->compute(GPU_BUFFER_SIZE, 1, 1);
         
         }
 
@@ -260,12 +267,14 @@ public:
         //SSBO=============
         sourceBufferSSBO.reset();
         auxBufferSSBO.reset();
+        auxDataSSBO.reset();
         extractedFeaturesSSBO.reset();
 
         //Computers========
         rmsComputer.reset();
         partialLocalPeakFinder.reset();
         envelopeDivider.reset();
+        highPassFilter.reset();
     }
 
     void updateDPIScaleFactor()
@@ -310,6 +319,7 @@ private:
     //SSBO
     std::unique_ptr<SSBO<float>> sourceBufferSSBO;
     std::unique_ptr<SSBO<float>> auxBufferSSBO;
+    std::unique_ptr<SSBO<float>> auxDataSSBO;
     std::unique_ptr<SSBO<float>> extractedFeaturesSSBO;
 
     //GPUMeter
@@ -322,6 +332,7 @@ private:
     std::unique_ptr<ComputeShaderProgram> rmsComputer;
     std::unique_ptr<ComputeShaderProgram> partialLocalPeakFinder;
     std::unique_ptr<ComputeShaderProgram> envelopeDivider;
+    std::unique_ptr<ComputeShaderProgram> highPassFilter;
 
     MultiMeterAudioProcessor& processor;
 

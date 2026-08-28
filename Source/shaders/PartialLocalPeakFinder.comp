@@ -1,4 +1,5 @@
 #version 430 core
+#define GPU_BUFFER_SIZE 512
 
 layout(local_size_x = 1, local_size_y = 1, local_size_z = 1) in;
 
@@ -11,12 +12,11 @@ layout (binding = 1) buffer features
 {
   readonly float rms;
   float envelope;
-  //uint idx;
 };
 
 layout (binding = 2) buffer auxdata
 {
-  float auxBuffer[];
+  float auxBuffer[GPU_BUFFER_SIZE];
 };
 
 uniform readonly bool u_Init;

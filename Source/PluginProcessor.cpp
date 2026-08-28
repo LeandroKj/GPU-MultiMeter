@@ -145,7 +145,6 @@ void MultiMeterAudioProcessor::copyAudioToSyncBuffer(const AudioBuffer<float>& b
 
     //!!!MANCA LA GESTIONE DELLA BUFFERSIZE CHE DEVE RIENTRARE NEI 512 CAMPIONI DELLA GPU
 
-
     int wrCh = writeChannel.get();
 
     jassert(wrCh == 0 || wrCh == 1);

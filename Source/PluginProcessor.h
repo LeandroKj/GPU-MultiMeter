@@ -3,8 +3,6 @@
 #include <JuceHeader.h>
 
 #include "PluginParameters.h"
-#include "Followers.h"
-#include "Filters.h"
 #include "SyncBuffer.h"
 
 //==============================================================================

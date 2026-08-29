@@ -66,14 +66,10 @@ void MultiMeterRenderer::renderOpenGL()
     SyncInfo syncInfo = processor.getReadChannelSyncInfo();
 
 
+    //Qui la logica sarebbe che se il frame è già stato letto, non si eseguono le compute shader di DSP
     if (syncInfo.chPtr != nullptr) {
 
-        //Qui la logica sarebbe che se il frame è già stato letto, non si eseguono le compute shader di DSP
-
         copyBufferToGPUMemory(syncInfo);
-
-        //Cose da fare domani 
-        // 6. Fare un export carino e mandare al presti con I vari dubbi????
 
         //Bisognerebbe aggiungere dei controlli sugli input in modo che non vadano oltre le dimensioni degli ssbo
         DSPManager::rmsComputer(0, RMS_INDEX, exp(-1.0f / (FPS * RT)));

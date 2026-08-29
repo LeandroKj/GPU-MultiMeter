@@ -29,6 +29,21 @@
 #define FPS 60
 #define RT 0.25f
 
+struct NormalizedCorners
+{
+    float L;
+    float R;
+    float U;
+    float D;
+
+    NormalizedCorners(float l = 0.0f, float u = 0.0f, float r = 0.0f, float d = 0.0f)
+        : L(l)
+        , U(u)
+        , R(r)
+        , D(d)
+    {}
+};
+
 class MultiMeterRenderer
     : public OpenGLRenderer
 {
@@ -43,11 +58,12 @@ public:
     void openGLContextClosing() override;
     void updateDPIScaleFactor();
 
+    static void drawErrorPage(NormalizedCorners corners, Colour color = juce::Colours::red);
+    static void clear();
+
 private:
 
-    void clear();
     void copyBufferToGPUMemory(const SyncInfo& info);
-    void drawErrorPage();
 
     MultiMeterAudioProcessor& processor;
 

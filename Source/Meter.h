@@ -1,13 +1,8 @@
 #pragma once
 #include <JuceHeader.h>
 
-struct NormalizedCorners
-{
-    float L = 0.0f;
-    float R = 0.0f;
-    float U = 0.0f;
-    float D = 0.0f;
-};
+#include "Renderer.h"
+
 
 class Meter
 {
@@ -21,6 +16,8 @@ public:
     void setNormalizedPosition(float x, float y);
     void updateDPIScaleFactor();
 
+    bool isInitialized();
+
 private:
 
     void updateNormalizationMatrix();
@@ -33,5 +30,7 @@ private:
 
     OpenGLShaderProgram screenShaderProgram;
     Component* parentComponent = nullptr;
+
+    bool initialized = true;
 
 };

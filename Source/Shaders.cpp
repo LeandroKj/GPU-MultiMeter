@@ -126,22 +126,7 @@ unsigned int ComputeShaderProgram::compileShader(unsigned int type, const std::s
 
     int result;
     GLCall(glGetShaderiv(id, GL_COMPILE_STATUS, &result));
-    if (result == GL_FALSE)
-    {
-        int length;
-        GLCall(glGetShaderiv(id, GL_INFO_LOG_LENGTH, &length));
-        char* message = (char*)alloca(length * sizeof(char));
-        GLCall(glGetShaderInfoLog(id, length, &length, message));
-        std::cout << "Compilazione della "
-            << (type == GL_VERTEX_SHADER ? "vertex" : "fragment")
-            << " shader fallita: " << std::endl;
-        std::cout << message << std::endl;
-        GLCall(glDeleteShader(id));
-        return 0;
-    }
-
-
-    return id;
+    return ( result == GL_TRUE ? id : 0);
 }
 
 std::string ComputeShaderProgram::readShader(const std::string& filepath)
@@ -165,7 +150,7 @@ int ComputeShaderProgram::getUniformLocation(const std::string & name)
         return m_UniformLocationCache[name];
     GLCall(int location = glGetUniformLocation(m_RendererID, name.c_str()));
     if (location == -1)
-        std::cout << "[GL warning] Uniform " << name << " doesn't exist.\n";
+        DBG("[GL warning] Uniform " << name << " doesn't exist.\n");
     
     m_UniformLocationCache[name] = location;
     return location;

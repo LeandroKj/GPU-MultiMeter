@@ -17,8 +17,6 @@ MultiMeterRenderer::~MultiMeterRenderer()
 
 void MultiMeterRenderer::newOpenGLContextCreated()
 {
-    bool ok = true;
-
     OpenGLContext* context = OpenGLContext::getCurrentContext();
 
     context->setContinuousRepainting(true);
@@ -46,7 +44,7 @@ void MultiMeterRenderer::newOpenGLContextCreated()
                                 , 30, 350);
 
     //Computers========================
-    ok = ok && DSPManager::initialize();
+    bool ok = DSPManager::initialize();
 
     initialised.set(ok);
 
@@ -57,8 +55,11 @@ void MultiMeterRenderer::newOpenGLContextCreated()
 void MultiMeterRenderer::renderOpenGL()
 {
     using namespace juce::gl;
-
-    if (!initialised.get()) { drawErrorPage(); return; }
+    if (!initialised.get())
+    { 
+        drawErrorPage(NormalizedCorners(-1.0f, 1.0f, 1.0f, -1.0f));
+        return;
+    }
 
 
     //Sincronizzazione tra thread audio e thread OpenGL
@@ -72,7 +73,6 @@ void MultiMeterRenderer::renderOpenGL()
         copyBufferToGPUMemory(syncInfo);
 
         //Cose da fare domani 
-        // 5. Implementare una migliore gestione degli errori con relative error pages
         // 6. Fare un export carino e mandare al presti con I vari dubbi????
 
         //Bisognerebbe aggiungere dei controlli sugli input in modo che non vadano oltre le dimensioni degli ssbo
@@ -117,7 +117,7 @@ void MultiMeterRenderer::updateDPIScaleFactor()
 void MultiMeterRenderer::clear()
 {
     gl::glClear(gl::GL_COLOR_BUFFER_BIT);
-    glClearColor(0.0f, 0.0f, 0.5f, 1.0f);
+    glClearColor(0.5f, 0.5f, 0.5f, 1.0f);
 }
 
 void MultiMeterRenderer::copyBufferToGPUMemory(const SyncInfo& info)
@@ -130,15 +130,15 @@ void MultiMeterRenderer::copyBufferToGPUMemory(const SyncInfo& info)
 
 }
 
-void MultiMeterRenderer::drawErrorPage()
+void MultiMeterRenderer::drawErrorPage(NormalizedCorners corners, Colour c)
 {
-    clear();
+    //clear();
     glBegin(GL_LINES);
-    glColor3f(1.0f, 1.0f, 1.0f);
-    glVertex2f(-1.0f, -1.0f);
-    glVertex2f(1.0f, 1.0f);
-    glVertex2f(-1.0f, 1.0f);
-    glVertex2f(1.0f, -1.0f);
+    glColor3f(c.getFloatRed(), c.getFloatGreen(), c.getFloatBlue());
+    glVertex2f(corners.L, corners.D);
+    glVertex2f(corners.R, corners.U);
+    glVertex2f(corners.L, corners.U);
+    glVertex2f(corners.R, corners.D);
     glEnd();
 }
 

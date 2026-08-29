@@ -6,9 +6,9 @@ Meter::Meter(const OpenGLContext& context, const std::string& vertexFilepath, co
     , parentComponent(context.getTargetComponent())
 
 {
-    screenShaderProgram.addVertexShader(ComputeShaderProgram::readShader(vertexFilepath));
-    screenShaderProgram.addFragmentShader(ComputeShaderProgram::readShader(fragmentFilepath));
-    screenShaderProgram.link();
+    initialized = initialized && screenShaderProgram.addVertexShader(ComputeShaderProgram::readShader(vertexFilepath));
+    initialized = initialized && screenShaderProgram.addFragmentShader(ComputeShaderProgram::readShader(fragmentFilepath));
+    initialized = initialized && screenShaderProgram.link();
 
 }
 
@@ -19,6 +19,7 @@ void Meter::draw()
     using namespace juce::gl;
 
     if (parentComponent == nullptr) { return; }
+    if (!initialized) { MultiMeterRenderer::drawErrorPage(corners); return; }
 
     screenShaderProgram.use();
 
@@ -47,6 +48,11 @@ void Meter::updateDPIScaleFactor()
     if (parentComponent == nullptr) { return; }
     DPIScaleFactor = parentComponent->getPeer()->getPlatformScaleFactor();
     updateNormalizationMatrix();
+}
+
+bool Meter::isInitialized()
+{
+    return initialized;
 }
 
 void Meter::updateNormalizationMatrix()

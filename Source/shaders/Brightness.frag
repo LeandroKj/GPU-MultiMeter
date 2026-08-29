@@ -18,17 +18,6 @@ void main()
 {
     vec2 st = (u_NormalizationMatrix * vec3(gl_FragCoord.x, gl_FragCoord.y, 1.0)).xy;
 
-    uint x =  uint(floor(st.x * 512));
-    float value = (buffers[2][x] + 1.0) / 2.0;
-    float peakValue = (feats[uint(floor(st.x * feats.length()))] + 1.0) / 2.0;
-    float r = (smoothstep(value - 0.01, value, st.y) - smoothstep(value, 0.01 + value, st.y));
-    float g = (smoothstep(peakValue - 0.01, peakValue, st.y) - smoothstep(peakValue, 0.01 + peakValue, st.y));
-    gl_FragColor = vec4(r, g, 0.0, 1.0);
-
-    //debug
-    //gl_FragColor = vec4(st.x, st.y, 0.0, 1.0);
-    float linex = 0.5;
-    float toll = 0.002;
-    //if (abs(st.x - linex) < toll || abs(st.y - linex) < toll) {gl_FragColor = vec4(1.0);}
+    gl_FragColor = vec4(0.0, feats[3], 0.0, 1.0);
 
 }

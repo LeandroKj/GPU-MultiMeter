@@ -23,15 +23,19 @@ public:
 	SyncInfo getReadChannelSyncInfo();
 
 private:
+
+	void publishBuffer(int channel);
+
 	AudioBuffer<float> syncBuffer;
 	AudioBuffer<float> memoryBuffer;
 	Atomic<int> writeChannel = 0;
 	Atomic<int> readChannel = -1;
 	Atomic<int> lastReadChannel = -1;
 
-	unsigned int writeHeads[2] = {0, 0};
-	unsigned int memoryWriteHeads[2] = {0, 0};
+	unsigned int writeHead = 0;
+	unsigned int memoryLeftover = 0;
+	unsigned int memorySize = 0;
 
-	int wFrameCount = 0;
-	int rFrameCount = 0;
+	unsigned int wFrameCount = 0;
+	unsigned int rFrameCount = 0;
 };

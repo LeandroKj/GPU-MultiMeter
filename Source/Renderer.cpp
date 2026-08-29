@@ -72,7 +72,6 @@ void MultiMeterRenderer::renderOpenGL()
         copyBufferToGPUMemory(syncInfo);
 
         //Cose da fare domani 
-        // 4. Ergo finire il brightness calculator
         // 5. Implementare una migliore gestione degli errori con relative error pages
         // 6. Fare un export carino e mandare al presti con I vari dubbi????
 
@@ -80,8 +79,8 @@ void MultiMeterRenderer::renderOpenGL()
         DSPManager::rmsComputer(0, RMS_INDEX, exp(-1.0f / (FPS * RT)));
         DSPManager::magnitudeComputer(0, 1, MAGNITUDE_INDEX, INV_MAGNITUDE_INDEX);
         DSPManager::gainApplier(0, 2, INV_MAGNITUDE_INDEX);
-        DSPManager::highPassFilter(0, 2);
-        DSPManager::magnitudeComputer(2, 1, 3u, 4u);
+        DSPManager::highPassFilter(2, 3);
+        DSPManager::magnitudeComputer(3, 1, 3u, 4u);
 
     }
 

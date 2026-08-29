@@ -16,7 +16,8 @@ SyncBuffer::~SyncBuffer()
 void SyncBuffer::prepareToPlay(int samplesPerBlock)
 {
 	syncBuffer.setSize(2, GPU_BUFFER_SIZE);
-	memoryBuffer.setSize(2, samplesPerBlock);
+	memoryBuffer.setSize(1, samplesPerBlock);
+    memorySize = samplesPerBlock;
 
 }
 
@@ -24,29 +25,42 @@ void SyncBuffer::releaseResources()
 {
 	syncBuffer.setSize(0, 0);
 	memoryBuffer.setSize(0, 0);
+    memorySize = 0;
 }
 
 void SyncBuffer::copyAudio(const AudioBuffer<float>&buffer)
 {
+    if (memorySize < 0) { return; }
+
     auto bufferData = buffer.getArrayOfReadPointers();
     auto numSamples = buffer.getNumSamples();
 
     //PER ORA è SOLO MONO!!!!
 
-    //!!!MANCA LA GESTIONE DELLA BUFFERSIZE CHE DEVE RIENTRARE NEI 512 CAMPIONI DELLA GPU
+    //PROBLEMA: FUNZIONA SOLO SE numSamples < 2 * GPU_BUFFER_SIZE
 
     int wrCh = writeChannel.get();
 
     jassert(wrCh == 0 || wrCh == 1);
 
-    if (numSamples < GPU_BUFFER_SIZE) { syncBuffer.clear(wrCh, numSamples, GPU_BUFFER_SIZE - numSamples); }
-    syncBuffer.copyFrom(wrCh, 0, bufferData[0], jmin(numSamples, GPU_BUFFER_SIZE));
+    int availableSamples = int(GPU_BUFFER_SIZE - writeHead);
+    int leftoverSamples = numSamples - availableSamples;
+    
+    syncBuffer.copyFrom(wrCh, 0, memoryBuffer.getReadPointer(0), jmin(int(memoryLeftover), int(GPU_BUFFER_SIZE)));
 
-    readChannel.set(wrCh);
+    syncBuffer.copyFrom(wrCh, writeHead, bufferData[0], jmin(numSamples, availableSamples));
+    writeHead += numSamples;
+    writeHead %= GPU_BUFFER_SIZE;
 
-    writeChannel.set(1 - wrCh);
+    if (leftoverSamples > 0)
+    {
+        memoryBuffer.clear();
+        memoryBuffer.copyFrom(0, 0, buffer, 0, availableSamples, leftoverSamples);
+        memoryLeftover = leftoverSamples;
+        publishBuffer(wrCh);
 
-    wFrameCount++;
+    }
+
 }
 
 
@@ -67,4 +81,13 @@ SyncInfo SyncBuffer::getReadChannelSyncInfo()
     }
 
     return info;
+}
+
+void SyncBuffer::publishBuffer(int channel)
+{
+    readChannel.set(channel);
+
+    writeChannel.set(1 - channel);
+
+    wFrameCount++;
 }

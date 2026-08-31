@@ -732,8 +732,6 @@
     <GROUP id="{305CE158-A27A-2766-EDDE-22EC3FEB85BC}" name="Source">
       <GROUP id="{0777CE9E-77F0-D8ED-8538-3EC0B8CFBC5B}" name="OpenGL">
         <GROUP id="{4B05D936-72DC-E0A6-1AE6-389E174EF515}" name="shaders">
-          <FILE id="EccJ6p" name="BufferCopier.comp" compile="1" resource="0"
-                file="Source/shaders/BufferCopier.comp"/>
           <FILE id="ifWPzn" name="ButterfliesComputer.comp" compile="1" resource="0"
                 file="Source/shaders/ButterfliesComputer.comp"/>
           <FILE id="BESr5G" name="Brightness.frag" compile="1" resource="0" file="Source/shaders/Brightness.frag"/>

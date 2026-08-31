@@ -17,7 +17,7 @@ bool DSPManager::initialize()
 
     addUnit("highPassFilterUnit", "../../Source/shaders/HighPassFilter.comp");
 
-    addUnit("bufferCopierUnit", "../../Source/shaders/BufferCopier.comp");
+    addUnit("butterfliesUnit", "../../Source/shaders/ButterfliesComputer.comp");
 
     return initialized;
 }
@@ -33,6 +33,7 @@ void DSPManager::addUnit(std::string name, const std::string& filepath)
     shaders[name]  = std::make_unique<ComputeShaderProgram>();
     initialized = initialized && (shaders[name])->createFromFilepath(filepath);
 }
+
 
 
 void DSPManager::highPassFilter(const unsigned int srcBufferIndex, const unsigned int destBufferIndex)
@@ -80,6 +81,25 @@ void DSPManager::rmsComputer(const unsigned int srcBufferIndex, const unsigned i
     shaders["rmsComputerUnit"]->setUniform1ui("u_SrcBufferIndex", srcBufferIndex);
     shaders["rmsComputerUnit"]->setUniform1ui("u_RMSIndex", rmsIndex);
     shaders["rmsComputerUnit"]->compute(1, 1, 1);
+}
+
+void DSPManager::fftComputer(const unsigned int srcBufferIndex, const unsigned int destBufferIndex)
+{
+    gainApplier(srcBufferIndex, destBufferIndex, 1.0f);
+    generateTwiddleFactors();
+
+    for (int i = 1; i < GPU_BUFFER_SIZE; i << 1)
+    {
+        shaders["butterfliesUnit"]->setUniform1ui("u_SrcBufferIndex", srcBufferIndex);
+        shaders["butterfliesUnit"]->setUniform1ui("u_DestBufferIndex", destBufferIndex);
+        shaders["butterfliesUnit"]->setUniform1ui("u_Stride", i);
+        shaders["butterfliesUnit"]->compute(GPU_BUFFER_SIZE / 32, 1 , 1);
+    }
+}
+
+void DSPManager::generateTwiddleFactors()
+{
+    //Qui si generano i diversi twiddle factor in un dedicato ssbo di dimensione Nlog(N)/2.
 }
 
 void DSPManager::reset()

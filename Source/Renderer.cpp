@@ -35,7 +35,7 @@ void MultiMeterRenderer::newOpenGLContextCreated()
                                 , -1.0f, -1.0f
                                 , 800, 300);
     MeterManager::addMeter("../../Source/shaders/Vertex.vert"
-                                , "../../Source/shaders/Brightness.frag"
+                                , "../../Source/shaders/Debug.frag"
                                 , -1.0f, 0.0f
                                 , 800, 300);
     MeterManager::addMeter("../../Source/shaders/Vertex.vert"

@@ -6,7 +6,6 @@
     // 2. GainApplier (readonly uint u_SrcBufferIndex, uint u_DestBufferIndex, readonly uint u_FeatureIndex = -1)
     // 3. Magnitude computer (readonly uint u_SrcBufferIndex, readonly uint u_DestIndex)
     // 4. Rms computer (readonly uint u_SrcBufferIndex, readonly uint u_DestIndex)
-    // 5. BufferCopier
 
 bool DSPManager::initialize()
 {
@@ -62,11 +61,9 @@ void DSPManager::gainApplier(const unsigned int srcBufferIndex, const unsigned i
 
 void DSPManager::magnitudeComputer(const unsigned int srcBufferIndex, const unsigned int auxBufferIndex, const unsigned int magnitudeIndex, const unsigned int inverseMagnitudeIndex)
 {
+    gainApplier(srcBufferIndex, auxBufferIndex, 1.0f);
     for (int numGroups = GPU_BUFFER_SIZE / (2); numGroups > 0; numGroups /= 2)
     {
-        //Al posto di sta storia dell'u_Init servirebbe una dsp unit apposta per copiare un buffer in un altro
-
-        shaders["partialPeakFinderUnit"]->setUniform1f("u_Init", float(numGroups == (GPU_BUFFER_SIZE / 2)));
         shaders["partialPeakFinderUnit"]->setUniform1ui("u_SrcBufferIndex", srcBufferIndex);
         shaders["partialPeakFinderUnit"]->setUniform1ui("u_AuxBufferIndex", auxBufferIndex);
         shaders["partialPeakFinderUnit"]->setUniform1ui("u_MagnitudeIndex", magnitudeIndex);

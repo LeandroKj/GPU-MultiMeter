@@ -19,12 +19,11 @@ public:
     static void reset();
 
 private:
-    static bool addUnit(std::shared_ptr<ComputeShaderProgram>& ptr, const std::string& filepath);
+    static void addUnit(std::string name, const std::string& filepath);
 
-    static std::shared_ptr<ComputeShaderProgram> rmsComputerUnit;
-    static std::shared_ptr<ComputeShaderProgram> partialPeakFinderUnit;
-    static std::shared_ptr<ComputeShaderProgram> gainApplierUnit;
-    static std::shared_ptr<ComputeShaderProgram> highPassFilterUnit;
+    static bool initialized;
+
+    static std::unordered_map<std::string, std::unique_ptr<ComputeShaderProgram>> shaders;
 
     DSPManager() = delete;
 };

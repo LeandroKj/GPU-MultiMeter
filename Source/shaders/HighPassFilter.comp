@@ -8,13 +8,14 @@ layout (binding = 0) buffer audio
   float buffers[][GPU_BUFFER_SIZE];
 };
 
-layout (binding = 2) buffer data
+layout (binding = 1) buffer features
 {
-  float lastSample;
+  float feats[];
 };
 
-readonly uniform uint u_SrcBufferIndex;
-readonly uniform uint u_DestBufferIndex;
+uniform uint u_SrcBufferIndex;
+uniform uint u_DestBufferIndex;
+uniform uint u_LastSampleIndex;
 
 void main()
 {
@@ -25,8 +26,8 @@ void main()
 	float prev;
 	if (i==0)
 	{
-		prev = lastSample;
-		lastSample = buffers[u_SrcBufferIndex][GPU_BUFFER_SIZE - 1];
+		prev = feats[u_LastSampleIndex];
+		feats[u_LastSampleIndex] = buffers[u_SrcBufferIndex][GPU_BUFFER_SIZE - 1];
 	} else {
 		prev = buffers[u_SrcBufferIndex][i-1];
 	}

@@ -12,7 +12,7 @@ class DSPManager
 public:
     static bool initialize();
 
-    static void highPassFilter(const unsigned int srcBufferIndex, const unsigned int destBufferIndex);
+    static void highPassFilter(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const unsigned int lastSampleIndex);
     static void gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const float gain);
     static void gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const unsigned int featureIndex);
     static void magnitudeComputer(const unsigned int srcBufferIndex, const unsigned int auxBufferIndex, const unsigned int magnitudeIndex, const unsigned int reverseMagnitudeIndex);

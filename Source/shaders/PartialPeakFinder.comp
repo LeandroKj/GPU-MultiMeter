@@ -13,11 +13,11 @@ layout (binding = 1) buffer features
   float feats[];
 };
 
-uniform readonly bool u_Init;
-uniform readonly uint u_SrcBufferIndex;
-uniform readonly uint u_AuxBufferIndex;
-uniform readonly uint u_MagnitudeIndex;
-uniform readonly uint u_InverseMagnitudeIndex;
+uniform bool u_Init;
+uniform uint u_SrcBufferIndex;
+uniform uint u_AuxBufferIndex;
+uniform uint u_MagnitudeIndex;
+uniform uint u_InverseMagnitudeIndex;
 
 void main()
 {

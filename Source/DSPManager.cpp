@@ -38,11 +38,12 @@ void DSPManager::addUnit(std::string name, const std::string& filepath)
 
 
 
-void DSPManager::highPassFilter(const unsigned int srcBufferIndex, const unsigned int destBufferIndex)
+void DSPManager::highPassFilter(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const unsigned int lastSampleIndex)
 {
     bind("highPassFilterUnit");
     setUniform1ui("u_SrcBufferIndex", srcBufferIndex);
     setUniform1ui("u_DestBufferIndex", destBufferIndex);
+    setUniform1ui("u_LastSampleIndex", lastSampleIndex);
     compute(GPU_BUFFER_SIZE, 1, 1);
 }
 

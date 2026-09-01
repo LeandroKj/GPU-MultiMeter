@@ -14,10 +14,10 @@ layout (binding = 1) buffer features
 };
 
 shared uint sum;
-uniform readonly uint u_Quantums;
-uniform readonly float u_Alpha;
-uniform readonly uint u_SrcBufferIndex;
-uniform readonly uint u_RMSIndex;
+uniform uint u_Quantums;
+uniform float u_Alpha;
+uniform uint u_SrcBufferIndex;
+uniform uint u_RMSIndex;
 
 void main()
 {

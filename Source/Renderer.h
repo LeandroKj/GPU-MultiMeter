@@ -26,6 +26,18 @@
     #define INV_MAGNITUDE_INDEX 2u
 #endif
 
+#ifndef LAST_SAMPLE_INDEX
+#define LAST_SAMPLE_INDEX 3u
+#endif
+
+#ifndef POST_HP_MAGNITUDE_INDEX
+#define POST_HP_MAGNITUDE_INDEX 4u
+#endif
+
+#ifndef POST_HP_INV_MAGNITUDE_INDEX
+#define POST_HP_INV_MAGNITUDE_INDEX 5u
+#endif
+
 #define FPS 60
 #define RT 0.25f
 

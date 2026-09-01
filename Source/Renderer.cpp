@@ -26,8 +26,6 @@ void MultiMeterRenderer::newOpenGLContextCreated()
     //SSBO================================
     GPUMemoryManager::addSSBO(GPU_BUFFER_SIZE * 5, true); //Questo è il buffer dove viene passato l'audio buffer
     GPUMemoryManager::addSSBO(8);
-    GPUMemoryManager::addSSBO(GPU_BUFFER_SIZE * 3);
-    GPUMemoryManager::addSSBO(2);
 
     //Meter============================
     MeterManager::addMeter("../../Source/shaders/Vertex.vert"
@@ -75,8 +73,8 @@ void MultiMeterRenderer::renderOpenGL()
         DSPManager::rmsComputer(0, RMS_INDEX, exp(-1.0f / (FPS * RT)));
         DSPManager::magnitudeComputer(0, 1, MAGNITUDE_INDEX, INV_MAGNITUDE_INDEX);
         DSPManager::gainApplier(0, 2, INV_MAGNITUDE_INDEX);
-        DSPManager::highPassFilter(2, 3);
-        DSPManager::magnitudeComputer(3, 1, 3u, 4u);
+        DSPManager::highPassFilter(2, 3, LAST_SAMPLE_INDEX);
+        DSPManager::magnitudeComputer(3, 1, POST_HP_MAGNITUDE_INDEX, POST_HP_INV_MAGNITUDE_INDEX);
 
     }
 

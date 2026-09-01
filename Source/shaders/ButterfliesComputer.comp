@@ -8,9 +8,9 @@ layout (binding = 0) buffer audio
   float buffers[][GPU_BUFFER_SIZE];
 };
 
-readonly uniform uint u_SrcBufferIndex;
-readonly uniform uint u_DestBufferIndex;
-readonly uniform uint u_Stride;
+uniform uint u_SrcBufferIndex;
+uniform uint u_DestBufferIndex;
+uniform uint u_Stride;
 
 void main()
 {

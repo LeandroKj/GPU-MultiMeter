@@ -4,6 +4,8 @@
 #include "Renderer.h"
 #include "Shaders.h"
 
+#include "glm/glm.hpp"
+
 class DSPManager
 {
 
@@ -21,12 +23,29 @@ public:
 
 private:
     static void addUnit(std::string name, const std::string& filepath);
+    static void bind(const std::string& shaderName);
+    static void compute(unsigned int xGroupsize, unsigned int yGroupsize, unsigned int zGroupsize);
 
     static void generateTwiddleFactors();
 
     static bool initialized;
 
     static std::unordered_map<std::string, std::unique_ptr<ComputeShaderProgram>> shaders;
+    static ComputeShaderProgram* boundShader;
+
+    //Set uniforms
+    static void setUniform1f(const std::string& name, float f0);
+    static void setUniform1i(const std::string& name, int i0);
+    static void setUniform1ui(const std::string& name, unsigned int i0);
+    static void setUniform2f(const std::string& name, float f0, float f1);
+    static void setUniform2ui(const std::string& name, unsigned int i0, unsigned int i1);
+    static void setUniform3ui(const std::string& name, unsigned int i0, unsigned int i1, unsigned int i2);
+    static void setUniform4ui(const std::string& name, unsigned int i0, unsigned int i1, unsigned int i2, unsigned int i3);
+    static void setUniform4f(const std::string& name, float f0, float f1, float f2, float f3);
+    static void setUniformMat4f(const std::string& name, const glm::mat4& matrix);
+
+    static int getUniformLocation(const std::string& name);
+
 
     DSPManager() = delete;
 };

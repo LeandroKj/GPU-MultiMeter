@@ -35,60 +35,6 @@ void ComputeShaderProgram::unbind() const
     GLCall(glUseProgram(0));
 }
 
-void ComputeShaderProgram::setUniform1f(const std::string& name, float f0)
-{
-    bind();
-    GLCall(glUniform1f(getUniformLocation(name), f0));
-}
-
-void ComputeShaderProgram::setUniform1i(const std::string& name, int i0)
-{
-    bind();
-    GLCall(glUniform1i(getUniformLocation(name), i0));
-}
-
-void ComputeShaderProgram::setUniform1ui(const std::string& name, unsigned int i0)
-{
-    bind();
-    GLCall(glUniform1ui(getUniformLocation(name), i0));
-}
-
-void ComputeShaderProgram::setUniform2f(const std::string& name, float f0, float f1)
-{
-    bind();
-    GLCall(glUniform2f(getUniformLocation(name), f0, f1));
-}
-
-void ComputeShaderProgram::setUniform2ui(const std::string& name, unsigned int i0, unsigned int i1)
-{
-    bind();
-    GLCall(glUniform2ui(getUniformLocation(name), i0, i1));
-}
-
-void ComputeShaderProgram::setUniform3ui(const std::string& name, unsigned int i0, unsigned int i1, unsigned int i2)
-{
-    bind();
-    GLCall(glUniform3ui(getUniformLocation(name), i0, i1, i2));
-}
-
-void ComputeShaderProgram::setUniform4f(const std::string& name, float f0, float f1, float f2, float f3)
-{
-    bind();
-    GLCall(glUniform4f(getUniformLocation(name), f0, f1, f2, f3));
-}
-
-void ComputeShaderProgram::setUniform4ui(const std::string& name, unsigned int i0, unsigned int i1, unsigned int i2, unsigned int i3)
-{
-    bind();
-    GLCall(glUniform4ui(getUniformLocation(name), i0, i1, i2, i3));
-}
-
-void ComputeShaderProgram::setUniformMat4f(const std::string& name, const glm::mat4& matrix)
-{
-    bind();
-    GLCall(glUniformMatrix4fv(getUniformLocation(name), 1, GL_FALSE, &matrix[0][0]));
-}
-
 
 void ComputeShaderProgram::printUniforms() {
 
@@ -182,11 +128,4 @@ bool ComputeShaderProgram::link()
     ok = ok && (res == GL_TRUE);
     return ok;
 
-}
-
-void ComputeShaderProgram::compute(unsigned int xGroupsize, unsigned int yGroupsize, unsigned int zGroupsize)
-{
-    bind();
-    GLCall(glDispatchCompute(xGroupsize, yGroupsize, zGroupsize));
-    GLCall(glMemoryBarrier(GL_ALL_BARRIER_BITS));
 }

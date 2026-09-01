@@ -69,9 +69,10 @@ void DSPManager::gainApplier(const unsigned int srcBufferIndex, const unsigned i
 void DSPManager::magnitudeComputer(const unsigned int srcBufferIndex, const unsigned int auxBufferIndex, const unsigned int magnitudeIndex, const unsigned int inverseMagnitudeIndex)
 {
     gainApplier(srcBufferIndex, auxBufferIndex, 1.0f);
+
+    bind("partialPeakFinderUnit");
     for (int numGroups = GPU_BUFFER_SIZE / (2); numGroups > 0; numGroups /= 2)
     {
-        bind("partialPeakFinderUnit");
         setUniform1ui("u_SrcBufferIndex", srcBufferIndex);
         setUniform1ui("u_AuxBufferIndex", auxBufferIndex);
         setUniform1ui("u_MagnitudeIndex", magnitudeIndex);

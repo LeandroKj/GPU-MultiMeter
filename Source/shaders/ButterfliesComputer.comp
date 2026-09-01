@@ -8,6 +8,11 @@ layout (binding = 0) buffer audio
   float buffers[][GPU_BUFFER_SIZE];
 };
 
+layout (binding = 2) buffer twiddles
+{
+  readonly float twidds[];
+};
+
 uniform uint u_SrcBufferIndex;
 uniform uint u_DestBufferIndex;
 uniform uint u_Stride;

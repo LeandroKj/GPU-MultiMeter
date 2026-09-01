@@ -7,11 +7,11 @@
 #include "PluginProcessor.h"
 
 #ifndef GPU_BUFFER_SIZE
-    #define GPU_BUFFER_SIZE (512)
+    #define GPU_BUFFER_SIZE (512u)
 #endif
 
 #ifndef GPU_BUFFER_SIZE_BYTES
-    #define GPU_BUFFER_SIZE_BYTES (sizeof(float) * GPU_BUFFER_SIZE)
+    #define GPU_BUFFER_SIZE_BYTES (4 * GPU_BUFFER_SIZE)
 #endif
 
 #ifndef RMS_INDEX

@@ -1,4 +1,5 @@
 #include "DSPManager.h"
+#include "GPUMemoryManager.h"
 
 //DSP units:
     // 1. Filtro high-pass (readonly uint u_SrcBufferIndex, uint u_DestBufferIndex)
@@ -108,7 +109,18 @@ void DSPManager::fftComputer(const unsigned int srcBufferIndex, const unsigned i
 
 void DSPManager::generateTwiddleFactors()
 {
-    //Qui si generano i diversi twiddle factor in un dedicato ssbo di dimensione Nlog(N)/2.
+    float twiddles[GPU_BUFFER_SIZE / 2];
+    float pi = 3.14159265358979323846f;
+    float theta = (-2.0f * pi / GPU_BUFFER_SIZE);
+    for (int k = 0; k < GPU_BUFFER_SIZE / 4; k++)
+    {
+        twiddles[2 * k] = sin(theta * k);
+        twiddles[2 * k + 1] = cos(theta * k);
+    }
+
+    GPUMemoryManager::bindTwiddles();
+    glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, GPU_BUFFER_SIZE_BYTES/2, (void*)(&twiddles));
+
 }
 
 void DSPManager::reset()

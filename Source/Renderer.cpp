@@ -25,7 +25,8 @@ void MultiMeterRenderer::newOpenGLContextCreated()
 
     //SSBO================================
     GPUMemoryManager::addSSBO(GPU_BUFFER_SIZE * 5, true); //Questo è il buffer dove viene passato l'audio buffer
-    GPUMemoryManager::addSSBO(8);
+    GPUMemoryManager::addSSBO(16); //Questo è il buffer delle feature estratte (insieme a working data vari)
+    GPUMemoryManager::addSSBO(GPU_BUFFER_SIZE); //Questo è il buffer dei twiddlefactors per la fft
 
     //Meter============================
     MeterManager::addMeter("../../Source/shaders/Vertex.vert"
@@ -117,7 +118,7 @@ void MultiMeterRenderer::clear()
 void MultiMeterRenderer::copyBufferToGPUMemory(const SyncInfo& info)
 {
     GPUMemoryManager::bindAudioSource();
-    unsigned int numBytes = jmin(GPU_BUFFER_SIZE_BYTES, sizeof(float) * info.numSamples);
+    unsigned int numBytes = jmin(GPU_BUFFER_SIZE_BYTES, 4 * info.numSamples);
     glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, numBytes, info.chPtr);
     rframeCount++;
     processor.setLastReadChannel(info.rdCh);

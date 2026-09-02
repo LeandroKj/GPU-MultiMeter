@@ -45,7 +45,7 @@ void DSPManager::highPassFilter(const unsigned int srcBufferIndex, const unsigne
     setUniform1ui("u_SrcBufferIndex", srcBufferIndex);
     setUniform1ui("u_DestBufferIndex", destBufferIndex);
     setUniform1ui("u_LastSampleIndex", lastSampleIndex);
-    compute(GPU_BUFFER_SIZE, 1, 1);
+    compute(GPU_BUFFER_SIZE / 32, 1, 1);
 }
 
 void DSPManager::gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const float gain)
@@ -55,7 +55,7 @@ void DSPManager::gainApplier(const unsigned int srcBufferIndex, const unsigned i
     setUniform1ui("u_DestBufferIndex", destBufferIndex);
     setUniform1i("u_FeatureIndex", -1);
     setUniform1f("u_Gain", gain);
-    compute(GPU_BUFFER_SIZE, 1, 1);
+    compute(GPU_BUFFER_SIZE / 32, 1, 1);
 }
 
 void DSPManager::gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const unsigned int featureIndex)
@@ -64,7 +64,7 @@ void DSPManager::gainApplier(const unsigned int srcBufferIndex, const unsigned i
     setUniform1ui("u_SrcBufferIndex", srcBufferIndex);
     setUniform1ui("u_DestBufferIndex", destBufferIndex);
     setUniform1i("u_FeatureIndex", int(featureIndex));
-    compute(GPU_BUFFER_SIZE, 1, 1);
+    compute(GPU_BUFFER_SIZE / 32, 1, 1);
 }
 
 void DSPManager::magnitudeComputer(const unsigned int srcBufferIndex, const unsigned int auxBufferIndex, const unsigned int magnitudeIndex, const unsigned int inverseMagnitudeIndex)
@@ -90,7 +90,7 @@ void DSPManager::rmsComputer(const unsigned int srcBufferIndex, const unsigned i
     setUniform1f("u_Alpha", alpha);
     setUniform1ui("u_SrcBufferIndex", srcBufferIndex);
     setUniform1ui("u_RMSIndex", rmsIndex);
-    compute(1, 1, 1);
+    compute(1, 1, 1); //Aggiusta sta implementazione sequenziale del cazzo
 }
 
 void DSPManager::fftComputer(const unsigned int srcBufferIndex, const unsigned int destBufferIndex)

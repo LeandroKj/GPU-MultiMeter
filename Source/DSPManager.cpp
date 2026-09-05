@@ -97,9 +97,13 @@ void DSPManager::fftComputer(const unsigned int srcBufferIndex, const unsigned i
 {
     gainApplier(srcBufferIndex, destBufferIndex, 1.0f);
 
+    bind("bitInversionUnit");
+    setUniform1ui("u_Buffer", destBufferIndex);
+    compute();
+
+    bind("butterfliesUnit");
     for (int i = 1; i < GPU_BUFFER_SIZE; i << 1)
     {
-        bind("butterfliesUnit");
         setUniform1ui("u_SrcBufferIndex", srcBufferIndex);
         setUniform1ui("u_DestBufferIndex", destBufferIndex);
         setUniform1ui("u_Stride", i);

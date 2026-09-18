@@ -10,7 +10,10 @@
 
 MultiMeterRenderer::MultiMeterRenderer(MultiMeterAudioProcessor& p)
     : processor(p)
-{}
+{
+    static_assert(  GPU_BUFFER_SIZE >= 32
+                &&  (GPU_BUFFER_SIZE & (GPU_BUFFER_SIZE - 1)) == 0);
+}
 
 MultiMeterRenderer::~MultiMeterRenderer()
 {}

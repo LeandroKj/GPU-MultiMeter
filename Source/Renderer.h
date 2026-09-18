@@ -11,7 +11,7 @@
 #endif
 
 #ifndef GPU_BUFFER_SIZE_BYTES
-    #define GPU_BUFFER_SIZE_BYTES (4 * GPU_BUFFER_SIZE)
+    #define GPU_BUFFER_SIZE_BYTES ((unsigned int)sizeof(float) * GPU_BUFFER_SIZE)
 #endif
 
 #ifndef RMS_INDEX

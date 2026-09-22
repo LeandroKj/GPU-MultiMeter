@@ -1,13 +1,23 @@
 #include "GPUMemoryManager.h"
 
-unsigned int GPUMemoryManager::addSSBO(const unsigned int sizeInFourBytesBlocks, const bool isAudioSource, const bool isTwiddles)
+void GPUMemoryManager::addSSBO(const unsigned int sizeInFourBytesBlocks, SSBOType type)
 {
-    SSBOs.emplace_back(std::make_unique<SSBO>(sizeInFourBytesBlocks, bindingsCount));
+    
+    if (SSBOs.find(type) != SSBOs.end())
+    {
+        initialized = false;
+        return;
+    }
 
-    if (isAudioSource) { audioSourceBinding = bindingsCount; }
-    else if (isTwiddles) { twiddlesBinding = bindingsCount; }
+    SSBOs[type] = std::make_unique<SSBO>(sizeInFourBytesBlocks, type);
 
-    return bindingsCount++;
+}
+
+bool GPUMemoryManager::bindSSBO(SSBOType type)
+{
+    if (SSBOs.find(type) == SSBOs.end() || SSBOs[type].get() == nullptr) { return false; }
+    SSBOs[type]->bind();
+    return true;
 }
 
 void GPUMemoryManager::reset()
@@ -18,31 +28,12 @@ void GPUMemoryManager::reset()
         SSBOs.erase(SSBOs.begin());
     }
 
-    bindingsCount = 0;
 }
 
-
-bool GPUMemoryManager::bindAudioSource()
+bool GPUMemoryManager::ok()
 {
-    if (!checkBinding(audioSourceBinding)) { return false; }
-    SSBOs[audioSourceBinding]->bind();
-    return true;
+    return initialized;
 }
 
-bool GPUMemoryManager::bindTwiddles()
-{
-    if (!checkBinding(twiddlesBinding)) { return false; }
-    SSBOs[twiddlesBinding]->bind();
-    return true;
-}
-
-bool GPUMemoryManager::checkBinding(unsigned int binding)
-{
-    if (binding < 0 || binding >= bindingsCount) { return false; }
-    if (SSBOs[binding].get() == nullptr) { return false; }
-}
-
-unsigned int GPUMemoryManager::bindingsCount = 0;
-int GPUMemoryManager::audioSourceBinding = -1;
-int GPUMemoryManager::twiddlesBinding = -1;
-std::vector<std::unique_ptr<SSBO>> GPUMemoryManager::SSBOs;
+std::unordered_map<int, std::unique_ptr<SSBO>> GPUMemoryManager::SSBOs;
+bool GPUMemoryManager::initialized = true;

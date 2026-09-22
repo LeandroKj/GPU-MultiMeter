@@ -6,6 +6,7 @@
 
 #include "glm/glm.hpp"
 
+
 class DSPManager
 {
 
@@ -27,6 +28,10 @@ private:
     static void compute(unsigned int xGroupsize, unsigned int yGroupsize, unsigned int zGroupsize);
 
     static void generateTwiddleFactors();
+    struct CDouble {
+        double real;
+        double imag;
+    };
 
     static bool initialized;
 

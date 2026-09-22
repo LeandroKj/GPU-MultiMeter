@@ -3,21 +3,36 @@
 
 layout(local_size_x = 32, local_size_y = 1, local_size_z = 1) in;
 
-layout (binding = 0) buffer audio
+layout (std430, binding = 2) buffer twiddles
 {
-  float buffers[][GPU_BUFFER_SIZE];
+  readonly dvec2 twidds[];
 };
 
-layout (binding = 2) buffer twiddles
+layout (std430, binding = 3) buffer auxbuf
 {
-  readonly float twidds[];
+  dvec2 fftAuxBuffer[GPU_BUFFER_SIZE];
 };
 
-uniform uint u_SrcBufferIndex;
-uniform uint u_DestBufferIndex;
 uniform uint u_Stride;
+
+dvec2 cmul(dvec2 a, dvec2 b) {
+    return dvec2(a.x * b.x - a.y * b.y,
+                a.x * b.y + a.y * b.x);
+}
 
 void main()
 {
-	 uint i = gl_GlobalInvocationID.x;
+
+	uint i = gl_GlobalInvocationID.x;
+
+	i = 2 * u_Stride * (i / u_Stride ) + i % u_Stride;
+
+	uint twiddleIndex = (i % u_Stride) * (GPU_BUFFER_SIZE / (2 * u_Stride));
+
+	//Butterfly
+	dvec2 wa1 = cmul(twidds[twiddleIndex], fftAuxBuffer[i + u_Stride]);
+
+	fftAuxBuffer[i + u_Stride] = fftAuxBuffer[i] - wa1;
+	fftAuxBuffer[i] += wa1;
+
 }

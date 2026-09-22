@@ -3,7 +3,7 @@
 uniform float u_Time;
 uniform mat3 u_NormalizationMatrix;
 
-layout (binding = 1) buffer features
+layout (std430, binding = 1) buffer features
 {
   float feats[];
 };

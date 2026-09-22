@@ -1,0 +1,43 @@
+#version 430 core
+
+#define LOG2_GPU_BUFFER_SIZE 9
+#define GPU_BUFFER_SIZE (1 << LOG2_GPU_BUFFER_SIZE)
+
+#define PI 3.141592653589793115997963468544185161590576171875
+
+layout(local_size_x = 32, local_size_y = 1, local_size_z = 1) in;
+
+layout (std430, binding = 0) buffer audio
+{
+  float buffers[][GPU_BUFFER_SIZE];
+};
+
+layout (std430, binding = 3) buffer auxbuf
+{
+  dvec2 fftAuxBuffer[GPU_BUFFER_SIZE];
+};
+
+uniform uint u_SrcBufferIndex;
+uniform uint u_log2ofBufSize;
+
+uint bitReverse(uint x) {
+
+    x = bitfieldReverse(x);
+    x >>= 32 - LOG2_GPU_BUFFER_SIZE;
+
+    return x;
+}
+
+void main()
+{
+	uint i = gl_GlobalInvocationID.x;
+
+    float phase = 2.0 * PI / float(GPU_BUFFER_SIZE);
+    //buffers[u_SrcBufferIndex][i] = sin(190 * i * float(phase));
+    //buffers[u_SrcBufferIndex][i] = float((1 * i)%GPU_BUFFER_SIZE) / float(GPU_BUFFER_SIZE);// - 0.5;
+    //buffers[u_SrcBufferIndex][i] = float(i==0);
+    double signal = double(buffers[u_SrcBufferIndex][i]);
+    double window =  0.5 * (1.0 - cos(2.0 * PI * float(i) / GPU_BUFFER_SIZE));
+    double windowed = signal * window;
+	fftAuxBuffer[bitReverse(i)] = dvec2(signal, 0);
+}

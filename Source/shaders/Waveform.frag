@@ -1,13 +1,14 @@
 #version 430 core
 #define GPU_BUFFER_SIZE 512
 
-uniform float u_Time;
-uniform mat3 u_NormalizationMatrix;
 
-layout (binding = 0) buffer audio
+layout (std430, binding = 0) buffer audio
 {
   readonly float audioBuffer[][GPU_BUFFER_SIZE];
 };
+
+uniform float u_Time;
+uniform mat3 u_NormalizationMatrix;
 
 void main()
 {

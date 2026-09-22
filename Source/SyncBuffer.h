@@ -5,6 +5,8 @@ struct SyncInfo
 	void* chPtr = nullptr;
 	int rdCh = -1;
 	unsigned int numSamples = 0;
+	unsigned int wCount = 0;
+	unsigned int rCount = 0;
 };
 
 class SyncBuffer

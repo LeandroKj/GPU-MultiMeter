@@ -11,7 +11,7 @@
 MultiMeterRenderer::MultiMeterRenderer(MultiMeterAudioProcessor& p)
     : processor(p)
 {
-    static_assert(  GPU_BUFFER_SIZE >= 32
+    static_assert(  GPU_BUFFER_SIZE >= 64
                 &&  (GPU_BUFFER_SIZE & (GPU_BUFFER_SIZE - 1)) == 0);
 }
 
@@ -26,10 +26,15 @@ void MultiMeterRenderer::newOpenGLContextCreated()
     context->setSwapInterval(0);
     MeterManager::setContext(context);
 
+    bool ok = true;
+
     //SSBO================================
-    GPUMemoryManager::addSSBO(GPU_BUFFER_SIZE * 5, true); //Questo è il buffer dove viene passato l'audio buffer
-    GPUMemoryManager::addSSBO(16); //Questo è il buffer delle feature estratte (insieme a working data vari)
-    GPUMemoryManager::addSSBO(GPU_BUFFER_SIZE); //Questo è il buffer dei twiddlefactors per la fft
+    GPUMemoryManager::addSSBO(GPU_BUFFER_SIZE * 5, SSBOType::audioSource);
+    GPUMemoryManager::addSSBO(16, SSBOType::features);                    
+    GPUMemoryManager::addSSBO(GPU_BUFFER_SIZE * 2, SSBOType::twiddles);       
+    GPUMemoryManager::addSSBO(4 * GPU_BUFFER_SIZE, SSBOType::fftaux);
+
+    ok = ok && GPUMemoryManager::ok();
 
     //Meter============================
     MeterManager::addMeter("../../Source/shaders/Vertex.vert"
@@ -46,7 +51,7 @@ void MultiMeterRenderer::newOpenGLContextCreated()
                                 , 30, 350);
 
     //Computers========================
-    bool ok = DSPManager::initialize();
+    ok = ok && DSPManager::initialize();
 
     initialised.set(ok);
 
@@ -74,11 +79,12 @@ void MultiMeterRenderer::renderOpenGL()
         copyBufferToGPUMemory(syncInfo);
 
         //Bisognerebbe aggiungere dei controlli sugli input in modo che non vadano oltre le dimensioni degli ssbo
-        DSPManager::rmsComputer(0, RMS_INDEX, exp(-1.0f / (FPS * RT)));
+        /*DSPManager::rmsComputer(0, RMS_INDEX, exp(-1.0f / (FPS * RT)));
         DSPManager::magnitudeComputer(0, 1, MAGNITUDE_INDEX, INV_MAGNITUDE_INDEX);
         DSPManager::gainApplier(0, 2, INV_MAGNITUDE_INDEX);
         DSPManager::highPassFilter(2, 3, LAST_SAMPLE_INDEX);
-        DSPManager::magnitudeComputer(3, 1, POST_HP_MAGNITUDE_INDEX, POST_HP_INV_MAGNITUDE_INDEX);
+        DSPManager::magnitudeComputer(3, 1, POST_HP_MAGNITUDE_INDEX, POST_HP_INV_MAGNITUDE_INDEX);*/
+        DSPManager::fftComputer(0, 1);
 
     }
 
@@ -120,12 +126,12 @@ void MultiMeterRenderer::clear()
 
 void MultiMeterRenderer::copyBufferToGPUMemory(const SyncInfo& info)
 {
-    GPUMemoryManager::bindAudioSource();
-    unsigned int numBytes = jmin(GPU_BUFFER_SIZE_BYTES, 4 * info.numSamples);
+    GPUMemoryManager::bindSSBO(SSBOType::audioSource);
+    unsigned int numBytes = jmin(GPU_BUFFER_SIZE_BYTES, (unsigned int)sizeof(float) * info.numSamples);
     glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, numBytes, info.chPtr);
-    rframeCount++;
     processor.setLastReadChannel(info.rdCh);
-
+    MeterManager::wFrameCount = info.wCount;
+    MeterManager::rFrameCount = info.rCount;
 }
 
 void MultiMeterRenderer::drawErrorPage(NormalizedCorners corners, Colour c)

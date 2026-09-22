@@ -20,6 +20,8 @@ bool DSPManager::initialize()
 
     addUnit("butterfliesUnit", "../../Source/shaders/ButterfliesComputer.comp");
 
+    addUnit("fftPreparationUnit", "../../Source/shaders/FFTPreparation.comp");
+
     generateTwiddleFactors();
 
     return initialized;
@@ -45,7 +47,7 @@ void DSPManager::highPassFilter(const unsigned int srcBufferIndex, const unsigne
     setUniform1ui("u_SrcBufferIndex", srcBufferIndex);
     setUniform1ui("u_DestBufferIndex", destBufferIndex);
     setUniform1ui("u_LastSampleIndex", lastSampleIndex);
-    compute(GPU_BUFFER_SIZE / 32, 1, 1);
+    compute(GPU_NUM_WORKGROUPS, 1, 1);
 }
 
 void DSPManager::gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const float gain)
@@ -55,7 +57,7 @@ void DSPManager::gainApplier(const unsigned int srcBufferIndex, const unsigned i
     setUniform1ui("u_DestBufferIndex", destBufferIndex);
     setUniform1i("u_FeatureIndex", -1);
     setUniform1f("u_Gain", gain);
-    compute(GPU_BUFFER_SIZE / 32, 1, 1);
+    compute(GPU_NUM_WORKGROUPS, 1, 1);
 }
 
 void DSPManager::gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const unsigned int featureIndex)
@@ -64,7 +66,7 @@ void DSPManager::gainApplier(const unsigned int srcBufferIndex, const unsigned i
     setUniform1ui("u_SrcBufferIndex", srcBufferIndex);
     setUniform1ui("u_DestBufferIndex", destBufferIndex);
     setUniform1i("u_FeatureIndex", int(featureIndex));
-    compute(GPU_BUFFER_SIZE / 32, 1, 1);
+    compute(GPU_NUM_WORKGROUPS, 1, 1);
 }
 
 void DSPManager::magnitudeComputer(const unsigned int srcBufferIndex, const unsigned int auxBufferIndex, const unsigned int magnitudeIndex, const unsigned int inverseMagnitudeIndex)
@@ -95,35 +97,32 @@ void DSPManager::rmsComputer(const unsigned int srcBufferIndex, const unsigned i
 
 void DSPManager::fftComputer(const unsigned int srcBufferIndex, const unsigned int destBufferIndex)
 {
-    gainApplier(srcBufferIndex, destBufferIndex, 1.0f);
-
-    bind("bitInversionUnit");
-    setUniform1ui("u_Buffer", destBufferIndex);
-    compute();
+    bind("fftPreparationUnit");
+    setUniform1ui("u_SrcBufferIndex",   srcBufferIndex);
+    compute(GPU_NUM_WORKGROUPS, 1, 1);
 
     bind("butterfliesUnit");
-    for (int i = 1; i < GPU_BUFFER_SIZE; i << 1)
+    for (int i = 0; i < LOG2_GPU_BUFFER_SIZE; i++)
     {
-        setUniform1ui("u_SrcBufferIndex", srcBufferIndex);
-        setUniform1ui("u_DestBufferIndex", destBufferIndex);
-        setUniform1ui("u_Stride", i);
-        compute(GPU_BUFFER_SIZE / 32, 1 , 1);
+        setUniform1ui("u_Stride", 1 << i);
+        compute(GPU_NUM_WORKGROUPS / 2, 1 , 1);
     }
 }
 
 void DSPManager::generateTwiddleFactors()
 {
-    float twiddles[GPU_BUFFER_SIZE / 2];
-    float pi = 3.14159265358979323846f;
-    float theta = (-2.0f * pi / GPU_BUFFER_SIZE);
-    for (int k = 0; k < GPU_BUFFER_SIZE / 4; k++)
+    CDouble twiddles[GPU_BUFFER_SIZE / 2];
+    double pi = 3.141592653589793115997963468544185161590576171875;
+    double theta = (-2.0f * pi / GPU_BUFFER_SIZE);
+    for (int k = 0; k < GPU_BUFFER_SIZE / 2; k++)
     {
-        twiddles[2 * k] = sin(theta * k);
-        twiddles[2 * k + 1] = cos(theta * k);
+        twiddles[k] = { cos(theta * k), sin(theta * k) };
     }
 
-    GPUMemoryManager::bindTwiddles();
-    glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, GPU_BUFFER_SIZE_BYTES/2, (void*)(&twiddles));
+    if (GPUMemoryManager::bindSSBO(SSBOType::twiddles))
+    {
+        glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, GPU_BUFFER_SIZE_BYTES * 2, (void*)(&twiddles));
+    }
 
 }
 

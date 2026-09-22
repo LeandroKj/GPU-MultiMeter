@@ -3,22 +3,26 @@
 
 #include "SSBO.h"
 
+enum SSBOType
+{
+    audioSource,
+    features,
+    twiddles,
+    fftaux
+};
+
 class GPUMemoryManager
 {
 public:
-    static unsigned int addSSBO(const unsigned int sizeInFourBytesBlocks, const bool isAudioSource = false, const bool isTwiddles = false);
-    static bool bindAudioSource();
-    static bool bindTwiddles();
+    static void addSSBO(const unsigned int sizeInFourBytesBlocks, SSBOType type);
+    static bool bindSSBO(SSBOType type);
     static void reset();
+    static bool ok();
 
 private:
 
-    static bool checkBinding(unsigned int binding);
-    
-    static unsigned int bindingsCount;
-    static int audioSourceBinding;
-    static int twiddlesBinding;
-    static std::vector<std::unique_ptr<SSBO>> SSBOs;
+    static std::unordered_map<int, std::unique_ptr<SSBO>> SSBOs;
+    static bool initialized;
 
     GPUMemoryManager() = delete;
 };

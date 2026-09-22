@@ -80,6 +80,9 @@ SyncInfo SyncBuffer::getReadChannelSyncInfo()
         info.rdCh = readChannel.get();
     }
 
+    info.wCount = wFrameCount;
+    info.rCount = rFrameCount;
+
     return info;
 }
 

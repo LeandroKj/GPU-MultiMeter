@@ -13,6 +13,10 @@ public:
     static void reset();
     static void draw();
     static void setContext(OpenGLContext* context);
+
+    static unsigned int wFrameCount;
+    static unsigned int rFrameCount;
+
 private:
 
     static OpenGLContext* contextPtr;

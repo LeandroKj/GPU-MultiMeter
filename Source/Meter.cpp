@@ -1,5 +1,5 @@
 #include "Meter.h"
-#include "Shaders.h"
+#include "ComputeShaderProgram.h"
 
 Meter::Meter(const OpenGLContext& context, const std::string& vertexFilepath, const std::string& fragmentFilepath)
     : screenShaderProgram(context)

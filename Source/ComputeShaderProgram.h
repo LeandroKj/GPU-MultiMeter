@@ -25,7 +25,6 @@ private:
 	void unbind() const;
 
 	int getUniformLocation(const std::string& name);
-	void printUniforms();
 
 	unsigned int m_RendererID;
 	std::unordered_map<std::string, int> m_UniformLocationCache;

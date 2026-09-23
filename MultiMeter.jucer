@@ -762,8 +762,10 @@
         <FILE id="bfzlQk" name="DSPManager.cpp" compile="1" resource="0" file="Source/DSPManager.cpp"/>
         <FILE id="HA7jNV" name="DSPManager.h" compile="0" resource="0" file="Source/DSPManager.h"/>
         <FILE id="kLCKTj" name="Utilities.h" compile="0" resource="0" file="Source/Utilities.h"/>
-        <FILE id="Dmzk4j" name="Shaders.cpp" compile="1" resource="0" file="Source/Shaders.cpp"/>
-        <FILE id="USsMzO" name="Shaders.h" compile="0" resource="0" file="Source/Shaders.h"/>
+        <FILE id="Dmzk4j" name="ComputeShaderProgram.cpp" compile="1" resource="0"
+              file="Source/ComputeShaderProgram.cpp"/>
+        <FILE id="USsMzO" name="ComputeShaderProgram.h" compile="0" resource="0"
+              file="Source/ComputeShaderProgram.h"/>
         <FILE id="yNoUCJ" name="SSBO.cpp" compile="1" resource="0" file="Source/SSBO.cpp"/>
         <FILE id="C6KJj2" name="SSBO.h" compile="0" resource="0" file="Source/SSBO.h"/>
         <FILE id="xogdjz" name="Renderer.cpp" compile="1" resource="0" file="Source/Renderer.cpp"/>

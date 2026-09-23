@@ -2,7 +2,7 @@
 #include <JuceHeader.h>
 
 #include "Renderer.h"
-#include "Shaders.h"
+#include "ComputeShaderProgram.h"
 
 #include "glm/glm.hpp"
 

@@ -1,6 +1,5 @@
 #version 430 core
-#define GPU_BUFFER_SIZE 512
-
+#pragma MultiMeter
 
 layout (std430, binding = 0) buffer audio
 {

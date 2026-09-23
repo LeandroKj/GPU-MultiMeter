@@ -29,7 +29,9 @@ void MultiMeterRenderer::newOpenGLContextCreated()
 
     if (currentContext == nullptr) return;
 
-    startTimer(1000.0f/60.0f);
+    //startTimerHz(50);
+    currentContext->setContinuousRepainting(true);
+    currentContext->setSwapInterval(1);
     MeterManager::setContext(currentContext);
 
     bool ok = true;
@@ -85,15 +87,15 @@ void MultiMeterRenderer::renderOpenGL()
     //Qui la logica sarebbe che se il frame è già stato letto, non si eseguono le compute shader di DSP
     if (syncInfo.chPtr != nullptr) {
 
-        //copyBufferToGPUMemory(syncInfo);
+        copyBufferToGPUMemory(syncInfo);
 
         //Bisognerebbe aggiungere dei controlli sugli input in modo che non vadano oltre le dimensioni degli ssbo
         /*DSPManager::rmsComputer(0, RMS_INDEX, exp(-1.0f / (FPS * RT)));
         DSPManager::magnitudeComputer(0, 1, MAGNITUDE_INDEX, INV_MAGNITUDE_INDEX);
         DSPManager::gainApplier(0, 2, INV_MAGNITUDE_INDEX);
         DSPManager::highPassFilter(2, 3, LAST_SAMPLE_INDEX);
-        DSPManager::magnitudeComputer(3, 1, POST_HP_MAGNITUDE_INDEX, POST_HP_INV_MAGNITUDE_INDEX);*/
-        //DSPManager::fftComputer(0, 1);
+        DSPManager::magnitudeComputer(3, 1, POST_HP_MAGNITUDE_INDEX, POST_HP_INV_MAGNITUDE_INDEX);
+        DSPManager::fftComputer(0, 1);*/
 
     }
 
@@ -178,7 +180,7 @@ void MultiMeterRenderer::drawFps()
     glEnd();
 }
 
-void MultiMeterRenderer::hiResTimerCallback()
+void MultiMeterRenderer::timerCallback()
 {
     if (currentContext != nullptr)
     {

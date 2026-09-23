@@ -1,19 +1,13 @@
 #pragma once
 
-//GLCall\((.+?)\);
-
 #ifndef LOG2_GPU_BUFFER_SIZE
-#define LOG2_GPU_BUFFER_SIZE (9u)
+#define LOG2_GPU_BUFFER_SIZE (10u)
 #endif
 
 #ifndef GPU_BUFFER_SIZE
 #define GPU_BUFFER_SIZE ( 1 << LOG2_GPU_BUFFER_SIZE)
 #endif
 
-#ifndef GPU_BUFFER_SIZE_BYTES
-#define GPU_BUFFER_SIZE_BYTES ((unsigned int)sizeof(float) * GPU_BUFFER_SIZE)
-#endif
+//GLCall\((.+?)\);
 
-#ifndef GPU_NUM_WORKGROUPS
-#define GPU_NUM_WORKGROUPS (GPU_BUFFER_SIZE / 32u)
-#endif
+//Idea: il DSP viene forzato a ogni buffer che arriva dall'host ma le grafiche vengono 

@@ -2,11 +2,19 @@
 
 #include <JuceHeader.h>
 
-#include "Shaders.h"
+#include "ComputeShaderProgram.h"
 #include "SSBO.h"
 #include "PluginProcessor.h"
 
 #include "Utilities.h"
+
+#ifndef GPU_BUFFER_SIZE_BYTES
+    #define GPU_BUFFER_SIZE_BYTES ((unsigned int)sizeof(float) * GPU_BUFFER_SIZE)
+#endif
+
+#ifndef GPU_NUM_WORKGROUPS
+    #define GPU_NUM_WORKGROUPS (GPU_BUFFER_SIZE / 32u)
+#endif
 
 #ifndef RMS_INDEX
     #define RMS_INDEX 0u
@@ -52,7 +60,7 @@ struct NormalizedCorners
 
 class MultiMeterRenderer
     : public OpenGLRenderer
-    , public HighResolutionTimer
+    , public Timer
 {
 
 public:
@@ -73,7 +81,7 @@ private:
     void copyBufferToGPUMemory(const SyncInfo& info);
     void drawFps();
 
-    void hiResTimerCallback() override;
+    void timerCallback() override;
 
     MultiMeterAudioProcessor& processor;
 

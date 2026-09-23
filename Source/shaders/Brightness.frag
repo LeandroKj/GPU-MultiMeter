@@ -1,5 +1,5 @@
 #version 430 core
-#define GPU_BUFFER_SIZE 512
+#pragma MultiMeter
 
 uniform float u_Time;
 uniform mat3 u_NormalizationMatrix;

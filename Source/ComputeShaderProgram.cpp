@@ -1,4 +1,4 @@
-#include "Shaders.h"
+#include "ComputeShaderProgram.h"
 #include "Utilities.h"
 
 #include <iostream>
@@ -35,34 +35,6 @@ void ComputeShaderProgram::unbind() const
     glUseProgram(0);
 }
 
-
-void ComputeShaderProgram::printUniforms() {
-
-    GLint i;
-    GLint count;
-
-    GLint size; // size of the variable
-    GLenum type; // type of the variable (float, vec3 or mat4, etc)
-
-    const GLsizei bufSize = 16; // maximum name length
-    GLchar name[bufSize]; // variable name in GLSL
-    GLsizei length; // name length
-    glGetProgramiv(m_RendererID, GL_ACTIVE_UNIFORMS, &count);
-    std::cout << "Active Uniforms: " << count <<std::endl;
-
-    char outStr[50];
-
-    for (int i = 0; i < count; i++)
-    {
-        glGetActiveUniform(m_RendererID, (GLuint)i, bufSize, &length, &size, &type, name);
-
-        std::cout << name << std::endl;
-    }
-
-    std::cout << std::endl;
-
-}
-
 unsigned int ComputeShaderProgram::compileShader(unsigned int type, const std::string& source)
 {
     unsigned int id = glCreateShader(type);
@@ -83,7 +55,11 @@ std::string ComputeShaderProgram::readShader(const std::string& filepath)
     std::stringstream ss;
     while (std::getline(stream, line))
     {
-
+        if (line == "#pragma MultiMeter")
+        {
+            ss << "#define LOG2_GPU_BUFFER_SIZE (" + String(LOG2_GPU_BUFFER_SIZE) + ")" << "\n";
+            ss << "#define GPU_BUFFER_SIZE (" + String(GPU_BUFFER_SIZE) + ")" << "\n";
+        }
         ss << line << "\n";
     }
 

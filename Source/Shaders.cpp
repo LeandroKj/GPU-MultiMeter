@@ -10,13 +10,13 @@ using namespace juce::gl;
 
 ComputeShaderProgram::ComputeShaderProgram()
 {
-    GLCall(unsigned int program = glCreateProgram());
+    unsigned int program = glCreateProgram();
     m_RendererID = program;
 }
 
 ComputeShaderProgram::~ComputeShaderProgram()
 {
-    GLCall(glDeleteProgram(m_RendererID));
+    glDeleteProgram(m_RendererID);
 }
 
 bool ComputeShaderProgram::ok() const{
@@ -26,13 +26,13 @@ void ComputeShaderProgram::bind() const
 {
     if(ok())
     {
-        GLCall(glUseProgram(m_RendererID));
+        glUseProgram(m_RendererID);
     }
 }
 
 void ComputeShaderProgram::unbind() const
 {
-    GLCall(glUseProgram(0));
+    glUseProgram(0);
 }
 
 
@@ -65,13 +65,13 @@ void ComputeShaderProgram::printUniforms() {
 
 unsigned int ComputeShaderProgram::compileShader(unsigned int type, const std::string& source)
 {
-    GLCall(unsigned int id = glCreateShader(type));
+    unsigned int id = glCreateShader(type);
     const char* src = source.c_str();
-    GLCall(glShaderSource(id, 1, &src, nullptr));
-    GLCall(glCompileShader(id));
+    glShaderSource(id, 1, &src, nullptr);
+    glCompileShader(id);
 
     int result;
-    GLCall(glGetShaderiv(id, GL_COMPILE_STATUS, &result));
+    glGetShaderiv(id, GL_COMPILE_STATUS, &result);
     return ( result == GL_TRUE ? id : 0);
 }
 
@@ -94,7 +94,7 @@ int ComputeShaderProgram::getUniformLocation(const std::string & name)
 {
     if (m_UniformLocationCache.find(name) != m_UniformLocationCache.end())
         return m_UniformLocationCache[name];
-    GLCall(int location = glGetUniformLocation(m_RendererID, name.c_str()));
+    int location = glGetUniformLocation(m_RendererID, name.c_str());
     if (location == -1)
         DBG("[GL warning] Uniform " << name << " doesn't exist.\n");
     
@@ -112,7 +112,7 @@ bool ComputeShaderProgram::createFromFilepath(const std::string& filepath)
 
     if (!cs) { return false; }
 
-    GLCall(glAttachShader(m_RendererID, cs));
+    glAttachShader(m_RendererID, cs);
     return link();
 }
 

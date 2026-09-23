@@ -1,26 +1,19 @@
 #pragma once
 
-#include <JuceHeader.h>
+//GLCall\((.+?)\);
 
-#include <iostream>
-
-#ifndef FILENAME 
-#define FILENAME ([]{ \
-  constexpr auto ret {std::string_view(__FILE__).substr(std::string_view(__FILE__).find_last_of("/\\") + 1).data()};         \
-  return ret;           \
-}())
+#ifndef LOG2_GPU_BUFFER_SIZE
+#define LOG2_GPU_BUFFER_SIZE (9u)
 #endif
 
-#ifndef ASSERT(x)
-#define ASSERT(x) if (!(x)) __debugbreak();
+#ifndef GPU_BUFFER_SIZE
+#define GPU_BUFFER_SIZE ( 1 << LOG2_GPU_BUFFER_SIZE)
 #endif
 
-#ifndef GLCall(x)
-#define GLCall(x)   GLClearErrors();\
-                    x;\
-                    ASSERT(GLLogCall(#x, FILENAME, __LINE__))
+#ifndef GPU_BUFFER_SIZE_BYTES
+#define GPU_BUFFER_SIZE_BYTES ((unsigned int)sizeof(float) * GPU_BUFFER_SIZE)
 #endif
 
-void GLClearErrors();
-
-bool GLLogCall(const char* function, const char* file, int line);
+#ifndef GPU_NUM_WORKGROUPS
+#define GPU_NUM_WORKGROUPS (GPU_BUFFER_SIZE / 32u)
+#endif

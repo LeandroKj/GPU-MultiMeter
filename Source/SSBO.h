@@ -1,7 +1,7 @@
 #pragma once
 #include "Utilities.h"
 
-using namespace juce::gl;
+#include <JuceHeader.h>
 
 class SSBO
 {

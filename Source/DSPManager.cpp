@@ -1,6 +1,8 @@
 #include "DSPManager.h"
 #include "GPUMemoryManager.h"
 
+using namespace juce::gl;
+
 //DSP units:
     // 1. Filtro high-pass (readonly uint u_SrcBufferIndex, uint u_DestBufferIndex)
     // 2. GainApplier (readonly uint u_SrcBufferIndex, uint u_DestBufferIndex, readonly float u_Gain)
@@ -146,55 +148,55 @@ int DSPManager::getUniformLocation(const std::string& name)
 void DSPManager::setUniform1f(const std::string& name, float f0)
 {
     
-    GLCall(glUniform1f(getUniformLocation(name), f0));
+    glUniform1f(getUniformLocation(name), f0);
 }
 
 void DSPManager::setUniform1i(const std::string& name, int i0)
 {
     
-    GLCall(glUniform1i(getUniformLocation(name), i0));
+    glUniform1i(getUniformLocation(name), i0);
 }
 
 void DSPManager::setUniform1ui(const std::string& name, unsigned int i0)
 {
     
-    GLCall(glUniform1ui(getUniformLocation(name), i0));
+    glUniform1ui(getUniformLocation(name), i0);
 }
 
 void DSPManager::setUniform2f(const std::string& name, float f0, float f1)
 {
     
-    GLCall(glUniform2f(getUniformLocation(name), f0, f1));
+    glUniform2f(getUniformLocation(name), f0, f1);
 }
 
 void DSPManager::setUniform2ui(const std::string& name, unsigned int i0, unsigned int i1)
 {
     
-    GLCall(glUniform2ui(getUniformLocation(name), i0, i1));
+    glUniform2ui(getUniformLocation(name), i0, i1);
 }
 
 void DSPManager::setUniform3ui(const std::string& name, unsigned int i0, unsigned int i1, unsigned int i2)
 {
     
-    GLCall(glUniform3ui(getUniformLocation(name), i0, i1, i2));
+    glUniform3ui(getUniformLocation(name), i0, i1, i2);
 }
 
 void DSPManager::setUniform4f(const std::string& name, float f0, float f1, float f2, float f3)
 {
     
-    GLCall(glUniform4f(getUniformLocation(name), f0, f1, f2, f3));
+    glUniform4f(getUniformLocation(name), f0, f1, f2, f3);
 }
 
 void DSPManager::setUniform4ui(const std::string& name, unsigned int i0, unsigned int i1, unsigned int i2, unsigned int i3)
 {
     
-    GLCall(glUniform4ui(getUniformLocation(name), i0, i1, i2, i3));
+    glUniform4ui(getUniformLocation(name), i0, i1, i2, i3);
 }
 
 void DSPManager::setUniformMat4f(const std::string& name, const glm::mat4& matrix)
 {
     
-    GLCall(glUniformMatrix4fv(getUniformLocation(name), 1, GL_FALSE, &matrix[0][0]));
+    glUniformMatrix4fv(getUniformLocation(name), 1, GL_FALSE, &matrix[0][0]);
 }
 
 void DSPManager::bind(const std::string& shaderName)
@@ -210,6 +212,6 @@ void DSPManager::compute(unsigned int xGroupsize, unsigned int yGroupsize, unsig
 {
     if (boundShader == nullptr) { return; }
     
-    GLCall(glDispatchCompute(xGroupsize, yGroupsize, zGroupsize));
-    GLCall(glMemoryBarrier(GL_ALL_BARRIER_BITS));
+    glDispatchCompute(xGroupsize, yGroupsize, zGroupsize);
+    glMemoryBarrier(GL_ALL_BARRIER_BITS);
 }

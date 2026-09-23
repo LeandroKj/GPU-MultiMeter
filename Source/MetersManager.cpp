@@ -1,5 +1,7 @@
 #include "MetersManager.h"
 
+using namespace juce::gl;
+
 void MeterManager::addMeter(const std::string& vertexFilepath, const std::string& fragmentFilepath
     , float normX, float normY
     , float width, float height)

@@ -6,6 +6,8 @@
 #include "GPUMemoryManager.h"
 #include "MetersManager.h"
 
+using namespace juce::gl;
+
 //DSPManager==========================
 
 MultiMeterRenderer::MultiMeterRenderer(MultiMeterAudioProcessor& p)
@@ -131,7 +133,7 @@ void MultiMeterRenderer::updateDPIScaleFactor()
 
 void MultiMeterRenderer::clear()
 {
-    gl::glClear(gl::GL_COLOR_BUFFER_BIT);
+    glClear(GL_COLOR_BUFFER_BIT);
     glClearColor(0.5f, 0.5f, 0.5f, 1.0f);
 }
 
@@ -155,25 +157,25 @@ void MultiMeterRenderer::drawFps()
     }
 
 
-    gl::glBegin(gl::GL_LINES);
+    glBegin(GL_LINES);
 
     for (float y = 0.0f; y < 1.0f; y += 0.1f)
     {
-        gl::glVertex2f(0.90f, y);
-        gl::glVertex2f(0.95f, y);
+        glVertex2f(0.90f, y);
+        glVertex2f(0.95f, y);
     }
 
-    gl::glVertex2f(0.920f, (fps / 10000.0f));
-    gl::glVertex2f(0.920f, 0.0f);
-    gl::glVertex2f(0.925f, (fps / 1000.0f));
-    gl::glVertex2f(0.925f, 0.0f);
-    gl::glVertex2f(0.930f, (fps / 100.0f));
-    gl::glVertex2f(0.930f, 0.0f);
+    glVertex2f(0.920f, (fps / 10000.0f));
+    glVertex2f(0.920f, 0.0f);
+    glVertex2f(0.925f, (fps / 1000.0f));
+    glVertex2f(0.925f, 0.0f);
+    glVertex2f(0.930f, (fps / 100.0f));
+    glVertex2f(0.930f, 0.0f);
 
-    gl::glVertex2f(0.915f, 480.0f / (float)GPU_BUFFER_SIZE);
-    gl::glVertex2f(0.935f, 480.0f / (float)GPU_BUFFER_SIZE);
+    glVertex2f(0.915f, 480.0f / (float)GPU_BUFFER_SIZE);
+    glVertex2f(0.935f, 480.0f / (float)GPU_BUFFER_SIZE);
 
-    gl::glEnd();
+    glEnd();
 }
 
 void MultiMeterRenderer::hiResTimerCallback()

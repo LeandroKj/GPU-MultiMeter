@@ -761,7 +761,6 @@
         <FILE id="w3OUnt" name="MetersManager.h" compile="0" resource="0" file="Source/MetersManager.h"/>
         <FILE id="bfzlQk" name="DSPManager.cpp" compile="1" resource="0" file="Source/DSPManager.cpp"/>
         <FILE id="HA7jNV" name="DSPManager.h" compile="0" resource="0" file="Source/DSPManager.h"/>
-        <FILE id="IDplvM" name="Utilities.cpp" compile="1" resource="0" file="Source/Utilities.cpp"/>
         <FILE id="kLCKTj" name="Utilities.h" compile="0" resource="0" file="Source/Utilities.h"/>
         <FILE id="Dmzk4j" name="Shaders.cpp" compile="1" resource="0" file="Source/Shaders.cpp"/>
         <FILE id="USsMzO" name="Shaders.h" compile="0" resource="0" file="Source/Shaders.h"/>

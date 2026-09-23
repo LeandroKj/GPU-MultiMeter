@@ -16,8 +16,6 @@ Meter::~Meter() {}
 
 void Meter::draw()
 {
-    using namespace juce::gl;
-
     if (parentComponent == nullptr) { return; }
     if (!initialized) { MultiMeterRenderer::drawErrorPage(corners); return; }
 

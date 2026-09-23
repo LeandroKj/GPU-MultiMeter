@@ -66,6 +66,7 @@ struct NormalizedCorners
 
 class MultiMeterRenderer
     : public OpenGLRenderer
+    , public HighResolutionTimer
 {
 
 public:
@@ -84,8 +85,17 @@ public:
 private:
 
     void copyBufferToGPUMemory(const SyncInfo& info);
+    void drawFps();
+
+    void hiResTimerCallback() override;
 
     MultiMeterAudioProcessor& processor;
+
+    OpenGLContext* currentContext = nullptr;
+
+    float fps = 1.0f;
+    uint32 lastSnap = 0;
+    uint64 frames = 0;
 
     Atomic<bool> initialised = false;
 

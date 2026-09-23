@@ -13,18 +13,22 @@ MultiMeterRenderer::MultiMeterRenderer(MultiMeterAudioProcessor& p)
 {
     static_assert(  GPU_BUFFER_SIZE >= 64
                 &&  (GPU_BUFFER_SIZE & (GPU_BUFFER_SIZE - 1)) == 0);
+
 }
 
 MultiMeterRenderer::~MultiMeterRenderer()
-{}
+{
+    stopTimer();
+}
 
 void MultiMeterRenderer::newOpenGLContextCreated()
 {
-    OpenGLContext* context = OpenGLContext::getCurrentContext();
+    currentContext = OpenGLContext::getCurrentContext();
 
-    context->setContinuousRepainting(true);
-    context->setSwapInterval(0);
-    MeterManager::setContext(context);
+    if (currentContext == nullptr) return;
+
+    startTimer(1000.0f/60.0f);
+    MeterManager::setContext(currentContext);
 
     bool ok = true;
 
@@ -61,6 +65,8 @@ void MultiMeterRenderer::newOpenGLContextCreated()
 
 void MultiMeterRenderer::renderOpenGL()
 {
+    if (currentContext == nullptr) return;
+
     using namespace juce::gl;
     if (!initialised.get())
     { 
@@ -68,6 +74,7 @@ void MultiMeterRenderer::renderOpenGL()
         return;
     }
 
+    frames++;
 
     //Sincronizzazione tra thread audio e thread OpenGL
     SyncInfo syncInfo = processor.getReadChannelSyncInfo();
@@ -76,7 +83,7 @@ void MultiMeterRenderer::renderOpenGL()
     //Qui la logica sarebbe che se il frame è già stato letto, non si eseguono le compute shader di DSP
     if (syncInfo.chPtr != nullptr) {
 
-        copyBufferToGPUMemory(syncInfo);
+        //copyBufferToGPUMemory(syncInfo);
 
         //Bisognerebbe aggiungere dei controlli sugli input in modo che non vadano oltre le dimensioni degli ssbo
         /*DSPManager::rmsComputer(0, RMS_INDEX, exp(-1.0f / (FPS * RT)));
@@ -84,7 +91,7 @@ void MultiMeterRenderer::renderOpenGL()
         DSPManager::gainApplier(0, 2, INV_MAGNITUDE_INDEX);
         DSPManager::highPassFilter(2, 3, LAST_SAMPLE_INDEX);
         DSPManager::magnitudeComputer(3, 1, POST_HP_MAGNITUDE_INDEX, POST_HP_INV_MAGNITUDE_INDEX);*/
-        DSPManager::fftComputer(0, 1);
+        //DSPManager::fftComputer(0, 1);
 
     }
 
@@ -92,12 +99,16 @@ void MultiMeterRenderer::renderOpenGL()
 
     MeterManager::draw();
 
+    drawFps();
+
     //drawErrorPage();
 
 }
 
 void MultiMeterRenderer::openGLContextClosing()
 {
+    stopTimer();
+
     //deve stare all'inizio
     initialised.set(false);
 
@@ -134,6 +145,45 @@ void MultiMeterRenderer::copyBufferToGPUMemory(const SyncInfo& info)
     MeterManager::rFrameCount = info.rCount;
 }
 
+void MultiMeterRenderer::drawFps()
+{
+    if (frames % 60 == 0)
+    {
+        auto snap = Time::getMillisecondCounter();
+        fps = 60.0f * 1000.0f / (float)(snap - lastSnap);
+        lastSnap = snap;
+    }
+
+
+    gl::glBegin(gl::GL_LINES);
+
+    for (float y = 0.0f; y < 1.0f; y += 0.1f)
+    {
+        gl::glVertex2f(0.90f, y);
+        gl::glVertex2f(0.95f, y);
+    }
+
+    gl::glVertex2f(0.920f, (fps / 10000.0f));
+    gl::glVertex2f(0.920f, 0.0f);
+    gl::glVertex2f(0.925f, (fps / 1000.0f));
+    gl::glVertex2f(0.925f, 0.0f);
+    gl::glVertex2f(0.930f, (fps / 100.0f));
+    gl::glVertex2f(0.930f, 0.0f);
+
+    gl::glVertex2f(0.915f, 480.0f / (float)GPU_BUFFER_SIZE);
+    gl::glVertex2f(0.935f, 480.0f / (float)GPU_BUFFER_SIZE);
+
+    gl::glEnd();
+}
+
+void MultiMeterRenderer::hiResTimerCallback()
+{
+    if (currentContext != nullptr)
+    {
+        currentContext->triggerRepaint();
+    }
+}
+
 void MultiMeterRenderer::drawErrorPage(NormalizedCorners corners, Colour c)
 {
     //clear();
@@ -143,6 +193,6 @@ void MultiMeterRenderer::drawErrorPage(NormalizedCorners corners, Colour c)
     glVertex2f(corners.R, corners.U);
     glVertex2f(corners.L, corners.U);
     glVertex2f(corners.R, corners.D);
-    glEnd();
+    glEnd(); 
 }
 

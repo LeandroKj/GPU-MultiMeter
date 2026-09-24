@@ -3,16 +3,6 @@
 #include "SyncBuffer.h"
 #include "Renderer.h"
 
-SyncBuffer::SyncBuffer()
-{
-
-}
-
-SyncBuffer::~SyncBuffer()
-{
-    releaseResources();
-}
-
 void SyncBuffer::prepareToPlay(int samplesPerBlock)
 {
 	syncBuffer.setSize(2, GPU_BUFFER_SIZE);
@@ -30,14 +20,14 @@ void SyncBuffer::releaseResources()
 
 void SyncBuffer::copyAudio(const AudioBuffer<float>&buffer)
 {
-    if (memorySize < 0) { return; }
+    if (memorySize <= 0) { return; }
 
     auto bufferData = buffer.getArrayOfReadPointers();
     auto numSamples = buffer.getNumSamples();
 
     //PER ORA è SOLO MONO!!!!
 
-    //PROBLEMA: FUNZIONA SOLO SE numSamples < 2 * GPU_BUFFER_SIZE
+    //ATTENZIONE! FUNZIONA SOLO SE numSamples < 2 * GPU_BUFFER_SIZE
 
     int wrCh = writeChannel.get();
 
@@ -63,13 +53,7 @@ void SyncBuffer::copyAudio(const AudioBuffer<float>&buffer)
 
 }
 
-
-void SyncBuffer::setLastReadChannel(int ch)
-{
-    if (ch >= -1 && ch <= 1) { lastReadChannel.set(ch); rFrameCount++; }
-}
-
-SyncInfo SyncBuffer::getReadChannelSyncInfo()
+SyncInfo SyncBuffer::getNextBuffer()
 {
     SyncInfo info = SyncInfo();
 
@@ -79,6 +63,9 @@ SyncInfo SyncBuffer::getReadChannelSyncInfo()
         info.numSamples = syncBuffer.getNumSamples();
         info.rdCh = readChannel.get();
     }
+
+    lastReadChannel.set(readChannel.get());
+    rFrameCount++;
 
     info.wCount = wFrameCount;
     info.rCount = rFrameCount;

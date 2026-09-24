@@ -1,8 +1,8 @@
 #include "GPUAudioProcessor.h"
 #include "GPUMemory.h"
 
-GPUAudioProcessor::GPUAudioProcessor(MultiMeterAudioProcessor& p)
-    : processor(p)
+GPUAudioProcessor::GPUAudioProcessor(SyncBuffer& buf)
+    : syncBuffer(buf)
 {}
 
 bool GPUAudioProcessor::initialize()
@@ -142,14 +142,13 @@ void GPUAudioProcessor::reset()
 
 bool GPUAudioProcessor::copyNewBufferToGPUMemory()
 {
-    SyncInfo info = processor.getReadChannelSyncInfo();
+    SyncInfo info = syncBuffer.getNextBuffer();
 
     if (info.chPtr == nullptr) return false;
 
     memoryManager.bindSSBO(SSBOType::audioSource);
     unsigned int numBytes = jmin(GPU_BUFFER_SIZE_BYTES, (unsigned int)sizeof(float) * info.numSamples);
     gl::glBufferSubData(gl::GL_SHADER_STORAGE_BUFFER, 0, numBytes, info.chPtr);
-    processor.setLastReadChannel(info.rdCh);
 
     return true;
 }

@@ -48,8 +48,7 @@ public:
 
 public:
 
-    SyncInfo getReadChannelSyncInfo();
-    void setLastReadChannel(int ch);
+    SyncBuffer& getSyncBuffer();
 
 private:
 

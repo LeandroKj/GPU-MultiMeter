@@ -1,7 +1,7 @@
 #pragma once
 
 #include <JuceHeader.h>
-#include "PluginProcessor.h"
+#include "SyncBuffer.h"
 #include "Renderer.h"
 
 //==============================================================================
@@ -12,7 +12,7 @@ class MultiMeterAudioProcessorEditor
     : public juce::AudioProcessorEditor
 {
 public:
-    MultiMeterAudioProcessorEditor(MultiMeterAudioProcessor&);//), OpenGLContext& context);
+    MultiMeterAudioProcessorEditor(MultiMeterAudioProcessor&);
     ~MultiMeterAudioProcessorEditor() override;
 
     MultiMeterRenderer* getRenderer();
@@ -25,8 +25,6 @@ private:
 
     OpenGLContext openGLContext;
     MultiMeterRenderer renderer;
-
-    MultiMeterAudioProcessor& audioProcessor;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MultiMeterAudioProcessorEditor)
 };

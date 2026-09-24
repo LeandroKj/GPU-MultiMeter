@@ -5,6 +5,7 @@
 #include "ComputeShaderProgram.h"
 #include "SSBO.h"
 #include "GPUAudioProcessor.h"
+#include "SyncBuffer.h"
 
 #include "Utilities.h"
 
@@ -31,7 +32,7 @@ class MultiMeterRenderer
 {
 
 public:
-    MultiMeterRenderer(MultiMeterAudioProcessor& p);
+    MultiMeterRenderer(SyncBuffer& buf);
 
     ~MultiMeterRenderer();
 

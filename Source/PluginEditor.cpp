@@ -4,9 +4,7 @@
 //==============================================================================
 MultiMeterAudioProcessorEditor::MultiMeterAudioProcessorEditor(MultiMeterAudioProcessor& p)// , OpenGLContext& context)
     : AudioProcessorEditor(&p)
-    , audioProcessor(p)
-    , openGLContext()
-    , renderer(p)
+    , renderer(p.getSyncBuffer())
 {
 
     //openGLContext.setOpenGLVersionRequired(juce::OpenGLContext::openGL4_3);

@@ -12,8 +12,8 @@ struct SyncInfo
 class SyncBuffer
 {
 public:
-	SyncBuffer();
-	~SyncBuffer();
+
+	SyncBuffer() = default;
 
 	void prepareToPlay(int samplesPerBlock);
 
@@ -21,8 +21,7 @@ public:
 
 	void releaseResources();
 
-	void setLastReadChannel(int ch);
-	SyncInfo getReadChannelSyncInfo();
+	SyncInfo getNextBuffer();
 
 private:
 
@@ -40,4 +39,6 @@ private:
 
 	unsigned int wFrameCount = 0;
 	unsigned int rFrameCount = 0;
+
+	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SyncBuffer);
 };

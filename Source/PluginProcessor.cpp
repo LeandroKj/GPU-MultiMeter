@@ -126,23 +126,16 @@ void MultiMeterAudioProcessor::setStateInformation (const void* data, int sizeIn
             parameters.replaceState(juce::ValueTree::fromXml(*xmlState));
 }
 
+SyncBuffer& MultiMeterAudioProcessor::getSyncBuffer()
+{
+    return syncBuffer;
+}
+
 //===================================================================================
 
 void MultiMeterAudioProcessor::parameterChanged(const String& paramID, float newValue)
 {
 
-}
-
-//=========================================================
-
-SyncInfo MultiMeterAudioProcessor::getReadChannelSyncInfo()
-{
-    return syncBuffer.getReadChannelSyncInfo();
-}
-
-void MultiMeterAudioProcessor::setLastReadChannel(int ch)
-{
-    syncBuffer.setLastReadChannel(ch);
 }
 
 //==============================================================================

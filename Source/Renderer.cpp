@@ -10,8 +10,8 @@ using namespace juce::gl;
 
 //GPUAudioProcessor==========================
 
-MultiMeterRenderer::MultiMeterRenderer(MultiMeterAudioProcessor& p)
-    : dspManager(p)
+MultiMeterRenderer::MultiMeterRenderer(SyncBuffer& buf)
+    : dspManager(buf)
 {
     static_assert(  GPU_BUFFER_SIZE >= 64
                 &&  (GPU_BUFFER_SIZE & (GPU_BUFFER_SIZE - 1)) == 0);

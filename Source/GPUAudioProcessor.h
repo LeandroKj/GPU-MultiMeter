@@ -4,7 +4,7 @@
 #include "Utilities.h"
 #include "ComputeShaderProgram.h"
 #include "GPUMemory.h"
-#include "PluginProcessor.h"
+#include "SyncBuffer.h"
 
 #include "glm/glm.hpp"
 
@@ -52,7 +52,7 @@ class GPUAudioProcessor
 {
 public:
 
-    GPUAudioProcessor(MultiMeterAudioProcessor& p);
+    GPUAudioProcessor(SyncBuffer& buf);
 
     bool initialize();
 
@@ -85,7 +85,7 @@ private:
     ComputeShaderProgram* boundShader = nullptr;
 
     GPUMemory memoryManager;
-    MultiMeterAudioProcessor& processor;
+    SyncBuffer& syncBuffer;
 
     //Set uniforms
     void setUniform1f(const std::string& name, float f0);

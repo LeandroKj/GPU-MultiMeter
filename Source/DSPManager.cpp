@@ -1,8 +1,6 @@
 #include "DSPManager.h"
 #include "GPUMemoryManager.h"
 
-using namespace juce::gl;
-
 bool DSPManager::initialize()
 {
     addUnit(rmsComputerUnit, "../../Source/shaders/RmsComputer.comp");
@@ -107,6 +105,8 @@ void DSPManager::fftComputer(const unsigned int srcBufferIndex, const unsigned i
 
 void DSPManager::generateTwiddleFactors()
 {
+    using namespace juce::gl;
+
     CDouble twiddles[GPU_BUFFER_SIZE / 2];
     double pi = 3.141592653589793115997963468544185161590576171875;
     double theta = (-2.0f * pi / GPU_BUFFER_SIZE);
@@ -137,56 +137,56 @@ int DSPManager::getUniformLocation(const std::string& name)
 void DSPManager::setUniform1f(const std::string& name, float f0)
 {
     
-    glUniform1f(getUniformLocation(name), f0);
+    gl::glUniform1f(getUniformLocation(name), f0);
 }
 
 void DSPManager::setUniform1i(const std::string& name, int i0)
 {
     
-    glUniform1i(getUniformLocation(name), i0);
+    gl::glUniform1i(getUniformLocation(name), i0);
 }
 
 void DSPManager::setUniform1ui(const std::string& name, unsigned int i0)
 {
     
-    glUniform1ui(getUniformLocation(name), i0);
+    gl::glUniform1ui(getUniformLocation(name), i0);
 }
 
-void DSPManager::setUniform2f(const std::string& name, float f0, float f1)
-{
-    
-    glUniform2f(getUniformLocation(name), f0, f1);
-}
-
-void DSPManager::setUniform2ui(const std::string& name, unsigned int i0, unsigned int i1)
-{
-    
-    glUniform2ui(getUniformLocation(name), i0, i1);
-}
-
-void DSPManager::setUniform3ui(const std::string& name, unsigned int i0, unsigned int i1, unsigned int i2)
-{
-    
-    glUniform3ui(getUniformLocation(name), i0, i1, i2);
-}
-
-void DSPManager::setUniform4f(const std::string& name, float f0, float f1, float f2, float f3)
-{
-    
-    glUniform4f(getUniformLocation(name), f0, f1, f2, f3);
-}
-
-void DSPManager::setUniform4ui(const std::string& name, unsigned int i0, unsigned int i1, unsigned int i2, unsigned int i3)
-{
-    
-    glUniform4ui(getUniformLocation(name), i0, i1, i2, i3);
-}
-
-void DSPManager::setUniformMat4f(const std::string& name, const glm::mat4& matrix)
-{
-    
-    glUniformMatrix4fv(getUniformLocation(name), 1, GL_FALSE, &matrix[0][0]);
-}
+//void DSPManager::setUniform2f(const std::string& name, float f0, float f1)
+//{
+//    
+//    glUniform2f(getUniformLocation(name), f0, f1);
+//}
+//
+//void DSPManager::setUniform2ui(const std::string& name, unsigned int i0, unsigned int i1)
+//{
+//    
+//    glUniform2ui(getUniformLocation(name), i0, i1);
+//}
+//
+//void DSPManager::setUniform3ui(const std::string& name, unsigned int i0, unsigned int i1, unsigned int i2)
+//{
+//    
+//    glUniform3ui(getUniformLocation(name), i0, i1, i2);
+//}
+//
+//void DSPManager::setUniform4f(const std::string& name, float f0, float f1, float f2, float f3)
+//{
+//    
+//    glUniform4f(getUniformLocation(name), f0, f1, f2, f3);
+//}
+//
+//void DSPManager::setUniform4ui(const std::string& name, unsigned int i0, unsigned int i1, unsigned int i2, unsigned int i3)
+//{
+//    
+//    glUniform4ui(getUniformLocation(name), i0, i1, i2, i3);
+//}
+//
+//void DSPManager::setUniformMat4f(const std::string& name, const glm::mat4& matrix)
+//{
+//    
+//    glUniformMatrix4fv(getUniformLocation(name), 1, GL_FALSE, &matrix[0][0]);
+//}
 
 void DSPManager::bind(DSPUnit shaderName)
 {
@@ -201,6 +201,6 @@ void DSPManager::compute(unsigned int xGroupsize, unsigned int yGroupsize, unsig
 {
     if (boundShader == nullptr) { return; }
     
-    glDispatchCompute(xGroupsize, yGroupsize, zGroupsize);
-    glMemoryBarrier(GL_ALL_BARRIER_BITS);
+    gl::glDispatchCompute(xGroupsize, yGroupsize, zGroupsize);
+    gl::glMemoryBarrier(gl::GL_ALL_BARRIER_BITS);
 }

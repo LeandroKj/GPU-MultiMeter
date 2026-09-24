@@ -17,4 +17,6 @@ public:
 	void unbind() const;
 
 	inline unsigned int getSize() const { return size; }
+
+	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SSBO);
 };

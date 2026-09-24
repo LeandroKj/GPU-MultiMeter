@@ -22,11 +22,7 @@ bool GPUMemoryManager::bindSSBO(SSBOType type)
 
 void GPUMemoryManager::reset()
 {
-    while (SSBOs.size() != 0)
-    {
-        SSBOs[0].reset();
-        SSBOs.erase(SSBOs.begin());
-    }
+    SSBOs.clear();
 
 }
 
@@ -34,6 +30,3 @@ bool GPUMemoryManager::ok()
 {
     return initialized;
 }
-
-std::unordered_map<int, std::unique_ptr<SSBO>> GPUMemoryManager::SSBOs;
-bool GPUMemoryManager::initialized = true;

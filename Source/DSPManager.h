@@ -3,6 +3,8 @@
 
 #include "Utilities.h"
 #include "ComputeShaderProgram.h"
+#include "GPUMemoryManager.h"
+#include "PluginProcessor.h"
 
 #include "glm/glm.hpp"
 
@@ -48,9 +50,13 @@ enum DSPUnit
 
 class DSPManager
 {
-
 public:
+
+    DSPManager(MultiMeterAudioProcessor& p);
+
     bool initialize();
+
+    bool shouldProcessAudio();
 
     void highPassFilter(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const unsigned int lastSampleIndex);
     void gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const float gain);
@@ -60,6 +66,8 @@ public:
     void fftComputer(const unsigned int srcBufferIndex, const unsigned int destBufferIndex);
 
     void reset();
+
+    void copyBufferToGPUMemory();
 
 private:
     void addUnit(DSPUnit name, const std::string& filepath);
@@ -78,6 +86,9 @@ private:
     std::unordered_map<DSPUnit, std::unique_ptr<ComputeShaderProgram>> shaders;
     ComputeShaderProgram* boundShader = nullptr;
 
+    GPUMemoryManager memoryManager;
+    MultiMeterAudioProcessor& processor;
+
     //Set uniforms
     void setUniform1f(const std::string& name, float f0);
     void setUniform1i(const std::string& name, int i0);
@@ -90,5 +101,8 @@ private:
     void setUniformMat4f(const std::string& name, const glm::mat4& matrix);*/
 
     int getUniformLocation(const std::string& name);
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(DSPManager);
+
 
 };

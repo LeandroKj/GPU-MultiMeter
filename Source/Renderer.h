@@ -4,7 +4,6 @@
 
 #include "ComputeShaderProgram.h"
 #include "SSBO.h"
-#include "PluginProcessor.h"
 #include "DSPManager.h"
 
 #include "Utilities.h"
@@ -46,10 +45,7 @@ public:
 
 private:
 
-    void copyBufferToGPUMemory(const SyncInfo& info);
     void drawFps();
-
-    MultiMeterAudioProcessor& processor;
 
     DSPManager dspManager;
 

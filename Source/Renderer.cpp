@@ -11,7 +11,7 @@ using namespace juce::gl;
 //DSPManager==========================
 
 MultiMeterRenderer::MultiMeterRenderer(MultiMeterAudioProcessor& p)
-    : processor(p)
+    : dspManager(p)
 {
     static_assert(  GPU_BUFFER_SIZE >= 64
                 &&  (GPU_BUFFER_SIZE & (GPU_BUFFER_SIZE - 1)) == 0);
@@ -35,16 +35,6 @@ void MultiMeterRenderer::newOpenGLContextCreated()
     currentContext->setSwapInterval(0);
     MeterManager::setContext(currentContext);
 
-    bool ok = true;
-
-    //SSBO================================
-    GPUMemoryManager::addSSBO(GPU_BUFFER_SIZE * 5, SSBOType::audioSource);
-    GPUMemoryManager::addSSBO(16, SSBOType::features);                    
-    GPUMemoryManager::addSSBO(GPU_BUFFER_SIZE * 2, SSBOType::twiddles);       
-    GPUMemoryManager::addSSBO(4 * GPU_BUFFER_SIZE, SSBOType::fftaux);
-
-    ok = ok && GPUMemoryManager::ok();
-
     //Meter============================
     MeterManager::addMeter("../../Source/shaders/Vertex.vert"
                                 , "../../Source/shaders/Waveform.frag"
@@ -59,10 +49,8 @@ void MultiMeterRenderer::newOpenGLContextCreated()
                                 , 0.9f, -1.0f
                                 , 30, 350);
 
-    //Computers========================
-    ok = ok && dspManager.initialize();
-
-    initialised.set(ok);
+    //DSPManager========================
+    initialised.set(dspManager.initialize());
 
     //Deve stare dopo che initialised diventa true
     updateDPIScaleFactor();
@@ -70,7 +58,6 @@ void MultiMeterRenderer::newOpenGLContextCreated()
 
 void MultiMeterRenderer::renderOpenGL()
 {
-    //return;
     if (OpenGLContext::getCurrentContext() == nullptr) return;
 
     using namespace juce::gl;
@@ -83,13 +70,13 @@ void MultiMeterRenderer::renderOpenGL()
     frames++;
 
     //Sincronizzazione tra thread audio e thread OpenGL
-    SyncInfo syncInfo = processor.getReadChannelSyncInfo();
-
-
     //Qui la logica sarebbe che se il frame è già stato letto, non si eseguono le compute shader di DSP
-    if (syncInfo.chPtr != nullptr) {
+    if (dspManager.shouldProcessAudio()) {
 
-        copyBufferToGPUMemory(syncInfo);
+        dspManager.copyBufferToGPUMemory();
+
+        //MeterManager::wFrameCount = info.wCount;
+        //MeterManager::rFrameCount = info.rCount;
 
         //Bisognerebbe aggiungere dei controlli sugli input in modo che non vadano oltre le dimensioni degli ssbo
         dspManager.rmsComputer(0, RMS_INDEX, exp(-1.0f / (FPS * RT)));
@@ -119,9 +106,6 @@ void MultiMeterRenderer::openGLContextClosing()
     //Meter=========
     MeterManager::reset();
 
-    //SSBO=============
-    GPUMemoryManager::reset();
-
     //Computers========
     dspManager.reset();
 }
@@ -137,16 +121,6 @@ void MultiMeterRenderer::clear()
 {
     glClear(GL_COLOR_BUFFER_BIT);
     glClearColor(0.5f, 0.5f, 0.5f, 1.0f);
-}
-
-void MultiMeterRenderer::copyBufferToGPUMemory(const SyncInfo& info)
-{
-    GPUMemoryManager::bindSSBO(SSBOType::audioSource);
-    unsigned int numBytes = jmin(GPU_BUFFER_SIZE_BYTES, (unsigned int)sizeof(float) * info.numSamples);
-    glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, numBytes, info.chPtr);
-    processor.setLastReadChannel(info.rdCh);
-    MeterManager::wFrameCount = info.wCount;
-    MeterManager::rFrameCount = info.rCount;
 }
 
 void MultiMeterRenderer::drawFps()

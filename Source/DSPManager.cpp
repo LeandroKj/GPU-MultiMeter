@@ -1,6 +1,10 @@
 #include "DSPManager.h"
 #include "GPUMemoryManager.h"
 
+DSPManager::DSPManager(MultiMeterAudioProcessor& p)
+    : processor(p)
+{}
+
 bool DSPManager::initialize()
 {
     addUnit(rmsComputerUnit, "../../Source/shaders/RmsComputer.comp");
@@ -11,9 +15,23 @@ bool DSPManager::initialize()
     addUnit(fftPreparationUnit, "../../Source/shaders/FFTPreparation.comp");
     addUnit(fftMagnitudeComputerUnit, "../../Source/shaders/FFTMagnitudeComputer.comp");
 
+    //SSBO================================
+    memoryManager.addSSBO(GPU_BUFFER_SIZE * 5, SSBOType::audioSource);
+    memoryManager.addSSBO(16, SSBOType::features);
+    memoryManager.addSSBO(GPU_BUFFER_SIZE * 2, SSBOType::twiddles);
+    memoryManager.addSSBO(4 * GPU_BUFFER_SIZE, SSBOType::fftaux);
+
     generateTwiddleFactors();
 
+    initialized = initialized && memoryManager.ok();
+
     return initialized;
+}
+
+bool DSPManager::shouldProcessAudio()
+{
+    SyncInfo info = processor.getReadChannelSyncInfo();
+    return info.chPtr != nullptr;
 }
 
 void DSPManager::addUnit(DSPUnit name, const std::string& filepath)
@@ -115,7 +133,7 @@ void DSPManager::generateTwiddleFactors()
         twiddles[k] = { cos(theta * k), sin(theta * k) };
     }
 
-    if (GPUMemoryManager::bindSSBO(SSBOType::twiddles))
+    if (memoryManager.bindSSBO(SSBOType::twiddles))
     {
         glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, GPU_BUFFER_SIZE_BYTES * 2, (void*)(&twiddles));
     }
@@ -125,6 +143,18 @@ void DSPManager::generateTwiddleFactors()
 void DSPManager::reset()
 {
     shaders.clear();
+    memoryManager.reset();
+}
+
+
+void DSPManager::copyBufferToGPUMemory()
+{
+    SyncInfo info = processor.getReadChannelSyncInfo();
+
+    memoryManager.bindSSBO(SSBOType::audioSource);
+    unsigned int numBytes = jmin(GPU_BUFFER_SIZE_BYTES, (unsigned int)sizeof(float) * info.numSamples);
+    gl::glBufferSubData(gl::GL_SHADER_STORAGE_BUFFER, 0, numBytes, info.chPtr);
+    processor.setLastReadChannel(info.rdCh);
 }
 
 int DSPManager::getUniformLocation(const std::string& name)

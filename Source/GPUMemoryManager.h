@@ -14,15 +14,18 @@ enum SSBOType
 class GPUMemoryManager
 {
 public:
-    static void addSSBO(const unsigned int sizeInFourBytesBlocks, SSBOType type);
-    static bool bindSSBO(SSBOType type);
-    static void reset();
-    static bool ok();
+
+    GPUMemoryManager() = default;
+
+    void addSSBO(const unsigned int sizeInFourBytesBlocks, SSBOType type);
+    bool bindSSBO(SSBOType type);
+    void reset();
+    bool ok();
 
 private:
 
-    static std::unordered_map<int, std::unique_ptr<SSBO>> SSBOs;
-    static bool initialized;
+    std::unordered_map<SSBOType, std::unique_ptr<SSBO>> SSBOs;
+    bool initialized = true;
 
-    GPUMemoryManager() = delete;
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(GPUMemoryManager);
 };

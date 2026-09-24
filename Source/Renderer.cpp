@@ -74,12 +74,12 @@ void MultiMeterRenderer::renderOpenGL()
     if (dspManager.copyNewBufferToGPUMemory()) {
 
         //Bisognerebbe aggiungere dei controlli sugli input in modo che non vadano oltre le dimensioni degli ssbo
-        dspManager.rmsComputer(0, RMS_INDEX, exp(-1.0f / (FPS * RT)));
-        dspManager.magnitudeComputer(0, 1, MAGNITUDE_INDEX, INV_MAGNITUDE_INDEX);
+        dspManager.rmsComputer(0, StereoFeaturesIndex::rms, exp(-1.0f / (FPS * RT)));
+        /*dspManager.magnitudeComputer(0, 1, MAGNITUDE_INDEX, INV_MAGNITUDE_INDEX);
         dspManager.gainApplier(0, 2, INV_MAGNITUDE_INDEX);
         dspManager.highPassFilter(2, 3, LAST_SAMPLE_INDEX);
         dspManager.magnitudeComputer(3, 1, POST_HP_MAGNITUDE_INDEX, POST_HP_INV_MAGNITUDE_INDEX);
-        dspManager.fftComputer(0, 1);
+        dspManager.fftComputer(0, 1);*/
 
     }
 

@@ -27,6 +27,11 @@ struct NormalizedCorners
     {}
 };
 
+enum StereoFeaturesIndex
+{
+    rms
+};
+
 class MultiMeterRenderer
     : public OpenGLRenderer
 {

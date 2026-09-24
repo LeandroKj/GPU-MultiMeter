@@ -16,7 +16,7 @@ bool GPUAudioProcessor::initialize()
     addUnit(fftMagnitudeComputerUnit, "../../Source/shaders/FFTMagnitudeComputer.comp");
 
     //SSBO================================
-    memoryManager.addSSBO(GPU_BUFFER_SIZE * 5, SSBOType::audioSource);
+    memoryManager.addSSBO(GPU_BUFFER_SIZE * 10, SSBOType::audio);
     memoryManager.addSSBO(16, SSBOType::features);
     memoryManager.addSSBO(GPU_BUFFER_SIZE * 2, SSBOType::twiddles);
     memoryManager.addSSBO(4 * GPU_BUFFER_SIZE, SSBOType::fftaux);
@@ -144,11 +144,12 @@ bool GPUAudioProcessor::copyNewBufferToGPUMemory()
 {
     SyncInfo info = syncBuffer.getNextBuffer();
 
-    if (info.chPtr == nullptr) return false;
+    if (!info.chPtr[0] || !info.chPtr[1]) return false;
 
-    memoryManager.bindSSBO(SSBOType::audioSource);
+    memoryManager.bindSSBO(SSBOType::audio);
     unsigned int numBytes = jmin(GPU_BUFFER_SIZE_BYTES, (unsigned int)sizeof(float) * info.numSamples);
-    gl::glBufferSubData(gl::GL_SHADER_STORAGE_BUFFER, 0, numBytes, info.chPtr);
+    gl::glBufferSubData(gl::GL_SHADER_STORAGE_BUFFER, 0, numBytes, info.chPtr[0]);
+    gl::glBufferSubData(gl::GL_SHADER_STORAGE_BUFFER, numBytes, numBytes, info.chPtr[1]);
 
     return true;
 }

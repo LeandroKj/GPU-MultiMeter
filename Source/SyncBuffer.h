@@ -2,7 +2,7 @@
 
 struct SyncInfo
 {
-	void* chPtr = nullptr;
+	void* chPtr[2] = { nullptr, nullptr };
 	int rdCh = -1;
 	unsigned int numSamples = 0;
 	unsigned int wCount = 0;
@@ -27,7 +27,7 @@ private:
 
 	void publishBuffer(int channel);
 
-	AudioBuffer<float> syncBuffer;
+	AudioBuffer<float> syncBuffer[2];
 	AudioBuffer<float> memoryBuffer;
 	Atomic<int> writeChannel = 0;
 	Atomic<int> readChannel = -1;

@@ -5,15 +5,17 @@
 
 void SyncBuffer::prepareToPlay(int samplesPerBlock)
 {
-	syncBuffer.setSize(2, GPU_BUFFER_SIZE);
-	memoryBuffer.setSize(1, samplesPerBlock);
+	syncBuffer[0].setSize(2, GPU_BUFFER_SIZE);
+	syncBuffer[1].setSize(2, GPU_BUFFER_SIZE);
+	memoryBuffer.setSize(2, samplesPerBlock);
     memorySize = samplesPerBlock;
 
 }
 
 void SyncBuffer::releaseResources()
 {
-	syncBuffer.setSize(0, 0);
+	syncBuffer[0].setSize(0, 0);
+	syncBuffer[1].setSize(0, 0);
 	memoryBuffer.setSize(0, 0);
     memorySize = 0;
 }
@@ -25,8 +27,6 @@ void SyncBuffer::copyAudio(const AudioBuffer<float>&buffer)
     auto bufferData = buffer.getArrayOfReadPointers();
     auto numSamples = buffer.getNumSamples();
 
-    //PER ORA è SOLO MONO!!!!
-
     //ATTENZIONE! FUNZIONA SOLO SE numSamples < 2 * GPU_BUFFER_SIZE
 
     int wrCh = writeChannel.get();
@@ -35,17 +35,23 @@ void SyncBuffer::copyAudio(const AudioBuffer<float>&buffer)
 
     int availableSamples = int(GPU_BUFFER_SIZE - writeHead);
     int leftoverSamples = numSamples - availableSamples;
-    
-    syncBuffer.copyFrom(wrCh, 0, memoryBuffer.getReadPointer(0), jmin(int(memoryLeftover), int(GPU_BUFFER_SIZE)));
 
-    syncBuffer.copyFrom(wrCh, writeHead, bufferData[0], jmin(numSamples, availableSamples));
+    for (int stereoChannel = 0; stereoChannel < 2; stereoChannel++)
+    {
+        syncBuffer[wrCh].copyFrom(stereoChannel, 0, memoryBuffer.getReadPointer(stereoChannel), jmin(memoryLeftover, GPU_BUFFER_SIZE));
+        syncBuffer[wrCh].copyFrom(stereoChannel, writeHead, bufferData[stereoChannel], jmin(numSamples, availableSamples));
+    }
+    
     writeHead += numSamples;
     writeHead %= GPU_BUFFER_SIZE;
 
     if (leftoverSamples > 0)
     {
         memoryBuffer.clear();
-        memoryBuffer.copyFrom(0, 0, buffer, 0, availableSamples, leftoverSamples);
+        for (int stereoChannel = 0; stereoChannel < 2; stereoChannel++)
+        {
+            memoryBuffer.copyFrom(stereoChannel, 0, buffer, stereoChannel, availableSamples, leftoverSamples);
+        }
         memoryLeftover = leftoverSamples;
         publishBuffer(wrCh);
 
@@ -59,8 +65,10 @@ SyncInfo SyncBuffer::getNextBuffer()
 
     if (lastReadChannel.get() != readChannel.get())
     {
-        info.chPtr = (void*)syncBuffer.getReadPointer(readChannel.get());
-        info.numSamples = syncBuffer.getNumSamples();
+        auto data = syncBuffer[readChannel.get()].getArrayOfReadPointers();
+        info.chPtr[0] = (void*)data[0];
+        info.chPtr[1] = (void*)data[1];
+        info.numSamples = syncBuffer[0].getNumSamples();
         info.rdCh = readChannel.get();
     }
 

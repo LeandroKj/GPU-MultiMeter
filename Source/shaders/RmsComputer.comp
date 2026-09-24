@@ -10,7 +10,7 @@ layout (std430, binding = 0) buffer audio
 
 layout (std430, binding = 1) buffer features
 {
-  float feats[];
+  vec2 feats[];
 };
 
 shared uint sum;
@@ -21,32 +21,5 @@ uniform uint u_RMSIndex;
 
 void main()
 {
-
-	bool first = (gl_LocalInvocationID == uvec3(0));
-
-	if (first) {
-	
-		sum = 0;
-		feats[u_RMSIndex] = feats[u_RMSIndex] * u_Alpha;
-	
-	}
-	
-	memoryBarrier();
-	barrier();
-
-	uint stride = GPU_BUFFER_SIZE / 32;
-	for (uint i = gl_LocalInvocationID.x * stride; i < (gl_LocalInvocationID.x + 1) * stride; i++)
-	{
-		int integerSample = int(audioBuffer[i] * float(u_Quantums));
-		atomicAdd(sum, integerSample * integerSample);
-
-	}
-
-	memoryBarrier();
-	barrier();
-
-	if(first)
-	{
-		feats[u_RMSIndex] = max(feats[u_RMSIndex], sqrt(float(sum) / float(u_Quantums * u_Quantums * GPU_BUFFER_SIZE)));
-	}
+	feats[u_RMSIndex] = vec2(0.9, 0.03);
 }

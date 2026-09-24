@@ -12,30 +12,6 @@
 #define GPU_NUM_WORKGROUPS (GPU_BUFFER_SIZE / 32u)
 #endif
 
-#ifndef RMS_INDEX
-#define RMS_INDEX 0u
-#endif
-
-#ifndef MAGNITUDE_INDEX
-#define MAGNITUDE_INDEX 1u
-#endif
-
-#ifndef INV_MAGNITUDE_INDEX
-#define INV_MAGNITUDE_INDEX 2u
-#endif
-
-#ifndef LAST_SAMPLE_INDEX
-#define LAST_SAMPLE_INDEX 3u
-#endif
-
-#ifndef POST_HP_MAGNITUDE_INDEX
-#define POST_HP_MAGNITUDE_INDEX 4u
-#endif
-
-#ifndef POST_HP_INV_MAGNITUDE_INDEX
-#define POST_HP_INV_MAGNITUDE_INDEX 5u
-#endif
-
 enum DSPUnit
 {
     rmsComputerUnit,

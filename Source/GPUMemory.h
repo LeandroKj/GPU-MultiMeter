@@ -5,7 +5,7 @@
 
 enum SSBOType
 {
-    audioSource,
+    audio,
     features,
     twiddles,
     fftaux

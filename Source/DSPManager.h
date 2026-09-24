@@ -6,6 +6,17 @@
 
 #include "glm/glm.hpp"
 
+enum DSPUnit
+{
+    rmsComputerUnit,
+    partialPeakFinderUnit,
+    gainApplierUnit,
+    highPassFilterUnit,
+    butterfliesUnit,
+    fftPreparationUnit,
+    fftMagnitudeComputerUnit
+
+};
 
 class DSPManager
 {
@@ -23,8 +34,8 @@ public:
     static void reset();
 
 private:
-    static void addUnit(std::string name, const std::string& filepath);
-    static void bind(const std::string& shaderName);
+    static void addUnit(DSPUnit name, const std::string& filepath);
+    static void bind(DSPUnit shaderName);
     static void compute(unsigned int xGroupsize, unsigned int yGroupsize, unsigned int zGroupsize);
 
     static void generateTwiddleFactors();
@@ -35,7 +46,7 @@ private:
 
     static bool initialized;
 
-    static std::unordered_map<std::string, std::unique_ptr<ComputeShaderProgram>> shaders;
+    static std::unordered_map<DSPUnit, std::unique_ptr<ComputeShaderProgram>> shaders;
     static ComputeShaderProgram* boundShader;
 
     //Set uniforms

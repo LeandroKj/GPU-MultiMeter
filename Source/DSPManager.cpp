@@ -4,34 +4,23 @@
 using namespace juce::gl;
 
 //DSP units:
-    // 1. Filtro high-pass (readonly uint u_SrcBufferIndex, uint u_DestBufferIndex)
-    // 2. GainApplier (readonly uint u_SrcBufferIndex, uint u_DestBufferIndex, readonly float u_Gain)
-    // 2. GainApplier (readonly uint u_SrcBufferIndex, uint u_DestBufferIndex, readonly uint u_FeatureIndex = -1)
-    // 3. Magnitude computer (readonly uint u_SrcBufferIndex, readonly uint u_DestIndex)
-    // 4. Rms computer (readonly uint u_SrcBufferIndex, readonly uint u_DestIndex)
 
 bool DSPManager::initialize()
 {
-    addUnit("rmsComputerUnit", "../../Source/shaders/RmsComputer.comp");
-
-    addUnit("partialPeakFinderUnit", "../../Source/shaders/PartialPeakFinder.comp");
-
-    addUnit("gainApplierUnit", "../../Source/shaders/GainApplier.comp");
-
-    addUnit("highPassFilterUnit", "../../Source/shaders/HighPassFilter.comp");
-
-    addUnit("butterfliesUnit", "../../Source/shaders/ButterfliesComputer.comp");
-
-    addUnit("fftPreparationUnit", "../../Source/shaders/FFTPreparation.comp");
-
-    addUnit("fftMagnitudeComputerUnit", "../../Source/shaders/FFTMagnitudeComputer.comp");
+    addUnit(rmsComputerUnit, "../../Source/shaders/RmsComputer.comp");
+    addUnit(partialPeakFinderUnit, "../../Source/shaders/PartialPeakFinder.comp");
+    addUnit(gainApplierUnit, "../../Source/shaders/GainApplier.comp");
+    addUnit(highPassFilterUnit, "../../Source/shaders/HighPassFilter.comp");
+    addUnit(butterfliesUnit, "../../Source/shaders/ButterfliesComputer.comp");
+    addUnit(fftPreparationUnit, "../../Source/shaders/FFTPreparation.comp");
+    addUnit(fftMagnitudeComputerUnit, "../../Source/shaders/FFTMagnitudeComputer.comp");
 
     generateTwiddleFactors();
 
     return initialized;
 }
 
-void DSPManager::addUnit(std::string name, const std::string& filepath)
+void DSPManager::addUnit(DSPUnit name, const std::string& filepath)
 {
     if (shaders.find(name) != shaders.end())
     {
@@ -47,7 +36,7 @@ void DSPManager::addUnit(std::string name, const std::string& filepath)
 
 void DSPManager::highPassFilter(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const unsigned int lastSampleIndex)
 {
-    bind("highPassFilterUnit");
+    bind(highPassFilterUnit);
     setUniform1ui("u_SrcBufferIndex", srcBufferIndex);
     setUniform1ui("u_DestBufferIndex", destBufferIndex);
     setUniform1ui("u_LastSampleIndex", lastSampleIndex);
@@ -56,7 +45,7 @@ void DSPManager::highPassFilter(const unsigned int srcBufferIndex, const unsigne
 
 void DSPManager::gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const float gain)
 {
-    bind("gainApplierUnit");
+    bind(gainApplierUnit);
     setUniform1ui("u_SrcBufferIndex", srcBufferIndex);
     setUniform1ui("u_DestBufferIndex", destBufferIndex);
     setUniform1i("u_FeatureIndex", -1);
@@ -66,7 +55,7 @@ void DSPManager::gainApplier(const unsigned int srcBufferIndex, const unsigned i
 
 void DSPManager::gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const unsigned int featureIndex)
 {
-    bind("gainApplierUnit");
+    bind(gainApplierUnit);
     setUniform1ui("u_SrcBufferIndex", srcBufferIndex);
     setUniform1ui("u_DestBufferIndex", destBufferIndex);
     setUniform1i("u_FeatureIndex", int(featureIndex));
@@ -77,7 +66,7 @@ void DSPManager::magnitudeComputer(const unsigned int srcBufferIndex, const unsi
 {
     gainApplier(srcBufferIndex, auxBufferIndex, 1.0f);
 
-    bind("partialPeakFinderUnit");
+    bind(partialPeakFinderUnit);
     for (int numGroups = GPU_BUFFER_SIZE / (2); numGroups > 0; numGroups /= 2)
     {
         setUniform1ui("u_SrcBufferIndex", srcBufferIndex);
@@ -91,7 +80,7 @@ void DSPManager::magnitudeComputer(const unsigned int srcBufferIndex, const unsi
 
 void DSPManager::rmsComputer(const unsigned int srcBufferIndex, const unsigned int rmsIndex, const float alpha)
 {
-    bind("rmsComputerUnit");
+    bind(rmsComputerUnit);
     setUniform1ui("u_Quantums", 1 << 10);
     setUniform1f("u_Alpha", alpha);
     setUniform1ui("u_SrcBufferIndex", srcBufferIndex);
@@ -101,18 +90,18 @@ void DSPManager::rmsComputer(const unsigned int srcBufferIndex, const unsigned i
 
 void DSPManager::fftComputer(const unsigned int srcBufferIndex, const unsigned int destBufferIndex)
 {
-    bind("fftPreparationUnit");
+    bind(fftPreparationUnit);
     setUniform1ui("u_SrcBufferIndex",   srcBufferIndex);
     compute(GPU_NUM_WORKGROUPS, 1, 1);
 
-    bind("butterfliesUnit");
+    bind(butterfliesUnit);
     for (int i = 0; i < LOG2_GPU_BUFFER_SIZE; i++)
     {
         setUniform1ui("u_Stride", 1 << i);
         compute(GPU_NUM_WORKGROUPS / 2, 1 , 1);
     }
 
-    bind("fftMagnitudeComputerUnit");
+    bind(fftMagnitudeComputerUnit);
     setUniform1ui("u_DestBufferIndex",   destBufferIndex);
     compute(GPU_NUM_WORKGROUPS, 1, 1);
 
@@ -140,7 +129,7 @@ void DSPManager::reset()
     shaders.clear();
 }
 
-std::unordered_map<std::string, std::unique_ptr<ComputeShaderProgram>> DSPManager::shaders;
+std::unordered_map<DSPUnit, std::unique_ptr<ComputeShaderProgram>> DSPManager::shaders;
 ComputeShaderProgram* DSPManager::boundShader = nullptr;
 
 bool DSPManager::initialized = true;
@@ -206,7 +195,7 @@ void DSPManager::setUniformMat4f(const std::string& name, const glm::mat4& matri
     glUniformMatrix4fv(getUniformLocation(name), 1, GL_FALSE, &matrix[0][0]);
 }
 
-void DSPManager::bind(const std::string& shaderName)
+void DSPManager::bind(DSPUnit shaderName)
 {
     jassert(shaders.find(shaderName) != shaders.end());
 

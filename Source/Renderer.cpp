@@ -75,9 +75,6 @@ void MultiMeterRenderer::renderOpenGL()
 
         dspManager.copyBufferToGPUMemory();
 
-        //MeterManager::wFrameCount = info.wCount;
-        //MeterManager::rFrameCount = info.rCount;
-
         //Bisognerebbe aggiungere dei controlli sugli input in modo che non vadano oltre le dimensioni degli ssbo
         dspManager.rmsComputer(0, RMS_INDEX, exp(-1.0f / (FPS * RT)));
         dspManager.magnitudeComputer(0, 1, MAGNITUDE_INDEX, INV_MAGNITUDE_INDEX);
@@ -164,4 +161,3 @@ void MultiMeterRenderer::drawErrorPage(NormalizedCorners corners, Colour c)
     glVertex2f(corners.R, corners.D);
     glEnd(); 
 }
-

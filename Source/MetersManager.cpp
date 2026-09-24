@@ -39,12 +39,6 @@ void MeterManager::draw()
         meters[i]->draw();
     }
 
-    glBegin(GL_LINES);
-    glColor3f(0.0f, 0.0f, 1.0f);
-    glVertex2f(0.0f, 0.95f);
-    glVertex2f(((wFrameCount - rFrameCount)% 150) / 150.0f, 0.95f);
-    glEnd();
-
 }
 
 void MeterManager::setContext(OpenGLContext* context)
@@ -55,7 +49,5 @@ void MeterManager::setContext(OpenGLContext* context)
 
 OpenGLContext* MeterManager::contextPtr = nullptr;
 std::vector<std::unique_ptr<Meter>> MeterManager::meters;
-unsigned int MeterManager::wFrameCount = 0;
-unsigned int MeterManager::rFrameCount = 0;
 
 

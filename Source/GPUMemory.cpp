@@ -1,6 +1,6 @@
-#include "GPUMemoryManager.h"
+#include "GPUMemory.h"
 
-void GPUMemoryManager::addSSBO(const unsigned int sizeInFourBytesBlocks, SSBOType type)
+void GPUMemory::addSSBO(const unsigned int sizeInFourBytesBlocks, SSBOType type)
 {
     
     if (SSBOs.find(type) != SSBOs.end())
@@ -13,20 +13,20 @@ void GPUMemoryManager::addSSBO(const unsigned int sizeInFourBytesBlocks, SSBOTyp
 
 }
 
-bool GPUMemoryManager::bindSSBO(SSBOType type)
+bool GPUMemory::bindSSBO(SSBOType type)
 {
     if (SSBOs.find(type) == SSBOs.end() || SSBOs[type].get() == nullptr) { return false; }
     SSBOs[type]->bind();
     return true;
 }
 
-void GPUMemoryManager::reset()
+void GPUMemory::reset()
 {
     SSBOs.clear();
 
 }
 
-bool GPUMemoryManager::ok()
+bool GPUMemory::ok()
 {
     return initialized;
 }

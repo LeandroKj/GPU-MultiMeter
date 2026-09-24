@@ -22,6 +22,7 @@ ComputeShaderProgram::~ComputeShaderProgram()
 bool ComputeShaderProgram::ok() const{
     return m_RendererID != 0;
 }
+
 void ComputeShaderProgram::bind() const
 {
     if(ok())

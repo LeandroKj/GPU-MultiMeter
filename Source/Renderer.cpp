@@ -2,13 +2,13 @@
 #include "Renderer.h"
 
 #include "Utilities.h"
-#include "DSPManager.h"
-#include "GPUMemoryManager.h"
+#include "GPUAudioProcessor.h"
+#include "GPUMemory.h"
 #include "MetersManager.h"
 
 using namespace juce::gl;
 
-//DSPManager==========================
+//GPUAudioProcessor==========================
 
 MultiMeterRenderer::MultiMeterRenderer(MultiMeterAudioProcessor& p)
     : dspManager(p)
@@ -49,7 +49,7 @@ void MultiMeterRenderer::newOpenGLContextCreated()
                                 , 0.9f, -1.0f
                                 , 30, 350);
 
-    //DSPManager========================
+    //GPUAudioProcessor========================
     initialised.set(dspManager.initialize());
 
     //Deve stare dopo che initialised diventa true

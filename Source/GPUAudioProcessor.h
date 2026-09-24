@@ -3,7 +3,7 @@
 
 #include "Utilities.h"
 #include "ComputeShaderProgram.h"
-#include "GPUMemoryManager.h"
+#include "GPUMemory.h"
 #include "PluginProcessor.h"
 
 #include "glm/glm.hpp"
@@ -48,11 +48,11 @@ enum DSPUnit
 
 };
 
-class DSPManager
+class GPUAudioProcessor
 {
 public:
 
-    DSPManager(MultiMeterAudioProcessor& p);
+    GPUAudioProcessor(MultiMeterAudioProcessor& p);
 
     bool initialize();
 
@@ -86,7 +86,7 @@ private:
     std::unordered_map<DSPUnit, std::unique_ptr<ComputeShaderProgram>> shaders;
     ComputeShaderProgram* boundShader = nullptr;
 
-    GPUMemoryManager memoryManager;
+    GPUMemory memoryManager;
     MultiMeterAudioProcessor& processor;
 
     //Set uniforms
@@ -102,7 +102,7 @@ private:
 
     int getUniformLocation(const std::string& name);
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(DSPManager);
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(GPUAudioProcessor);
 
 
 };

@@ -4,7 +4,7 @@
 
 #include "ComputeShaderProgram.h"
 #include "SSBO.h"
-#include "DSPManager.h"
+#include "GPUAudioProcessor.h"
 
 #include "Utilities.h"
 
@@ -47,7 +47,7 @@ private:
 
     void drawFps();
 
-    DSPManager dspManager;
+    GPUAudioProcessor dspManager;
 
     float fps = 1.0f;
     uint32 lastSnap = 0;

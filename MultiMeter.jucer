@@ -754,15 +754,15 @@
         </GROUP>
         <FILE id="DfCX35" name="Meter.cpp" compile="1" resource="0" file="Source/Meter.cpp"/>
         <FILE id="neydmn" name="Meter.h" compile="0" resource="0" file="Source/Meter.h"/>
-        <FILE id="yt9dpc" name="GPUMemoryManager.cpp" compile="1" resource="0"
-              file="Source/GPUMemoryManager.cpp"/>
-        <FILE id="YI692b" name="GPUMemoryManager.h" compile="0" resource="0"
-              file="Source/GPUMemoryManager.h"/>
+        <FILE id="yt9dpc" name="GPUMemory.cpp" compile="1" resource="0" file="Source/GPUMemory.cpp"/>
+        <FILE id="YI692b" name="GPUMemory.h" compile="0" resource="0" file="Source/GPUMemory.h"/>
         <FILE id="XGRoQc" name="MetersManager.cpp" compile="1" resource="0"
               file="Source/MetersManager.cpp"/>
         <FILE id="w3OUnt" name="MetersManager.h" compile="0" resource="0" file="Source/MetersManager.h"/>
-        <FILE id="bfzlQk" name="DSPManager.cpp" compile="1" resource="0" file="Source/DSPManager.cpp"/>
-        <FILE id="HA7jNV" name="DSPManager.h" compile="0" resource="0" file="Source/DSPManager.h"/>
+        <FILE id="bfzlQk" name="GPUAudioProcessor.cpp" compile="1" resource="0"
+              file="Source/GPUAudioProcessor.cpp"/>
+        <FILE id="HA7jNV" name="GPUAudioProcessor.h" compile="0" resource="0"
+              file="Source/GPUAudioProcessor.h"/>
         <FILE id="kLCKTj" name="Utilities.h" compile="0" resource="0" file="Source/Utilities.h"/>
         <FILE id="Dmzk4j" name="ComputeShaderProgram.cpp" compile="1" resource="0"
               file="Source/ComputeShaderProgram.cpp"/>

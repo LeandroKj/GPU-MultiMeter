@@ -11,11 +11,11 @@ enum SSBOType
     fftaux
 };
 
-class GPUMemoryManager
+class GPUMemory
 {
 public:
 
-    GPUMemoryManager() = default;
+    GPUMemory() = default;
 
     void addSSBO(const unsigned int sizeInFourBytesBlocks, SSBOType type);
     bool bindSSBO(SSBOType type);
@@ -27,5 +27,5 @@ private:
     std::unordered_map<SSBOType, std::unique_ptr<SSBO>> SSBOs;
     bool initialized = true;
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(GPUMemoryManager);
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(GPUMemory);
 };

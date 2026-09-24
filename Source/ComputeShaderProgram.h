@@ -7,7 +7,7 @@
 
 class ComputeShaderProgram
 {
-	friend class DSPManager;
+	friend class GPUAudioProcessor;
 
 public:
 	ComputeShaderProgram();
@@ -17,6 +17,7 @@ public:
 
 	static std::string readShader(const std::string& filepath);
 	static unsigned int compileShader(unsigned int type, const std::string& source);
+
 private:
 	bool link();
 

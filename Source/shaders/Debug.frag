@@ -30,9 +30,7 @@ void main()
     uint bin1 = uint(floor(bin));
     uint bin2 = uint(ceil(bin));
     //gl_FragColor = vec4(buffers[1][bin1]); return;
-    float fftMag = float((bin2-bin) * buffers[1][bin1]  + (bin-bin1) * buffers[1][bin2]);
-    fftMag /= GPU_BUFFER_SIZE;
-    float fftDB = 20 * (log(fftMag) / log(10));
+    float fftDB = (bin2-bin) * buffers[1][bin1]  + (bin-bin1) * buffers[1][bin2];
     float value = 1 + (fftDB / 90.0);
 
     //Per mostrare la fft serve calcolare la magnitudine dei vec2 salvati nel binding 3

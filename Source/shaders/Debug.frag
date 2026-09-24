@@ -19,21 +19,18 @@ layout (std430, binding = 2) buffer twiddles
   readonly double twidds[];
 };
 
-layout (std430, binding = 3) buffer auxbuf
-{
-  dvec2 fftAuxBuffer[GPU_BUFFER_SIZE];
-};
-
 void main()
 {
     vec2 st = (u_NormalizationMatrix * vec3(gl_FragCoord.x, gl_FragCoord.y, 1.0)).xy;
+
 
     uint x =  uint(floor(st.x * GPU_BUFFER_SIZE));
     float normF = pow(2, 4 + st.x * (14.29 - 4)) / 24000;
     float bin = normF * GPU_BUFFER_SIZE / 2;
     uint bin1 = uint(floor(bin));
     uint bin2 = uint(ceil(bin));
-    float fftMag = float((bin2-bin) * length(fftAuxBuffer[bin1])  + (bin-bin1) * length(fftAuxBuffer[bin2]));
+    //gl_FragColor = vec4(buffers[1][bin1]); return;
+    float fftMag = float((bin2-bin) * buffers[1][bin1]  + (bin-bin1) * buffers[1][bin2]);
     fftMag /= GPU_BUFFER_SIZE;
     float fftDB = 20 * (log(fftMag) / log(10));
     float value = 1 + (fftDB / 90.0);

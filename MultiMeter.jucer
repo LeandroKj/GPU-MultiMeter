@@ -732,6 +732,8 @@
     <GROUP id="{305CE158-A27A-2766-EDDE-22EC3FEB85BC}" name="Source">
       <GROUP id="{0777CE9E-77F0-D8ED-8538-3EC0B8CFBC5B}" name="OpenGL">
         <GROUP id="{4B05D936-72DC-E0A6-1AE6-389E174EF515}" name="shaders">
+          <FILE id="DJ0iY5" name="FFTMagnitudeComputer.comp" compile="1" resource="0"
+                file="Source/shaders/FFTMagnitudeComputer.comp"/>
           <FILE id="SO9MGW" name="FFTPreparation.comp" compile="1" resource="0"
                 file="Source/shaders/FFTPreparation.comp"/>
           <FILE id="ifWPzn" name="ButterfliesComputer.comp" compile="1" resource="0"
@@ -772,6 +774,9 @@
         <FILE id="Ubzfvy" name="Renderer.h" compile="0" resource="0" file="Source/Renderer.h"/>
       </GROUP>
       <GROUP id="{15662B96-2478-0FD0-7012-B23CE7FA8D79}" name="GUI">
+        <FILE id="jvzDlC" name="EditorThread.cpp" compile="1" resource="0"
+              file="Source/EditorThread.cpp"/>
+        <FILE id="HMUjcY" name="EditorThread.h" compile="0" resource="0" file="Source/EditorThread.h"/>
         <FILE id="txxtqj" name="PluginEditor.cpp" compile="1" resource="0"
               file="Source/PluginEditor.cpp"/>
         <FILE id="TuQOgb" name="PluginEditor.h" compile="0" resource="0" file="Source/PluginEditor.h"/>

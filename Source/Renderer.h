@@ -5,6 +5,7 @@
 #include "ComputeShaderProgram.h"
 #include "SSBO.h"
 #include "PluginProcessor.h"
+#include "EditorThread.h"
 
 #include "Utilities.h"
 
@@ -60,7 +61,6 @@ struct NormalizedCorners
 
 class MultiMeterRenderer
     : public OpenGLRenderer
-    , public Timer
 {
 
 public:
@@ -81,11 +81,7 @@ private:
     void copyBufferToGPUMemory(const SyncInfo& info);
     void drawFps();
 
-    void timerCallback() override;
-
     MultiMeterAudioProcessor& processor;
-
-    OpenGLContext* currentContext = nullptr;
 
     float fps = 1.0f;
     uint32 lastSnap = 0;

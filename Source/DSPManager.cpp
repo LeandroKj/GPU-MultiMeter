@@ -24,6 +24,8 @@ bool DSPManager::initialize()
 
     addUnit("fftPreparationUnit", "../../Source/shaders/FFTPreparation.comp");
 
+    addUnit("fftMagnitudeComputerUnit", "../../Source/shaders/FFTMagnitudeComputer.comp");
+
     generateTwiddleFactors();
 
     return initialized;
@@ -109,6 +111,11 @@ void DSPManager::fftComputer(const unsigned int srcBufferIndex, const unsigned i
         setUniform1ui("u_Stride", 1 << i);
         compute(GPU_NUM_WORKGROUPS / 2, 1 , 1);
     }
+
+    bind("fftMagnitudeComputerUnit");
+    setUniform1ui("u_DestBufferIndex",   destBufferIndex);
+    compute(GPU_NUM_WORKGROUPS, 1, 1);
+
 }
 
 void DSPManager::generateTwiddleFactors()

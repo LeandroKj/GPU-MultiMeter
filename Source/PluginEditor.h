@@ -8,29 +8,27 @@
 
 typedef AudioProcessorValueTreeState::SliderAttachment SliderAttachment;
 
-class MultiMeterAudioProcessorEditor  : public juce::AudioProcessorEditor, public AudioProcessorValueTreeState::Listener
+class MultiMeterAudioProcessorEditor
+    : public juce::AudioProcessorEditor
 {
 public:
-    MultiMeterAudioProcessorEditor (MultiMeterAudioProcessor&, AudioProcessorValueTreeState&);
+    MultiMeterAudioProcessorEditor(MultiMeterAudioProcessor&);//), OpenGLContext& context);
     ~MultiMeterAudioProcessorEditor() override;
 
     MultiMeterRenderer* getRenderer();
 
     //==============================================================================
-    void paint (juce::Graphics&) override;
     void resized() override;
     void setScaleFactor(float newScale) override;
+    //void paint(Graphics& g) override;
 
 private:
 
     OpenGLContext openGLContext;
     MultiMeterRenderer renderer;
+    std::unique_ptr<EditorThread> thread;
 
     MultiMeterAudioProcessor& audioProcessor;
-
-    AudioProcessorValueTreeState& valueTree;
-
-    void parameterChanged(const String& paramID, float newValue) override;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MultiMeterAudioProcessorEditor)
 };

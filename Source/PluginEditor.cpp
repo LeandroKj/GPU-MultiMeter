@@ -2,18 +2,16 @@
 #include "PluginEditor.h"
 
 //==============================================================================
-MultiMeterAudioProcessorEditor::MultiMeterAudioProcessorEditor(MultiMeterAudioProcessor& p, AudioProcessorValueTreeState& apvts)
+MultiMeterAudioProcessorEditor::MultiMeterAudioProcessorEditor(MultiMeterAudioProcessor& p)// , OpenGLContext& context)
     : AudioProcessorEditor(&p)
     , audioProcessor(p)
-    , valueTree(apvts)
     , openGLContext()
     , renderer(p)
 {
-    Parameters::addListenerToAllParameters(apvts, this);
-
 
     //openGLContext.setOpenGLVersionRequired(juce::OpenGLContext::openGL4_3);
     openGLContext.setRenderer(&renderer);
+    openGLContext.setComponentPaintingEnabled(false);
     openGLContext.attachTo(*this);
     setSize(800, 600);
 
@@ -26,18 +24,9 @@ MultiMeterAudioProcessorEditor::~MultiMeterAudioProcessorEditor()
 
 //==============================================================================
 
-void MultiMeterAudioProcessorEditor::parameterChanged(const String& paramID, float newValue)
-{
-}
-
 MultiMeterRenderer* MultiMeterAudioProcessorEditor::getRenderer()
 {
     return &renderer;
-}
-
-//==============================================================================
-void MultiMeterAudioProcessorEditor::paint (juce::Graphics& g)
-{
 }
 
 void MultiMeterAudioProcessorEditor::resized()
@@ -48,3 +37,6 @@ void MultiMeterAudioProcessorEditor::resized()
 void MultiMeterAudioProcessorEditor::setScaleFactor(float newScale)
 {
 }
+
+//void MultiMeterAudioProcessorEditor::paint(Graphics& g)
+//{}

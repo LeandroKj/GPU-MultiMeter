@@ -56,8 +56,6 @@ public:
 
     bool initialize();
 
-    bool shouldProcessAudio();
-
     void highPassFilter(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const unsigned int lastSampleIndex);
     void gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const float gain);
     void gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const unsigned int featureIndex);
@@ -67,7 +65,7 @@ public:
 
     void reset();
 
-    void copyBufferToGPUMemory();
+    bool copyNewBufferToGPUMemory();
 
 private:
     void addUnit(DSPUnit name, const std::string& filepath);

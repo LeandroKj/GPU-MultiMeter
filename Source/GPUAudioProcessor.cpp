@@ -28,12 +28,6 @@ bool GPUAudioProcessor::initialize()
     return initialized;
 }
 
-bool GPUAudioProcessor::shouldProcessAudio()
-{
-    SyncInfo info = processor.getReadChannelSyncInfo();
-    return info.chPtr != nullptr;
-}
-
 void GPUAudioProcessor::addUnit(DSPUnit name, const std::string& filepath)
 {
     if (shaders.find(name) != shaders.end())
@@ -146,15 +140,18 @@ void GPUAudioProcessor::reset()
     memoryManager.reset();
 }
 
-
-void GPUAudioProcessor::copyBufferToGPUMemory()
+bool GPUAudioProcessor::copyNewBufferToGPUMemory()
 {
     SyncInfo info = processor.getReadChannelSyncInfo();
+
+    if (info.chPtr == nullptr) return false;
 
     memoryManager.bindSSBO(SSBOType::audioSource);
     unsigned int numBytes = jmin(GPU_BUFFER_SIZE_BYTES, (unsigned int)sizeof(float) * info.numSamples);
     gl::glBufferSubData(gl::GL_SHADER_STORAGE_BUFFER, 0, numBytes, info.chPtr);
     processor.setLastReadChannel(info.rdCh);
+
+    return true;
 }
 
 int GPUAudioProcessor::getUniformLocation(const std::string& name)

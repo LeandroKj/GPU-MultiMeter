@@ -71,9 +71,7 @@ void MultiMeterRenderer::renderOpenGL()
 
     //Sincronizzazione tra thread audio e thread OpenGL
     //Qui la logica sarebbe che se il frame è già stato letto, non si eseguono le compute shader di DSP
-    if (dspManager.shouldProcessAudio()) {
-
-        dspManager.copyBufferToGPUMemory();
+    if (dspManager.copyNewBufferToGPUMemory()) {
 
         //Bisognerebbe aggiungere dei controlli sugli input in modo che non vadano oltre le dimensioni degli ssbo
         dspManager.rmsComputer(0, RMS_INDEX, exp(-1.0f / (FPS * RT)));

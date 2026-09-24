@@ -55,8 +55,6 @@ private:
 
     AudioProcessorValueTreeState parameters;
 
-    OpenGLContext glContext;
-
     void parameterChanged(const String& paramID, float newValue) override;
 
     SyncBuffer syncBuffer;

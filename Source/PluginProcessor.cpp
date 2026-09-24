@@ -93,10 +93,6 @@ void MultiMeterAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
 
     //Metering
     syncBuffer.copyAudio(buffer);
-    glContext.makeActive();
-    auto data = buffer.getReadPointer(0);
-    gl::glClearColor(data[0], data[1], data[2], 1.0f);
-    gl::glClear(gl::GL_COLOR_BUFFER_BIT);
 
     //Processing
     buffer.clear(); //MUTA L'AUDIO ATTENZIONE

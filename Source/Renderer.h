@@ -5,41 +5,9 @@
 #include "ComputeShaderProgram.h"
 #include "SSBO.h"
 #include "PluginProcessor.h"
-#include "EditorThread.h"
+#include "DSPManager.h"
 
 #include "Utilities.h"
-
-#ifndef GPU_BUFFER_SIZE_BYTES
-    #define GPU_BUFFER_SIZE_BYTES ((unsigned int)sizeof(float) * GPU_BUFFER_SIZE)
-#endif
-
-#ifndef GPU_NUM_WORKGROUPS
-    #define GPU_NUM_WORKGROUPS (GPU_BUFFER_SIZE / 32u)
-#endif
-
-#ifndef RMS_INDEX
-    #define RMS_INDEX 0u
-#endif
-
-#ifndef MAGNITUDE_INDEX
-    #define MAGNITUDE_INDEX 1u
-#endif
-
-#ifndef INV_MAGNITUDE_INDEX
-    #define INV_MAGNITUDE_INDEX 2u
-#endif
-
-#ifndef LAST_SAMPLE_INDEX
-#define LAST_SAMPLE_INDEX 3u
-#endif
-
-#ifndef POST_HP_MAGNITUDE_INDEX
-#define POST_HP_MAGNITUDE_INDEX 4u
-#endif
-
-#ifndef POST_HP_INV_MAGNITUDE_INDEX
-#define POST_HP_INV_MAGNITUDE_INDEX 5u
-#endif
 
 #define FPS 60
 #define RT 0.25f
@@ -82,6 +50,8 @@ private:
     void drawFps();
 
     MultiMeterAudioProcessor& processor;
+
+    DSPManager dspManager;
 
     float fps = 1.0f;
     uint32 lastSnap = 0;

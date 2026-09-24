@@ -20,13 +20,11 @@ public:
     //==============================================================================
     void resized() override;
     void setScaleFactor(float newScale) override;
-    //void paint(Graphics& g) override;
 
 private:
 
     OpenGLContext openGLContext;
     MultiMeterRenderer renderer;
-    std::unique_ptr<EditorThread> thread;
 
     MultiMeterAudioProcessor& audioProcessor;
 

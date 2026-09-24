@@ -3,8 +3,6 @@
 
 using namespace juce::gl;
 
-//DSP units:
-
 bool DSPManager::initialize()
 {
     addUnit(rmsComputerUnit, "../../Source/shaders/RmsComputer.comp");
@@ -128,11 +126,6 @@ void DSPManager::reset()
 {
     shaders.clear();
 }
-
-std::unordered_map<DSPUnit, std::unique_ptr<ComputeShaderProgram>> DSPManager::shaders;
-ComputeShaderProgram* DSPManager::boundShader = nullptr;
-
-bool DSPManager::initialized = true;
 
 int DSPManager::getUniformLocation(const std::string& name)
 {

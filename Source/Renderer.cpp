@@ -31,11 +31,8 @@ void MultiMeterRenderer::newOpenGLContextCreated()
 
     if (currentContext == nullptr) return;
 
-    //startTimerHz(50);
     currentContext->setContinuousRepainting(true);
     currentContext->setSwapInterval(0);
-    //thread = std::make_unique<EditorThread>(*currentContext);
-    //thread->startThread(Thread::Priority::high);
     MeterManager::setContext(currentContext);
 
     bool ok = true;
@@ -63,7 +60,7 @@ void MultiMeterRenderer::newOpenGLContextCreated()
                                 , 30, 350);
 
     //Computers========================
-    ok = ok && DSPManager::initialize();
+    ok = ok && dspManager.initialize();
 
     initialised.set(ok);
 
@@ -95,12 +92,12 @@ void MultiMeterRenderer::renderOpenGL()
         copyBufferToGPUMemory(syncInfo);
 
         //Bisognerebbe aggiungere dei controlli sugli input in modo che non vadano oltre le dimensioni degli ssbo
-        DSPManager::rmsComputer(0, RMS_INDEX, exp(-1.0f / (FPS * RT)));
-        DSPManager::magnitudeComputer(0, 1, MAGNITUDE_INDEX, INV_MAGNITUDE_INDEX);
-        DSPManager::gainApplier(0, 2, INV_MAGNITUDE_INDEX);
-        DSPManager::highPassFilter(2, 3, LAST_SAMPLE_INDEX);
-        DSPManager::magnitudeComputer(3, 1, POST_HP_MAGNITUDE_INDEX, POST_HP_INV_MAGNITUDE_INDEX);
-        DSPManager::fftComputer(0, 1);
+        dspManager.rmsComputer(0, RMS_INDEX, exp(-1.0f / (FPS * RT)));
+        dspManager.magnitudeComputer(0, 1, MAGNITUDE_INDEX, INV_MAGNITUDE_INDEX);
+        dspManager.gainApplier(0, 2, INV_MAGNITUDE_INDEX);
+        dspManager.highPassFilter(2, 3, LAST_SAMPLE_INDEX);
+        dspManager.magnitudeComputer(3, 1, POST_HP_MAGNITUDE_INDEX, POST_HP_INV_MAGNITUDE_INDEX);
+        dspManager.fftComputer(0, 1);
 
     }
 
@@ -126,7 +123,7 @@ void MultiMeterRenderer::openGLContextClosing()
     GPUMemoryManager::reset();
 
     //Computers========
-    DSPManager::reset();
+    dspManager.reset();
 }
 
 void MultiMeterRenderer::updateDPIScaleFactor()
@@ -185,7 +182,6 @@ void MultiMeterRenderer::drawFps()
 
 void MultiMeterRenderer::drawErrorPage(NormalizedCorners corners, Colour c)
 {
-    //clear();
     glBegin(GL_LINES);
     glColor3f(c.getFloatRed(), c.getFloatGreen(), c.getFloatBlue());
     glVertex2f(corners.L, corners.D);

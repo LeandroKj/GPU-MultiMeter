@@ -37,6 +37,3 @@ void MultiMeterAudioProcessorEditor::resized()
 void MultiMeterAudioProcessorEditor::setScaleFactor(float newScale)
 {
 }
-
-//void MultiMeterAudioProcessorEditor::paint(Graphics& g)
-//{}

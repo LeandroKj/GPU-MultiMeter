@@ -3,7 +3,7 @@
 
 layout (std430, binding = 0) buffer audio
 {
-  readonly float audioBuffer[][GPU_BUFFER_SIZE];
+  readonly float audioBuffer[][2][GPU_BUFFER_SIZE];
 };
 
 uniform float u_Time;
@@ -18,8 +18,8 @@ void main()
 {
 
     vec2 st = (u_NormalizationMatrix * vec3(gl_FragCoord.x, gl_FragCoord.y, 1.0)).xy;
-    uint x =  uint(floor(st.x * 512));
-    vec2 samples = (vec2(audioBuffer[0][x], audioBuffer[1][x]) + 1) * 0.5;
+    uint x =  uint(floor(st.x * GPU_BUFFER_SIZE));
+    vec2 samples = (vec2(audioBuffer[0][0][x], audioBuffer[0][1][x]) + 1) * 0.5;
     float color = drawSample(samples.x, vec2(st.x, (st.y - 0.5) * 2.0)) + drawSample(samples.y, st * vec2(1.0, 2.0));
     gl_FragColor = vec4(vec3(color), 1.0);
 

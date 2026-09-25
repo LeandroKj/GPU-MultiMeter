@@ -56,8 +56,8 @@ void GPUAudioProcessor::gainApplier(const unsigned int srcBufferIndex, const uns
     bind(gainApplierUnit);
     setUniform1ui("u_SrcBufferIndex", srcBufferIndex);
     setUniform1ui("u_DestBufferIndex", destBufferIndex);
-    setUniform1i("u_FeatureIndex", -1);
     setUniform1f("u_Gain", gain);
+    setUniform1ui("u_Type", GainApplierType::simpleFloat);
     compute(GPU_NUM_WORKGROUPS, 1, 1);
 }
 
@@ -66,7 +66,18 @@ void GPUAudioProcessor::gainApplier(const unsigned int srcBufferIndex, const uns
     bind(gainApplierUnit);
     setUniform1ui("u_SrcBufferIndex", srcBufferIndex);
     setUniform1ui("u_DestBufferIndex", destBufferIndex);
-    setUniform1i("u_FeatureIndex", int(featureIndex));
+    setUniform1ui("u_FeatureIndex", featureIndex);
+    setUniform1ui("u_Type", GainApplierType::feature);
+    compute(GPU_NUM_WORKGROUPS, 1, 1);
+}
+
+void GPUAudioProcessor::buffersMultiplier(const unsigned int src1BufferIndex, const unsigned int src2BufferIndex, const unsigned int destBufferIndex)
+{
+    bind(gainApplierUnit);
+    setUniform1ui("u_SrcBufferIndex", src1BufferIndex);
+    setUniform1ui("u_Src2BufferIndex", src2BufferIndex);
+    setUniform1ui("u_DestBufferIndex", destBufferIndex);
+    setUniform1ui("u_Type", GainApplierType::perSample);
     compute(GPU_NUM_WORKGROUPS, 1, 1);
 }
 
@@ -86,8 +97,17 @@ void GPUAudioProcessor::magnitudeComputer(const unsigned int srcBufferIndex, con
 
 }
 
-void GPUAudioProcessor::rmsComputer(const unsigned int srcBufferIndex, const unsigned int rmsIndex, const float alpha)
+void GPUAudioProcessor::rmsComputer(const unsigned int srcBufferIndex, const unsigned int auxBufferIndex, const unsigned int rmsIndex, const float alpha)
 {
+    bind(gainApplierUnit);
+    setUniform1ui("u_SrcBufferIndex", srcBufferIndex);
+    setUniform1ui("u_Src2BufferIndex", srcBufferIndex);
+    setUniform1ui("u_DestBufferIndex", auxBufferIndex);
+    setUniform1ui("u_Type", GainApplierType::perSample | GainApplierType::simpleFloat);
+    setUniform1f("u_Gain", 1.0f / GPU_BUFFER_SIZE);
+    compute(GPU_NUM_WORKGROUPS, 1, 1);
+
+    return;
     bind(rmsComputerUnit);
     setUniform1ui("u_Quantums", 1 << 10);
     setUniform1f("u_Alpha", alpha);

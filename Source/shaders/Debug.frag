@@ -6,7 +6,7 @@ uniform mat3 u_NormalizationMatrix;
 
 layout (std430, binding = 0) buffer audio
 {
-  float buffers[][GPU_BUFFER_SIZE];
+  float buffers[][2][GPU_BUFFER_SIZE];
 };
 
 layout (std430, binding = 1) buffer features
@@ -30,14 +30,15 @@ void main()
     uint bin1 = uint(floor(bin));
     uint bin2 = uint(ceil(bin));
     //gl_FragColor = vec4(buffers[1][bin1]); return;
-    float fftDB = (bin2-bin) * buffers[1][bin1]  + (bin-bin1) * buffers[1][bin2];
-    float value = 1 + (fftDB / 90.0);
+    //float fftMag = (bin2-bin) * buffers[1][bin1]  + (bin-bin1) * buffers[1][bin2];
+    float valueL = (1 + buffers[1][0][x]) / 2.0;
+    float valueR = (1 + buffers[1][1][x]) / 2.0;
 
     //Per mostrare la fft serve calcolare la magnitudine dei vec2 salvati nel binding 3
     float peakValue = (feats[uint(floor(st.x * feats.length()))] + 1.0) / 2.0;
     float twidValue = float((twidds[x] + 1.0) / 2.0);
-    float r = value  * float(st.y <= value);//(smoothstep(value - 0.01, value, st.y) - smoothstep(value, 0.01 + value, st.y));
-    float g = 0;//float(x % 50 == 0);//(smoothstep(peakValue - 0.01, peakValue, st.y) - smoothstep(peakValue, 0.01 + peakValue, st.y));
+    float r = (smoothstep(valueL - 0.01, valueL, st.y) - smoothstep(valueL, 0.01 + valueL, st.y));
+    float g = (smoothstep(valueR - 0.01, valueR, st.y) - smoothstep(valueR, 0.01 + valueR, st.y));//float(x % 50 == 0);//(smoothstep(peakValue - 0.01, peakValue, st.y) - smoothstep(peakValue, 0.01 + peakValue, st.y));
     float b = 0;//(smoothstep(twidValue - 0.01, twidValue, st.y) - smoothstep(twidValue, 0.01 + twidValue, st.y));
     gl_FragColor = vec4(r, g, b, 1.0);
 

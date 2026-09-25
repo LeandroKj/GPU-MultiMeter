@@ -24,6 +24,13 @@ enum DSPUnit
 
 };
 
+enum GainApplierType
+{
+    simpleFloat = 1u,
+    feature = 1u << 1,
+    perSample = 1u << 2
+};
+
 class GPUAudioProcessor
 {
 public:
@@ -35,8 +42,9 @@ public:
     void highPassFilter(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const unsigned int lastSampleIndex);
     void gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const float gain);
     void gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const unsigned int featureIndex);
+    void buffersMultiplier(const unsigned int src1BufferIndex, const unsigned int src2BufferIndex, const unsigned int destBufferIndex);
     void magnitudeComputer(const unsigned int srcBufferIndex, const unsigned int auxBufferIndex, const unsigned int magnitudeIndex, const unsigned int reverseMagnitudeIndex);
-    void rmsComputer(const unsigned int srcBufferIndex, const unsigned int rmsIndex, const float alpha);
+    void rmsComputer(const unsigned int srcBufferIndex, const unsigned int auxBufferIndex, const unsigned int rmsIndex, const float alpha);
     void fftComputer(const unsigned int srcBufferIndex, const unsigned int destBufferIndex);
 
     void reset();

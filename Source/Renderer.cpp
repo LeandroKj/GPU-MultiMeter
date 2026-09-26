@@ -13,7 +13,7 @@ using namespace juce::gl;
 MultiMeterRenderer::MultiMeterRenderer(SyncBuffer& buf)
     : dspManager(buf)
 {
-    static_assert(  GPU_BUFFER_SIZE >= 64
+    static_assert(  GPU_BUFFER_SIZE >= 128
                 &&  (GPU_BUFFER_SIZE & (GPU_BUFFER_SIZE - 1)) == 0);
 
 }
@@ -38,16 +38,16 @@ void MultiMeterRenderer::newOpenGLContextCreated()
     //Meter============================
     MeterManager::addMeter("../../Source/shaders/Vertex.vert"
                                 , "../../Source/shaders/Waveform.frag"
-                                , -1.0f, -1.0f
-                                , 800, 300);
-    MeterManager::addMeter("../../Source/shaders/Vertex.vert"
-                                , "../../Source/shaders/Debug.frag"
-                                , -1.0f, 0.0f
-                                , 800, 300);
-    MeterManager::addMeter("../../Source/shaders/Vertex.vert"
-                                , "../../Source/shaders/RMS.frag"
-                                , 0.9f, -1.0f
-                                , 30, 350);
+                                , -0.9f, -0.9f
+                                , 500, 500);
+    //MeterManager::addMeter("../../Source/shaders/Vertex.vert"
+    //                            , "../../Source/shaders/Debug.frag"
+    //                            , -1.0f, 0.0f
+    //                            , 800, 300);
+    //MeterManager::addMeter("../../Source/shaders/Vertex.vert"
+    //                            , "../../Source/shaders/RMS.frag"
+    //                            , 0.9f, -1.0f
+    //                            , 30, 350);
 
     //GPUAudioProcessor========================
     initialised.set(dspManager.initialize());
@@ -71,10 +71,10 @@ void MultiMeterRenderer::renderOpenGL()
 
     //Sincronizzazione tra thread audio e thread OpenGL
     //Qui la logica sarebbe che se il frame è già stato letto, non si eseguono le compute shader di DSP
-    if (dspManager.copyNewBufferToGPUMemory()) {
+    if (dspManager.copyNewBufferToGPUMemory(0)) {
 
         //Bisognerebbe aggiungere dei controlli sugli input in modo che non vadano oltre le dimensioni degli ssbo
-        dspManager.rmsComputer(0, 1, StereoFeaturesIndex::rms, exp(-1.0f / (FPS * RT)));
+        //dspManager.rmsComputer(0, 1, StereoFeaturesIndex::rms, exp(-1.0f / (FPS * RT)));
         //dspManager.magnitudeComputer(0, 1, MAGNITUDE_INDEX, INV_MAGNITUDE_INDEX);
         //dspManager.buffersMultiplier(0, 0, 1);
         //dspManager.highPassFilter(2, 3, LAST_SAMPLE_INDEX);

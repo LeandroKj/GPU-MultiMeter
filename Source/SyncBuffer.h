@@ -3,8 +3,7 @@
 struct SyncInfo
 {
 	void* chPtr[2] = { nullptr, nullptr };
-	int rdCh = -1;
-	unsigned int numSamples = 0;
+	int rdBuf = -1;
 	unsigned int wCount = 0;
 	unsigned int rCount = 0;
 };
@@ -29,9 +28,9 @@ private:
 
 	AudioBuffer<float> syncBuffer[2];
 	AudioBuffer<float> memoryBuffer;
-	Atomic<int> writeChannel = 0;
-	Atomic<int> readChannel = -1;
-	Atomic<int> lastReadChannel = -1;
+	Atomic<int> writeBufferIndex = 0;
+	Atomic<int> readBufferIndex = -1;
+	Atomic<int> lastReadBufferIndex = -1;
 
 	unsigned int writeHead = 0;
 	unsigned int memoryLeftover = 0;

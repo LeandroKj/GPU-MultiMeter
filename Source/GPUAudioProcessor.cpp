@@ -14,6 +14,7 @@ bool GPUAudioProcessor::initialize()
     addUnit(butterfliesUnit, "../../Source/shaders/ButterfliesComputer.comp");
     addUnit(fftPreparationUnit, "../../Source/shaders/FFTPreparation.comp");
     addUnit(fftMagnitudeComputerUnit, "../../Source/shaders/FFTMagnitudeComputer.comp");
+    addUnit(interleaverUnit, "../../Source/shaders/InterleavingStage.comp");
 
     //SSBO================================
     memoryManager.addSSBO(GPU_BUFFER_SIZE * 10, SSBOType::audio);
@@ -23,9 +24,7 @@ bool GPUAudioProcessor::initialize()
 
     generateTwiddleFactors();
 
-    initialized = initialized && memoryManager.ok();
-
-    return initialized;
+    return initialized && memoryManager.ok();
 }
 
 void GPUAudioProcessor::addUnit(DSPUnit name, const std::string& filepath)
@@ -160,16 +159,18 @@ void GPUAudioProcessor::reset()
     memoryManager.reset();
 }
 
-bool GPUAudioProcessor::copyNewBufferToGPUMemory()
+bool GPUAudioProcessor::copyNewBufferToGPUMemory(unsigned int bufferIndex)
 {
     SyncInfo info = syncBuffer.getNextBuffer();
 
     if (!info.chPtr[0] || !info.chPtr[1]) return false;
 
     memoryManager.bindSSBO(SSBOType::audio);
-    unsigned int numBytes = jmin(GPU_BUFFER_SIZE_BYTES, (unsigned int)sizeof(float) * info.numSamples);
-    gl::glBufferSubData(gl::GL_SHADER_STORAGE_BUFFER, 0, numBytes, info.chPtr[0]);
-    gl::glBufferSubData(gl::GL_SHADER_STORAGE_BUFFER, numBytes, numBytes, info.chPtr[1]);
+    unsigned int offset = 2 * GPU_BUFFER_SIZE_BYTES * bufferIndex;
+    gl::glBufferSubData(gl::GL_SHADER_STORAGE_BUFFER, offset, GPU_BUFFER_SIZE_BYTES, info.chPtr[0]);
+    gl::glBufferSubData(gl::GL_SHADER_STORAGE_BUFFER, offset + GPU_BUFFER_SIZE_BYTES, GPU_BUFFER_SIZE_BYTES, info.chPtr[1]);
+
+    interleaveStereoChannels(bufferIndex);
 
     return true;
 }
@@ -183,7 +184,6 @@ int GPUAudioProcessor::getUniformLocation(const std::string& name)
 
 void GPUAudioProcessor::setUniform1f(const std::string& name, float f0)
 {
-    
     gl::glUniform1f(getUniformLocation(name), f0);
 }
 
@@ -250,4 +250,16 @@ void GPUAudioProcessor::compute(unsigned int xGroupsize, unsigned int yGroupsize
     
     gl::glDispatchCompute(xGroupsize, yGroupsize, zGroupsize);
     gl::glMemoryBarrier(gl::GL_ALL_BARRIER_BITS);
+}
+
+void GPUAudioProcessor::interleaveStereoChannels(unsigned int bufferIndex)
+{
+    bind(interleaverUnit);
+    for (int i = 0; i <= LOG2_GPU_BUFFER_SIZE; i++)
+    {
+        setUniform1ui("u_Stride", 1 << i);
+        setUniform1ui("u_SrcBufferIndex", bufferIndex);
+        compute(GPU_NUM_WORKGROUPS / 2, 1, 1);
+    }
+
 }

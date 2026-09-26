@@ -20,7 +20,8 @@ enum DSPUnit
     highPassFilterUnit,
     butterfliesUnit,
     fftPreparationUnit,
-    fftMagnitudeComputerUnit
+    fftMagnitudeComputerUnit,
+    interleaverUnit
 
 };
 
@@ -49,12 +50,14 @@ public:
 
     void reset();
 
-    bool copyNewBufferToGPUMemory();
+    bool copyNewBufferToGPUMemory(unsigned int bufferIndex);
 
 private:
     void addUnit(DSPUnit name, const std::string& filepath);
     void bind(DSPUnit shaderName);
     void compute(unsigned int xGroupsize, unsigned int yGroupsize, unsigned int zGroupsize);
+
+    void interleaveStereoChannels(unsigned int bufferIndex);
 
     void generateTwiddleFactors();
 

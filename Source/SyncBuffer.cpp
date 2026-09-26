@@ -29,7 +29,7 @@ void SyncBuffer::copyAudio(const AudioBuffer<float>&buffer)
 
     //ATTENZIONE! FUNZIONA SOLO SE numSamples < 2 * GPU_BUFFER_SIZE
 
-    int wrCh = writeChannel.get();
+    int wrCh = writeBufferIndex.get();
 
     jassert(wrCh == 0 || wrCh == 1);
 
@@ -63,16 +63,15 @@ SyncInfo SyncBuffer::getNextBuffer()
 {
     SyncInfo info = SyncInfo();
 
-    if (lastReadChannel.get() != readChannel.get())
+    if (lastReadBufferIndex.get() != readBufferIndex.get())
     {
-        auto data = syncBuffer[readChannel.get()].getArrayOfReadPointers();
+        auto data = syncBuffer[readBufferIndex.get()].getArrayOfReadPointers();
         info.chPtr[0] = (void*)data[0];
         info.chPtr[1] = (void*)data[1];
-        info.numSamples = syncBuffer[0].getNumSamples();
-        info.rdCh = readChannel.get();
+        info.rdBuf = readBufferIndex.get();
     }
 
-    lastReadChannel.set(readChannel.get());
+    lastReadBufferIndex.set(readBufferIndex.get());
     rFrameCount++;
 
     info.wCount = wFrameCount;
@@ -83,9 +82,9 @@ SyncInfo SyncBuffer::getNextBuffer()
 
 void SyncBuffer::publishBuffer(int channel)
 {
-    readChannel.set(channel);
+    readBufferIndex.set(channel);
 
-    writeChannel.set(1 - channel);
+    writeBufferIndex.set(1 - channel);
 
     wFrameCount++;
 }

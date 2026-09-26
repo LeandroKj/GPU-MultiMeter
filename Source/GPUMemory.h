@@ -8,7 +8,7 @@ enum SSBOType
     audio,
     features,
     twiddles,
-    fftaux
+    fftaux,
 };
 
 class GPUMemory

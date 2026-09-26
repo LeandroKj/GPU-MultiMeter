@@ -21,7 +21,6 @@ enum DSPUnit
     butterfliesUnit,
     fftPreparationUnit,
     fftMagnitudeComputerUnit,
-    interleaverUnit
 
 };
 
@@ -56,8 +55,6 @@ private:
     void addUnit(DSPUnit name, const std::string& filepath);
     void bind(DSPUnit shaderName);
     void compute(unsigned int xGroupsize, unsigned int yGroupsize, unsigned int zGroupsize);
-
-    void interleaveStereoChannels(unsigned int bufferIndex);
 
     void generateTwiddleFactors();
 

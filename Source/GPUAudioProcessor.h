@@ -31,9 +31,10 @@ enum DSPUnit
 
 enum GainApplierType
 {
-    simpleFloat = 1u,
-    feature = 1u << 1,
-    perSample = 1u << 2
+    simpleFloat         = 1u << 0,
+    feature             = 1u << 1,
+    perSample           = 1u << 2,
+    reciprocalPerSample = 1u << 3
 };
 
 class GPUAudioProcessor
@@ -47,9 +48,9 @@ public:
     void highPassFilter(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const unsigned int lastSampleIndex);
     void gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const float gain);
     void gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const unsigned int featureIndex);
-    void buffersMultiplier(const unsigned int src1BufferIndex, const unsigned int src2BufferIndex, const unsigned int destBufferIndex);
+    void buffersMultiplier(const unsigned int src1BufferIndex, const unsigned int src2BufferIndex, const unsigned int destBufferIndex, bool divide = false);
     void magnitudeComputer(const unsigned int srcBufferIndex, const unsigned int auxBufferIndex, const unsigned int magnitudeIndex, const unsigned int reverseMagnitudeIndex);
-    void rmsComputer(const unsigned int srcBufferIndex, const unsigned int auxBufferIndex, const unsigned int rmsIndex, const float alpha);
+    void rmsComputer(const unsigned int srcBufferIndex, const unsigned int auxBufferIndex, const unsigned int rmsIndex);
     void fftComputer(const unsigned int srcBufferIndex, const unsigned int destBufferIndex);
 
     void reset();
@@ -59,7 +60,12 @@ public:
 private:
     void addUnit(DSPUnit name, const std::string& filepath);
     void bind(DSPUnit shaderName);
-    void compute(unsigned int xGroupsize, unsigned int yGroupsize, unsigned int zGroupsize);
+    void compute(const unsigned int xGroupsize, const unsigned int yGroupsize, const unsigned int zGroupsize);
+
+    void bindGain(  
+                    const unsigned int srcBufferIndex,
+                    const unsigned int destBufferIndex
+    );
 
     void generateTwiddleFactors();
 

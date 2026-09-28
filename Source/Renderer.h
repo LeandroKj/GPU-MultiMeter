@@ -29,7 +29,9 @@ struct NormalizedCorners
 
 enum StereoFeaturesIndex
 {
-    rms
+    rms,
+    postHpRms,
+    hpLastSample
 };
 
 class MultiMeterRenderer

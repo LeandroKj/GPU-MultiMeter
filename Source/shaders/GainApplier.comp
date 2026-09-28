@@ -27,21 +27,27 @@ void main()
 
 	float gain = 1.0;
 
-	if ((u_Type & 1) != 0)
+	if ((u_Type & (1 << 0)) != 0)
 	{
 		gain *= u_Gain;
 
 	} 
 	
-	if ((u_Type & 2) != 0){
+	if ((u_Type & (1 << 1)) != 0){
 
 		gain *= feats[u_FeatureIndex];
 
 	}
 	
-	if ((u_Type & 4) != 0){
+	if ((u_Type & (1 << 2)) != 0){
 
 		gain *= buffers[u_Src2BufferIndex][ch][i];
+
+	}
+
+	if ((u_Type & (1 << 3)) != 0){
+
+		gain /= buffers[u_Src2BufferIndex][ch][i];
 
 	}
 

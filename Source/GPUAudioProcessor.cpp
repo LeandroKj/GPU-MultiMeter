@@ -12,6 +12,7 @@ bool GPUAudioProcessor::initialize()
     addUnit(highPassFilterUnit, "../../Source/shaders/HighPassFilter.comp");
     addUnit(butterfliesUnit, "../../Source/shaders/ButterfliesComputer.comp");
     addUnit(fftPreparationUnit, "../../Source/shaders/FFTPreparation.comp");
+
     addUnit(fftMagnitudeComputerUnit, "../../Source/shaders/FFTMagnitudeComputer.comp");
     addUnit(bufferSummerUnit, "../../Source/shaders/BufferSummerStep.comp");
 
@@ -19,7 +20,7 @@ bool GPUAudioProcessor::initialize()
     memoryManager.addSSBO(GPU_BUFFER_SIZE * 10, SSBOType::audio);
     memoryManager.addSSBO(16, SSBOType::features);
     memoryManager.addSSBO(GPU_BUFFER_SIZE * 2, SSBOType::twiddles);
-    memoryManager.addSSBO(4 * GPU_BUFFER_SIZE, SSBOType::fftaux);
+    memoryManager.addSSBO(8 * GPU_BUFFER_SIZE, SSBOType::fftaux);
 
     generateTwiddleFactors();
 
@@ -118,18 +119,18 @@ void GPUAudioProcessor::fftComputer(const unsigned int srcBufferIndex, const uns
 {
     bind(fftPreparationUnit);
     setUniform1ui("u_SrcBufferIndex",   srcBufferIndex);
-    compute(GPU_NUM_WORKGROUPS, 1, 1);
+    compute(GPU_NUM_WORKGROUPS, 2, 1);
 
     bind(butterfliesUnit);
     for (int i = 0; i < LOG2_GPU_BUFFER_SIZE; i++)
     {
         setUniform1ui("u_Stride", 1 << i);
-        compute(GPU_NUM_WORKGROUPS / 2, 1 , 1);
+        compute(GPU_NUM_WORKGROUPS / 2, 2 , 1);
     }
 
     bind(fftMagnitudeComputerUnit);
     setUniform1ui("u_DestBufferIndex",   destBufferIndex);
-    compute(GPU_NUM_WORKGROUPS, 1, 1);
+    compute(GPU_NUM_WORKGROUPS, 2, 1);
 
 }
 

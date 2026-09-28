@@ -10,7 +10,7 @@ layout (std430, binding = 2) buffer twiddles
 
 layout (std430, binding = 3) buffer auxbuf
 {
-  dvec2 fftAuxBuffer[GPU_BUFFER_SIZE];
+  dvec2 fftAuxBuffer[2][GPU_BUFFER_SIZE];
 };
 
 uniform uint u_Stride;
@@ -24,15 +24,16 @@ void main()
 {
 
 	uint i = gl_GlobalInvocationID.x;
+	uint ch = gl_GlobalInvocationID.y;
 
 	i = 2 * u_Stride * (i / u_Stride ) + i % u_Stride;
 
 	uint twiddleIndex = (i % u_Stride) * (GPU_BUFFER_SIZE / (2 * u_Stride));
 
 	//Butterfly
-	dvec2 wa1 = cmul(twidds[twiddleIndex], fftAuxBuffer[i + u_Stride]);
+	dvec2 wa1 = cmul(twidds[twiddleIndex], fftAuxBuffer[ch][i + u_Stride]);
 
-	fftAuxBuffer[i + u_Stride] = fftAuxBuffer[i] - wa1;
-	fftAuxBuffer[i] += wa1;
+	fftAuxBuffer[ch][i + u_Stride] = fftAuxBuffer[ch][i] - wa1;
+	fftAuxBuffer[ch][i] += wa1;
 
 }

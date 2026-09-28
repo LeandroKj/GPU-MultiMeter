@@ -23,28 +23,28 @@ uniform uint u_Type;
 void main()
 {
 	uint i = gl_GlobalInvocationID.x;
+	uint ch = gl_GlobalInvocationID.y;
 
-	vec2 gain = vec2(1.0);
+	float gain = 1.0;
 
 	if ((u_Type & 1) != 0)
 	{
-		gain *= vec2(u_Gain);
+		gain *= u_Gain;
 
 	} 
 	
 	if ((u_Type & 2) != 0){
 
-		gain *= vec2(feats[u_FeatureIndex]);
+		gain *= feats[u_FeatureIndex];
 
 	}
 	
 	if ((u_Type & 4) != 0){
 
-		gain *= vec2(buffers[u_Src2BufferIndex][0][i], buffers[u_Src2BufferIndex][1][i]);
+		gain *= buffers[u_Src2BufferIndex][ch][i];
 
 	}
 
-	buffers[u_DestBufferIndex][0][i] = buffers[u_SrcBufferIndex][0][i] * gain.x;
-	buffers[u_DestBufferIndex][1][i] = buffers[u_SrcBufferIndex][1][i] * gain.y;
+	buffers[u_DestBufferIndex][ch][i] = buffers[u_SrcBufferIndex][ch][i] * gain;
 	
 }

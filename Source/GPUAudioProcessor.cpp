@@ -7,13 +7,13 @@ GPUAudioProcessor::GPUAudioProcessor(SyncBuffer& buf)
 
 bool GPUAudioProcessor::initialize()
 {
-    addUnit(rmsComputerUnit, "../../Source/shaders/RmsComputer.comp");
     addUnit(partialPeakFinderUnit, "../../Source/shaders/PartialPeakFinder.comp");
     addUnit(gainApplierUnit, "../../Source/shaders/GainApplier.comp");
     addUnit(highPassFilterUnit, "../../Source/shaders/HighPassFilter.comp");
     addUnit(butterfliesUnit, "../../Source/shaders/ButterfliesComputer.comp");
     addUnit(fftPreparationUnit, "../../Source/shaders/FFTPreparation.comp");
     addUnit(fftMagnitudeComputerUnit, "../../Source/shaders/FFTMagnitudeComputer.comp");
+    addUnit(bufferSummerUnit, "../../Source/shaders/BufferSummerStep.comp");
 
     //SSBO================================
     memoryManager.addSSBO(GPU_BUFFER_SIZE * 10, SSBOType::audio);
@@ -103,15 +103,15 @@ void GPUAudioProcessor::rmsComputer(const unsigned int srcBufferIndex, const uns
     setUniform1ui("u_DestBufferIndex", auxBufferIndex);
     setUniform1ui("u_Type", GainApplierType::perSample | GainApplierType::simpleFloat);
     setUniform1f("u_Gain", 1.0f / GPU_BUFFER_SIZE);
-    compute(GPU_NUM_WORKGROUPS, 1, 1);
+    compute(GPU_NUM_WORKGROUPS, 2, 1);
 
-    return;
-    bind(rmsComputerUnit);
-    setUniform1ui("u_Quantums", 1 << 10);
-    setUniform1f("u_Alpha", alpha);
-    setUniform1ui("u_SrcBufferIndex", srcBufferIndex);
-    setUniform1ui("u_RMSIndex", rmsIndex);
-    compute(1, 1, 1); //Aggiusta sta implementazione sequenziale del cazzo
+    bind(bufferSummerUnit);
+    setUniform1ui("u_AuxBufferIndex", auxBufferIndex);
+    for (int numWG = GPU_NUM_WORKGROUPS / 2; numWG > 0; numWG = numWG >> 1)
+    {
+        compute(numWG, 2, 1);
+    }
+
 }
 
 void GPUAudioProcessor::fftComputer(const unsigned int srcBufferIndex, const unsigned int destBufferIndex)

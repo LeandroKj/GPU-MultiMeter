@@ -1,0 +1,45 @@
+#version 430
+#pragma MultiMeter
+
+layout(local_size_x = 32, local_size_y = 1, local_size_z = 1) in;
+
+layout (std430, binding = 0) buffer audio
+{
+  float buffers[][2][GPU_BUFFER_SIZE];
+};
+
+layout (std430, binding = 1) buffer features
+{
+  float feats[][2];
+};
+
+uniform uint u_AuxBufferIndex;
+uniform uint u_RMSIndex;
+uniform uint u_Stride;
+
+void main()
+{
+	uint i = gl_GlobalInvocationID.x;
+	uint ch = gl_GlobalInvocationID.y;
+
+	buffers[u_AuxBufferIndex][ch][i] += buffers[u_AuxBufferIndex][ch][i + u_Stride];
+
+	//Quando è rimasto un solo workgroup, lavora da solo sugli ultimi warp (32) campioni
+	if (gl_NumWorkGroups.x == 1)
+	{
+		for (uint str = 16; str > 0; str = str >> 1)
+		{
+			//Purtroppo ci sono un botto di thread che non fanno nulla ma ha più senso così rispetto a dispatchare un altra shader
+			if (i < str)
+			{	
+				buffers[u_AuxBufferIndex][ch][i] += buffers[u_AuxBufferIndex][ch][i + str];
+			}
+
+			memoryBarrier();
+			barrier();
+		}
+
+		feats[u_RMSIndex][ch] = buffers[u_AuxBufferIndex][ch][0];
+		
+	}
+}

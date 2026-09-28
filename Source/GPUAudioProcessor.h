@@ -8,8 +8,12 @@
 
 #include "glm/glm.hpp"
 
+#ifndef GPU_WARP
+#define GPU_WARP (32u)
+#endif
+
 #ifndef GPU_NUM_WORKGROUPS
-#define GPU_NUM_WORKGROUPS (GPU_BUFFER_SIZE / 32u)
+#define GPU_NUM_WORKGROUPS (GPU_BUFFER_SIZE / GPU_WARP)
 #endif
 
 enum DSPUnit
@@ -21,6 +25,7 @@ enum DSPUnit
     butterfliesUnit,
     fftPreparationUnit,
     fftMagnitudeComputerUnit,
+    bufferSummerUnit
 
 };
 

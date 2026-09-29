@@ -1,14 +1,21 @@
 #version 430 core
 
-layout(local_size_x = 1, local_size_y = 1, local_size_z = 1) in;
+#pragma grid
+
+layout(local_size_x = W, local_size_y = H, local_size_z = 1) in;
 
 layout (std430, binding = 4) buffer data
 {
-  readonly float grid[3][3];
+  readonly float grid[2][W][H];
 };
+
+uniform float u_k;
+uniform float u_f;
+uniform uint u_PingPong;
 
 void main()
 {
 
+	
 	
 }

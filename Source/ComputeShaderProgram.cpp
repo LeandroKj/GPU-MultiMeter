@@ -64,9 +64,15 @@ std::string ComputeShaderProgram::readShader(const std::string& filepath)
     {
         if (line == "#pragma MultiMeter")
         {
-            ss << "#define LOG2_GPU_BUFFER_SIZE (" + String(LOG2_GPU_BUFFER_SIZE) + ")" << "\n";
-            ss << "#define GPU_BUFFER_SIZE (" + String(GPU_BUFFER_SIZE) + ")" << "\n";
-            ss << "#define GPU_WARP " + String(GPU_WARP) + "" << "\n";
+            ss << "#define LOG2_GPU_BUFFER_SIZE " + String(LOG2_GPU_BUFFER_SIZE)<< "\n";
+            ss << "#define GPU_BUFFER_SIZE " + String(GPU_BUFFER_SIZE)<< "\n";
+            ss << "#define GPU_WARP " + String(GPU_WARP) << "\n";
+        }
+        else if (line == "#pragma grid")
+        {
+            ss << "#define W " + String(GRID_WIDTH) << "\n";
+            ss << "#define H " + String(GRID_HEIGHT)<< "\n";
+
         }
         else {
             ss << line << "\n";

@@ -19,13 +19,9 @@ ComputeShaderProgram::~ComputeShaderProgram()
     glDeleteProgram(m_RendererID);
 }
 
-bool ComputeShaderProgram::ok() const{
-    return m_RendererID != 0;
-}
-
 void ComputeShaderProgram::bind() const
 {
-    if(ok())
+    if(m_RendererID != 0)
     {
         glUseProgram(m_RendererID);
     }
@@ -43,7 +39,7 @@ unsigned int ComputeShaderProgram::compileShader(unsigned int type, const std::s
     glShaderSource(id, 1, &src, nullptr);
     glCompileShader(id);
 
-    int result;
+    int result = 0;
     glGetShaderiv(id, GL_COMPILE_STATUS, &result);
     return ( result == GL_TRUE ? id : 0);
 }
@@ -91,6 +87,12 @@ bool ComputeShaderProgram::createFromFilepath(const std::string& filepath)
 
     glAttachShader(m_RendererID, cs);
     return link();
+}
+
+void ComputeShaderProgram::dispatchComputation(const unsigned int xGroupsize, const unsigned int yGroupsize, const unsigned int zGroupsize)
+{
+    gl::glDispatchCompute(xGroupsize, yGroupsize, zGroupsize);
+    gl::glMemoryBarrier(gl::GL_ALL_BARRIER_BITS);
 }
 
 bool ComputeShaderProgram::link()

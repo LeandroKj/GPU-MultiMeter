@@ -6,6 +6,8 @@
 #include "SSBO.h"
 #include "GPUAudioProcessor.h"
 #include "SyncBuffer.h"
+#include "GPUMemory.h"
+#include "RDSimulation.h"
 
 #include "Utilities.h"
 
@@ -56,6 +58,8 @@ private:
     void drawFps();
 
     GPUAudioProcessor dspManager;
+    GPUMemory gpuMemory;
+    RDSimulator rdSimulator;
 
     float fps = 1.0f;
     uint32 lastSnap = 0;

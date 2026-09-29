@@ -9,6 +9,7 @@ enum SSBOType
     features,
     twiddles,
     fftaux,
+    grid
 };
 
 class GPUMemory
@@ -19,7 +20,7 @@ public:
 
     void addSSBO(const unsigned int sizeInFourBytesBlocks, SSBOType type);
     bool bindSSBO(SSBOType type);
-    void reset();
+    void releaseResources();
     bool ok();
 
 private:

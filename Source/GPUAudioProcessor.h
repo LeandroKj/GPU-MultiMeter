@@ -41,7 +41,7 @@ class GPUAudioProcessor
 {
 public:
 
-    GPUAudioProcessor(SyncBuffer& buf);
+    GPUAudioProcessor(SyncBuffer& buf, GPUMemory& memory);
 
     bool initialize();
 
@@ -53,7 +53,7 @@ public:
     void rmsComputer(const unsigned int srcBufferIndex, const unsigned int auxBufferIndex, const unsigned int rmsIndex);
     void fftComputer(const unsigned int srcBufferIndex, const unsigned int destBufferIndex);
 
-    void reset();
+    void releaseResources();
 
     bool copyNewBufferToGPUMemory(unsigned int bufferIndex);
 
@@ -79,7 +79,7 @@ private:
     std::unordered_map<DSPUnit, std::unique_ptr<ComputeShaderProgram>> shaders;
     ComputeShaderProgram* boundShader = nullptr;
 
-    GPUMemory memoryManager;
+    GPUMemory& memoryManager;
     SyncBuffer& syncBuffer;
 
     //Set uniforms

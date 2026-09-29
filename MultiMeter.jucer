@@ -732,6 +732,9 @@
     <GROUP id="{305CE158-A27A-2766-EDDE-22EC3FEB85BC}" name="Source">
       <GROUP id="{0777CE9E-77F0-D8ED-8538-3EC0B8CFBC5B}" name="OpenGL">
         <GROUP id="{4B05D936-72DC-E0A6-1AE6-389E174EF515}" name="shaders">
+          <FILE id="frnuZO" name="Grid.frag" compile="1" resource="0" file="Source/shaders/Grid.frag"/>
+          <FILE id="fWPkQU" name="GridUpdater.comp" compile="1" resource="0"
+                file="Source/shaders/GridUpdater.comp"/>
           <FILE id="dVP9vH" name="BufferSummerStep.comp" compile="1" resource="0"
                 file="Source/shaders/BufferSummerStep.comp"/>
           <FILE id="DJ0iY5" name="FFTMagnitudeComputer.comp" compile="1" resource="0"
@@ -752,6 +755,9 @@
           <FILE id="BQ6SfH" name="Waveform.frag" compile="0" resource="1" file="Source/shaders/Waveform.frag"/>
           <FILE id="dUe7cu" name="Vertex.vert" compile="0" resource="1" file="Source/shaders/Vertex.vert"/>
         </GROUP>
+        <FILE id="IqdB3p" name="RDSimulation.cpp" compile="1" resource="0"
+              file="Source/RDSimulation.cpp"/>
+        <FILE id="GjBCs4" name="RDSimulation.h" compile="0" resource="0" file="Source/RDSimulation.h"/>
         <FILE id="DfCX35" name="Meter.cpp" compile="1" resource="0" file="Source/Meter.cpp"/>
         <FILE id="neydmn" name="Meter.h" compile="0" resource="0" file="Source/Meter.h"/>
         <FILE id="yt9dpc" name="GPUMemory.cpp" compile="1" resource="0" file="Source/GPUMemory.cpp"/>

@@ -8,10 +8,9 @@
 
 using namespace juce::gl;
 
-//GPUAudioProcessor==========================
-
 MultiMeterRenderer::MultiMeterRenderer(SyncBuffer& buf)
-    : dspManager(buf)
+    : dspManager(buf, gpuMemory)
+    , rdSimulator(gpuMemory)
 {
     static_assert(  GPU_BUFFER_SIZE >= 128
                 &&  (GPU_BUFFER_SIZE & (GPU_BUFFER_SIZE - 1)) == 0);
@@ -36,21 +35,25 @@ void MultiMeterRenderer::newOpenGLContextCreated()
     MeterManager::setContext(currentContext);
 
     //Meter============================
+    //MeterManager::addMeter("../../Source/shaders/Vertex.vert"
+    //                            , "../../Source/shaders/Waveform.frag"
+    //                            , -0.9f, -0.9f
+    //                            , 800, 300);
+    //MeterManager::addMeter("../../Source/shaders/Vertex.vert"
+    //                            , "../../Source/shaders/Debug.frag"
+    //                            , -1.0f, 0.0f
+    //                            , 800, 300);
+    //MeterManager::addMeter("../../Source/shaders/Vertex.vert"
+    //                            , "../../Source/shaders/RMS.frag"
+    //                            , 0.9f, -1.0f
+    //                            , 30, 350);
     MeterManager::addMeter("../../Source/shaders/Vertex.vert"
-                                , "../../Source/shaders/Waveform.frag"
-                                , -0.9f, -0.9f
-                                , 800, 300);
-    MeterManager::addMeter("../../Source/shaders/Vertex.vert"
-                                , "../../Source/shaders/Debug.frag"
-                                , -1.0f, 0.0f
-                                , 800, 300);
-    MeterManager::addMeter("../../Source/shaders/Vertex.vert"
-                                , "../../Source/shaders/RMS.frag"
-                                , 0.9f, -1.0f
-                                , 30, 350);
+                                , "../../Source/shaders/Grid.frag"
+                                , -1.0f, -1.0f
+                                , 800, 600);
 
     //GPUAudioProcessor========================
-    initialised.set(dspManager.initialize());
+    initialised.set(dspManager.initialize() && rdSimulator.initialize(5, 5));
 
     //Deve stare dopo che initialised diventa true
     updateDPIScaleFactor();
@@ -83,6 +86,8 @@ void MultiMeterRenderer::renderOpenGL()
 
     }
 
+    rdSimulator.updateGrid();
+
     clear();
 
     MeterManager::draw();
@@ -98,11 +103,15 @@ void MultiMeterRenderer::openGLContextClosing()
     //deve stare all'inizio
     initialised.set(false);
 
-    //Meter=========
+    //Meter============
     MeterManager::reset();
 
     //Computers========
-    dspManager.reset();
+    dspManager.releaseResources();
+    rdSimulator.releaseResources();
+
+    //Memory===========
+    gpuMemory.releaseResources();
 }
 
 void MultiMeterRenderer::updateDPIScaleFactor()

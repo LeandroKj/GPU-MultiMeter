@@ -20,10 +20,9 @@ bool GPUMemory::bindSSBO(SSBOType type)
     return true;
 }
 
-void GPUMemory::reset()
+void GPUMemory::releaseResources()
 {
     SSBOs.clear();
-
 }
 
 bool GPUMemory::ok()

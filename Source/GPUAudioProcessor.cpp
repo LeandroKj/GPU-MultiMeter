@@ -1,8 +1,9 @@
 #include "GPUAudioProcessor.h"
 #include "GPUMemory.h"
 
-GPUAudioProcessor::GPUAudioProcessor(SyncBuffer& buf)
+GPUAudioProcessor::GPUAudioProcessor(SyncBuffer& buf, GPUMemory& mem)
     : syncBuffer(buf)
+    , memoryManager(mem)
 {}
 
 bool GPUAudioProcessor::initialize()
@@ -153,10 +154,9 @@ void GPUAudioProcessor::generateTwiddleFactors()
 
 }
 
-void GPUAudioProcessor::reset()
+void GPUAudioProcessor::releaseResources()
 {
     shaders.clear();
-    memoryManager.reset();
 }
 
 bool GPUAudioProcessor::copyNewBufferToGPUMemory(unsigned int bufferIndex)
@@ -165,7 +165,8 @@ bool GPUAudioProcessor::copyNewBufferToGPUMemory(unsigned int bufferIndex)
 
     if (!info.chPtr[0] || !info.chPtr[1]) return false;
 
-    memoryManager.bindSSBO(SSBOType::audio);
+    if (!memoryManager.bindSSBO(SSBOType::audio)) { return false; }
+
     unsigned int offset = 2 * GPU_BUFFER_SIZE_BYTES * bufferIndex;
     gl::glBufferSubData(gl::GL_SHADER_STORAGE_BUFFER, offset, GPU_BUFFER_SIZE_BYTES, info.chPtr[0]);
     gl::glBufferSubData(gl::GL_SHADER_STORAGE_BUFFER, offset + GPU_BUFFER_SIZE_BYTES, GPU_BUFFER_SIZE_BYTES, info.chPtr[1]);
@@ -237,15 +238,13 @@ void GPUAudioProcessor::bind(DSPUnit shaderName)
 {
     jassert(shaders.find(shaderName) != shaders.end());
 
-    shaders[shaderName]->bind();
     boundShader = shaders[shaderName].get();
-
+    boundShader->bind();
 }
 
 void GPUAudioProcessor::compute(const unsigned int xGroupsize, const unsigned int yGroupsize, const unsigned int zGroupsize)
 {
     if (boundShader == nullptr) { return; }
     
-    gl::glDispatchCompute(xGroupsize, yGroupsize, zGroupsize);
-    gl::glMemoryBarrier(gl::GL_ALL_BARRIER_BITS);
+    boundShader->dispatchComputation(xGroupsize, yGroupsize, zGroupsize);
 }

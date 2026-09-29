@@ -32,6 +32,16 @@ void ComputeShaderProgram::unbind() const
     glUseProgram(0);
 }
 
+void ComputeShaderProgram::setUniform1f(const std::string& name, float f0)
+{
+    gl::glUniform1f(getUniformLocation(name), f0);
+}
+
+void ComputeShaderProgram::setUniform1ui(const std::string& name, unsigned int i0)
+{
+    gl::glUniform1ui(getUniformLocation(name), i0);
+}
+
 unsigned int ComputeShaderProgram::compileShader(unsigned int type, const std::string& source)
 {
     unsigned int id = glCreateShader(type);

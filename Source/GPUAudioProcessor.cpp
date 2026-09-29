@@ -45,33 +45,33 @@ void GPUAudioProcessor::addUnit(DSPUnit name, const std::string& filepath)
 void GPUAudioProcessor::highPassFilter(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const unsigned int lastSampleIndex)
 {
     bind(highPassFilterUnit);
-    setUniform1ui("u_SrcBufferIndex", srcBufferIndex);
-    setUniform1ui("u_DestBufferIndex", destBufferIndex);
-    setUniform1ui("u_LastSampleIndex", lastSampleIndex);
+    setUniform("u_SrcBufferIndex", srcBufferIndex);
+    setUniform("u_DestBufferIndex", destBufferIndex);
+    setUniform("u_LastSampleIndex", lastSampleIndex);
     compute(GPU_NUM_WORKGROUPS, 2, 1);
 }
 
 void GPUAudioProcessor::gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const float gain)
 {
     bindGain(srcBufferIndex, destBufferIndex);
-    setUniform1f("u_Gain", gain);
-    setUniform1ui("u_Type", GainApplierType::simpleFloat);
+    setUniform("u_Gain", gain);
+    setUniform("u_Type", GainApplierType::simpleFloat);
     compute(GPU_NUM_WORKGROUPS, 1, 1);
 }
 
 void GPUAudioProcessor::gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const unsigned int featureIndex)
 {
     bindGain(srcBufferIndex, destBufferIndex);
-    setUniform1ui("u_FeatureIndex", featureIndex);
-    setUniform1ui("u_Type", GainApplierType::feature);
+    setUniform("u_FeatureIndex", featureIndex);
+    setUniform("u_Type", GainApplierType::feature);
     compute(GPU_NUM_WORKGROUPS, 1, 1);
 }
 
 void GPUAudioProcessor::buffersMultiplier(const unsigned int src1BufferIndex, const unsigned int src2BufferIndex, const unsigned int destBufferIndex, bool divide)
 {
     bindGain(src1BufferIndex, destBufferIndex);
-    setUniform1ui("u_Src2BufferIndex", src2BufferIndex);
-    setUniform1ui("u_Type", divide ? GainApplierType::reciprocalPerSample : GainApplierType::perSample);
+    setUniform("u_Src2BufferIndex", src2BufferIndex);
+    setUniform("u_Type", divide ? GainApplierType::reciprocalPerSample : GainApplierType::perSample);
     compute(GPU_NUM_WORKGROUPS, 1, 1);
 }
 
@@ -80,10 +80,10 @@ void GPUAudioProcessor::magnitudeComputer(const unsigned int srcBufferIndex, con
     gainApplier(srcBufferIndex, auxBufferIndex, 1.0f);
 
     bind(partialPeakFinderUnit);
-    setUniform1ui("u_SrcBufferIndex", srcBufferIndex);
-    setUniform1ui("u_AuxBufferIndex", auxBufferIndex);
-    setUniform1ui("u_MagnitudeIndex", magnitudeIndex);
-    setUniform1ui("u_InverseMagnitudeIndex", inverseMagnitudeIndex);
+    setUniform("u_SrcBufferIndex", srcBufferIndex);
+    setUniform("u_AuxBufferIndex", auxBufferIndex);
+    setUniform("u_MagnitudeIndex", magnitudeIndex);
+    setUniform("u_InverseMagnitudeIndex", inverseMagnitudeIndex);
     for (int numGroups = GPU_BUFFER_SIZE / (2); numGroups > 0; numGroups /= 2)
     {
         compute(numGroups, 1, 1);
@@ -94,14 +94,14 @@ void GPUAudioProcessor::magnitudeComputer(const unsigned int srcBufferIndex, con
 void GPUAudioProcessor::rmsComputer(const unsigned int srcBufferIndex, const unsigned int auxBufferIndex, const unsigned int rmsIndex)
 {
     bindGain(srcBufferIndex, auxBufferIndex);
-    setUniform1ui("u_Type", GainApplierType::perSample | GainApplierType::simpleFloat);
-    setUniform1ui("u_Src2BufferIndex", srcBufferIndex);
-    setUniform1f("u_Gain", 1.0f / GPU_BUFFER_SIZE);
+    setUniform("u_Type", GainApplierType::perSample | GainApplierType::simpleFloat);
+    setUniform("u_Src2BufferIndex", srcBufferIndex);
+    setUniform("u_Gain", 1.0f / GPU_BUFFER_SIZE);
     compute(GPU_NUM_WORKGROUPS, 2, 1);
 
     bind(bufferSummerUnit);
-    setUniform1ui("u_AuxBufferIndex", auxBufferIndex);
-    setUniform1ui("u_RMSIndex", rmsIndex);
+    setUniform("u_AuxBufferIndex", auxBufferIndex);
+    setUniform("u_RMSIndex", rmsIndex);
     for (int numWG = GPU_NUM_WORKGROUPS / 2; numWG > 0; numWG = numWG >> 1)
     {
         compute(numWG, 2, 1);
@@ -112,25 +112,25 @@ void GPUAudioProcessor::rmsComputer(const unsigned int srcBufferIndex, const uns
 void GPUAudioProcessor::bindGain(const unsigned int srcBufferIndex, const unsigned int destBufferIndex)
 {
     bind(gainApplierUnit);
-    setUniform1ui("u_SrcBufferIndex", srcBufferIndex);
-    setUniform1ui("u_DestBufferIndex", destBufferIndex);
+    setUniform("u_SrcBufferIndex", srcBufferIndex);
+    setUniform("u_DestBufferIndex", destBufferIndex);
 }
 
 void GPUAudioProcessor::fftComputer(const unsigned int srcBufferIndex, const unsigned int destBufferIndex)
 {
     bind(fftPreparationUnit);
-    setUniform1ui("u_SrcBufferIndex",   srcBufferIndex);
+    setUniform("u_SrcBufferIndex",   srcBufferIndex);
     compute(GPU_NUM_WORKGROUPS, 2, 1);
 
     bind(butterfliesUnit);
     for (int i = 0; i < LOG2_GPU_BUFFER_SIZE; i++)
     {
-        setUniform1ui("u_Stride", 1 << i);
+        setUniform("u_Stride", 1u << i);
         compute(GPU_NUM_WORKGROUPS / 2, 2 , 1);
     }
 
     bind(fftMagnitudeComputerUnit);
-    setUniform1ui("u_DestBufferIndex",   destBufferIndex);
+    setUniform("u_DestBufferIndex",   destBufferIndex);
     compute(GPU_NUM_WORKGROUPS, 2, 1);
 
 }
@@ -174,29 +174,23 @@ bool GPUAudioProcessor::copyNewBufferToGPUMemory(unsigned int bufferIndex)
     return true;
 }
 
-int GPUAudioProcessor::getUniformLocation(const std::string& name)
+void GPUAudioProcessor::setUniform(const std::string& name, float f0)
 {
-    if (boundShader == nullptr) { return -1; }
-
-    return boundShader->getUniformLocation(name);
+    if (boundShader == nullptr) { return; }
+    boundShader->setUniform1f(name, f0);
 }
 
-void GPUAudioProcessor::setUniform1f(const std::string& name, float f0)
+void GPUAudioProcessor::setUniform(const std::string& name, unsigned int i0)
 {
-    gl::glUniform1f(getUniformLocation(name), f0);
+    if (boundShader == nullptr) { return; }
+    boundShader->setUniform1ui(name, i0);
 }
 
-void GPUAudioProcessor::setUniform1i(const std::string& name, int i0)
-{
-    
-    gl::glUniform1i(getUniformLocation(name), i0);
-}
-
-void GPUAudioProcessor::setUniform1ui(const std::string& name, unsigned int i0)
-{
-    
-    gl::glUniform1ui(getUniformLocation(name), i0);
-}
+//void GPUAudioProcessor::setUniform1i(const std::string& name, int i0)
+//{
+//    
+//    gl::glUniform1i(getUniformLocation(name), i0);
+//}
 
 //void GPUAudioProcessor::setUniform2f(const std::string& name, float f0, float f1)
 //{
@@ -236,9 +230,12 @@ void GPUAudioProcessor::setUniform1ui(const std::string& name, unsigned int i0)
 
 void GPUAudioProcessor::bind(DSPUnit shaderName)
 {
-    jassert(shaders.find(shaderName) != shaders.end());
+    if (shaders.find(shaderName) == shaders.end()) { jassert(initialized); return; };
 
     boundShader = shaders[shaderName].get();
+
+    if (boundShader == nullptr) { jassert(initialized); return; };
+
     boundShader->bind();
 }
 

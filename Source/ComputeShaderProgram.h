@@ -7,9 +7,6 @@
 
 class ComputeShaderProgram
 {
-	friend class GPUAudioProcessor;
-	friend class RDSimulator;
-
 public:
 	ComputeShaderProgram();
 	~ComputeShaderProgram();
@@ -21,13 +18,13 @@ public:
 	static std::string readShader(const std::string& filepath);
 	static unsigned int compileShader(unsigned int type, const std::string& source);
 
+	void bind() const;
+	int getUniformLocation(const std::string& name);
 private:
 	bool link();
 
-	void bind() const;
 	void unbind() const;
 
-	int getUniformLocation(const std::string& name);
 
 	unsigned int m_RendererID;
 	std::unordered_map<std::string, int> m_UniformLocationCache;

@@ -56,8 +56,11 @@ std::string ComputeShaderProgram::readShader(const std::string& filepath)
         {
             ss << "#define LOG2_GPU_BUFFER_SIZE (" + String(LOG2_GPU_BUFFER_SIZE) + ")" << "\n";
             ss << "#define GPU_BUFFER_SIZE (" + String(GPU_BUFFER_SIZE) + ")" << "\n";
+            ss << "#define GPU_WARP " + String(GPU_WARP) + "" << "\n";
         }
-        ss << line << "\n";
+        else {
+            ss << line << "\n";
+        }
     }
 
     return ss.str();

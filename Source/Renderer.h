@@ -38,6 +38,7 @@ enum StereoFeaturesIndex
 
 class MultiMeterRenderer
     : public OpenGLRenderer
+    , private Timer
 {
 
 public:
@@ -55,7 +56,10 @@ public:
 
 private:
 
+    void timerCallback() override;
+
     void drawFps();
+    void drawNewFrame();
 
     GPUAudioProcessor dspManager;
     GPUMemory gpuMemory;
@@ -64,6 +68,7 @@ private:
     float fps = 1.0f;
     uint32 lastSnap = 0;
     uint64 frames = 0;
+    Atomic<bool> shouldDrawNewFrame = false;
 
     Atomic<bool> initialised = false;
 

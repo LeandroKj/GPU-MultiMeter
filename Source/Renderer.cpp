@@ -15,12 +15,15 @@ MultiMeterRenderer::MultiMeterRenderer(SyncBuffer& buf)
     static_assert(  GPU_BUFFER_SIZE >= 128
                 &&  (GPU_BUFFER_SIZE & (GPU_BUFFER_SIZE - 1)) == 0);
 
+
 }
 
 MultiMeterRenderer::~MultiMeterRenderer()
 {
     if(auto c = OpenGLContext::getCurrentContext()) 
         c->detach();
+
+    stopTimer();
 
 }
 
@@ -29,6 +32,8 @@ void MultiMeterRenderer::newOpenGLContextCreated()
     OpenGLContext* currentContext = OpenGLContext::getCurrentContext();
 
     if (currentContext == nullptr) return;
+
+    startTimerHz(FPS);
 
     currentContext->setContinuousRepainting(true);
     currentContext->setSwapInterval(0);
@@ -43,10 +48,10 @@ void MultiMeterRenderer::newOpenGLContextCreated()
     //                            , "../../Source/shaders/Debug.frag"
     //                            , -1.0f, 0.0f
     //                            , 800, 300);
-    //MeterManager::addMeter("../../Source/shaders/Vertex.vert"
-    //                            , "../../Source/shaders/RMS.frag"
-    //                            , 0.9f, -1.0f
-    //                            , 30, 350);
+    MeterManager::addMeter("../../Source/shaders/Vertex.vert"
+                                , "../../Source/shaders/RMS.frag"
+                                , 0.9f, -1.0f
+                                , 30, 350);
     MeterManager::addMeter("../../Source/shaders/Vertex.vert"
                                 , "../../Source/shaders/Grid.frag"
                                 , -1.0f, -1.0f
@@ -86,22 +91,18 @@ void MultiMeterRenderer::renderOpenGL()
 
     }
 
-    rdSimulator.updateGrid();
-
-    clear();
-
-    MeterManager::draw();
-
-    drawFps();
-
-    //drawErrorPage();
-
+    if (shouldDrawNewFrame.compareAndSetBool(false, true))
+    {
+        drawNewFrame();
+    }
 }
 
 void MultiMeterRenderer::openGLContextClosing()
 {
     //deve stare all'inizio
     initialised.set(false);
+
+    stopTimer();
 
     //Meter============
     MeterManager::reset();
@@ -127,15 +128,16 @@ void MultiMeterRenderer::clear()
     glClearColor(0.5f, 0.5f, 0.5f, 1.0f);
 }
 
+void MultiMeterRenderer::timerCallback()
+{
+    shouldDrawNewFrame.set(true);
+}
+
 void MultiMeterRenderer::drawFps()
 {
-    if (frames % 60 == 0)
-    {
-        auto snap = Time::getMillisecondCounter();
-        fps = 60.0f * 1000.0f / (float)(snap - lastSnap);
-        lastSnap = snap;
-    }
-
+    auto snap = Time::getMillisecondCounter();
+    fps = FPS * 1000.0f / (float)(snap - lastSnap);
+    lastSnap = snap;
 
     glBegin(GL_LINES);
 
@@ -156,6 +158,17 @@ void MultiMeterRenderer::drawFps()
     glVertex2f(0.935f, 480.0f / (float)GPU_BUFFER_SIZE);
 
     glEnd();
+}
+
+void MultiMeterRenderer::drawNewFrame()
+{
+    rdSimulator.updateGrid();
+
+    clear();
+
+    MeterManager::draw();
+
+    drawFps();
 }
 
 void MultiMeterRenderer::drawErrorPage(NormalizedCorners corners, Colour c)

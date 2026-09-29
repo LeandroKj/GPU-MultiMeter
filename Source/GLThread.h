@@ -2,12 +2,12 @@
 
 #include <JuceHeader.h>
 
-class EditorThread
+class GLThread
 	: public Thread
 {
 public:
 
-	EditorThread(OpenGLContext& ctx);
+	GLThread(OpenGLContext& ctx);
 
 
 private:
@@ -15,5 +15,5 @@ private:
 	void run() override;
 	OpenGLContext& context;
 
-	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(EditorThread);
+	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(GLThread);
 };

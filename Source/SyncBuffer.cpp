@@ -3,6 +3,12 @@
 #include "SyncBuffer.h"
 #include "Renderer.h"
 
+SyncBuffer::SyncBuffer()
+{
+    syncBuffer[0].clear();
+    syncBuffer[1].clear();
+}
+
 void SyncBuffer::prepareToPlay(int samplesPerBlock)
 {
 	syncBuffer[0].setSize(2, GPU_BUFFER_SIZE);

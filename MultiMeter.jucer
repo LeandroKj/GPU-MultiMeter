@@ -755,6 +755,8 @@
           <FILE id="BQ6SfH" name="Waveform.frag" compile="0" resource="1" file="Source/shaders/Waveform.frag"/>
           <FILE id="dUe7cu" name="Vertex.vert" compile="0" resource="1" file="Source/shaders/Vertex.vert"/>
         </GROUP>
+        <FILE id="jvzDlC" name="GLThread.cpp" compile="1" resource="0" file="Source/GLThread.cpp"/>
+        <FILE id="HMUjcY" name="GLThread.h" compile="0" resource="0" file="Source/GLThread.h"/>
         <FILE id="IqdB3p" name="RDSimulation.cpp" compile="1" resource="0"
               file="Source/RDSimulation.cpp"/>
         <FILE id="GjBCs4" name="RDSimulation.h" compile="0" resource="0" file="Source/RDSimulation.h"/>
@@ -780,9 +782,6 @@
         <FILE id="Ubzfvy" name="Renderer.h" compile="0" resource="0" file="Source/Renderer.h"/>
       </GROUP>
       <GROUP id="{15662B96-2478-0FD0-7012-B23CE7FA8D79}" name="GUI">
-        <FILE id="jvzDlC" name="EditorThread.cpp" compile="1" resource="0"
-              file="Source/EditorThread.cpp"/>
-        <FILE id="HMUjcY" name="EditorThread.h" compile="0" resource="0" file="Source/EditorThread.h"/>
         <FILE id="txxtqj" name="PluginEditor.cpp" compile="1" resource="0"
               file="Source/PluginEditor.cpp"/>
         <FILE id="TuQOgb" name="PluginEditor.h" compile="0" resource="0" file="Source/PluginEditor.h"/>

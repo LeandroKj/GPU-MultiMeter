@@ -4,7 +4,8 @@
 GPUAudioProcessor::GPUAudioProcessor(SyncBuffer& buf, GPUMemory& mem)
     : syncBuffer(buf)
     , memoryManager(mem)
-{}
+{
+}
 
 bool GPUAudioProcessor::initialize()
 {

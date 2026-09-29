@@ -8,6 +8,7 @@
 #include "SyncBuffer.h"
 #include "GPUMemory.h"
 #include "RDSimulation.h"
+#include "GLThread.h"
 
 #include "Utilities.h"
 
@@ -39,6 +40,7 @@ enum StereoFeaturesIndex
 class MultiMeterRenderer
     : public OpenGLRenderer
     , private Timer
+    , private ChangeListener
 {
 
 public:
@@ -57,6 +59,9 @@ public:
 private:
 
     void timerCallback() override;
+    void changeListenerCallback(ChangeBroadcaster* source) override;
+
+    void processNewBlock();
 
     void drawFps();
     void drawNewFrame();
@@ -65,10 +70,13 @@ private:
     GPUMemory gpuMemory;
     RDSimulator rdSimulator;
 
+    OpenGLContext* currentContext = nullptr;
+    InterProcessLock lock;
+
     float fps = 1.0f;
     uint32 lastSnap = 0;
     uint64 frames = 0;
-    Atomic<bool> shouldDrawNewFrame = false;
+    Atomic<bool> shouldUpdateGrid = false;
 
     Atomic<bool> initialised = false;
 

@@ -2,11 +2,12 @@
 
 #pragma grid
 
+//CAMBIARE DESIGN: dividere il tutto in un sacco di workgroup invece di usare tante invocations
 layout(local_size_x = W, local_size_y = H, local_size_z = 1) in;
 
 layout (std430, binding = 4) buffer data
 {
-  readonly float grid[2][W][H];
+  vec2 grid[2][W][H];
 };
 
 uniform float u_k;
@@ -16,6 +17,6 @@ uniform uint u_PingPong;
 void main()
 {
 
-	
+	grid[1 - u_PingPong][gl_LocalInvocationID.x][gl_LocalInvocationID.y] = 1.0 -  0.99 * grid[u_PingPong][gl_LocalInvocationID.x][gl_LocalInvocationID.y];
 	
 }

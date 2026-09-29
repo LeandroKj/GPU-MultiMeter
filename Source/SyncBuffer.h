@@ -9,10 +9,11 @@ struct SyncInfo
 };
 
 class SyncBuffer
+	: public ChangeBroadcaster
 {
 public:
 
-	SyncBuffer() = default;
+	SyncBuffer();
 
 	void prepareToPlay(int samplesPerBlock);
 

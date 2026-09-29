@@ -11,10 +11,10 @@ using namespace juce::gl;
 MultiMeterRenderer::MultiMeterRenderer(SyncBuffer& buf)
     : dspManager(buf, gpuMemory)
     , rdSimulator(gpuMemory)
+    , lock("render-dsp-lock")
 {
     static_assert(  GPU_BUFFER_SIZE >= 128
                 &&  (GPU_BUFFER_SIZE & (GPU_BUFFER_SIZE - 1)) == 0);
-
 
 }
 
@@ -23,21 +23,21 @@ MultiMeterRenderer::~MultiMeterRenderer()
     if(auto c = OpenGLContext::getCurrentContext()) 
         c->detach();
 
-    stopTimer();
-
 }
 
 void MultiMeterRenderer::newOpenGLContextCreated()
 {
-    OpenGLContext* currentContext = OpenGLContext::getCurrentContext();
+    currentContext = OpenGLContext::getCurrentContext();
 
     if (currentContext == nullptr) return;
 
     startTimerHz(FPS);
 
-    currentContext->setContinuousRepainting(true);
+    //currentContext->setContinuousRepainting(true);
     currentContext->setSwapInterval(0);
     MeterManager::setContext(currentContext);
+
+    //glThread = std::make_unique<GLThread>(*currentContext);
 
     //Meter============================
     //MeterManager::addMeter("../../Source/shaders/Vertex.vert"
@@ -66,7 +66,7 @@ void MultiMeterRenderer::newOpenGLContextCreated()
 
 void MultiMeterRenderer::renderOpenGL()
 {
-    if (OpenGLContext::getCurrentContext() == nullptr) return;
+    if (currentContext == nullptr) return;
 
     using namespace juce::gl;
     if (!initialised.get())
@@ -75,26 +75,11 @@ void MultiMeterRenderer::renderOpenGL()
         return;
     }
 
+    DBG("Frame n " + frames);
+
     frames++;
 
-    //Sincronizzazione tra thread audio e thread OpenGL
-    //Qui la logica sarebbe che se il frame è già stato letto, non si eseguono le compute shader di DSP
-    if (dspManager.copyNewBufferToGPUMemory(0)) {
-
-        //Bisognerebbe aggiungere dei controlli sugli input in modo che non vadano oltre le dimensioni degli ssbo
-        dspManager.rmsComputer(0, 2, StereoFeaturesIndex::rms);
-        dspManager.highPassFilter(0, 1, StereoFeaturesIndex::hpLastSample);
-        dspManager.rmsComputer(1, 2, StereoFeaturesIndex::postHpRms);
-        //dspManager.magnitudeComputer(0, 1, MAGNITUDE_INDEX, INV_MAGNITUDE_INDEX);
-        //dspManager.magnitudeComputer(3, 1, POST_HP_MAGNITUDE_INDEX, POST_HP_INV_MAGNITUDE_INDEX);
-        dspManager.fftComputer(0, 2);
-
-    }
-
-    if (shouldDrawNewFrame.compareAndSetBool(false, true))
-    {
-        drawNewFrame();
-    }
+    drawNewFrame();
 }
 
 void MultiMeterRenderer::openGLContextClosing()
@@ -125,12 +110,55 @@ void MultiMeterRenderer::updateDPIScaleFactor()
 void MultiMeterRenderer::clear()
 {
     glClear(GL_COLOR_BUFFER_BIT);
-    glClearColor(0.5f, 0.5f, 0.5f, 1.0f);
+    glClearColor(1.0f, 0.5f, 0.5f, 1.0f);
 }
 
 void MultiMeterRenderer::timerCallback()
 {
-    shouldDrawNewFrame.set(true);
+    if (currentContext == nullptr) { return; }
+
+    shouldUpdateGrid.set(true);
+
+    currentContext->executeOnGLThread([this](OpenGLContext& ctx) {
+
+        InterProcessLock::ScopedLockType lk(lock);
+
+        ctx.triggerRepaint();
+
+        }, true);
+}
+
+void MultiMeterRenderer::changeListenerCallback(ChangeBroadcaster* source)
+{
+    if (currentContext == nullptr || !currentContext->isActive()) { return; }
+
+
+
+    lock.enter();
+    currentContext->executeOnGLThread([this](OpenGLContext& ctx) {
+
+        processNewBlock();
+
+        }, true);
+    lock.exit();
+
+}
+
+void MultiMeterRenderer::processNewBlock()
+{
+    //Sincronizzazione tra thread audio e thread OpenGL
+    //Qui la logica sarebbe che se il frame è già stato letto, non si eseguono le compute shader di DSP
+    if (dspManager.copyNewBufferToGPUMemory(0)) {
+
+        //Bisognerebbe aggiungere dei controlli sugli input in modo che non vadano oltre le dimensioni degli ssbo
+        dspManager.rmsComputer(0, 2, StereoFeaturesIndex::rms);
+        dspManager.highPassFilter(0, 1, StereoFeaturesIndex::hpLastSample);
+        dspManager.rmsComputer(1, 2, StereoFeaturesIndex::postHpRms);
+        //dspManager.magnitudeComputer(0, 1, MAGNITUDE_INDEX, INV_MAGNITUDE_INDEX);
+        //dspManager.magnitudeComputer(3, 1, POST_HP_MAGNITUDE_INDEX, POST_HP_INV_MAGNITUDE_INDEX);
+        //dspManager.fftComputer(0, 2);
+
+    }
 }
 
 void MultiMeterRenderer::drawFps()
@@ -162,13 +190,14 @@ void MultiMeterRenderer::drawFps()
 
 void MultiMeterRenderer::drawNewFrame()
 {
-    rdSimulator.updateGrid();
+    if (shouldUpdateGrid.compareAndSetBool(false, true)) { rdSimulator.updateGrid(); }
 
     clear();
 
     MeterManager::draw();
 
     drawFps();
+
 }
 
 void MultiMeterRenderer::drawErrorPage(NormalizedCorners corners, Colour c)

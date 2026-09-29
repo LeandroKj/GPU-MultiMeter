@@ -11,7 +11,7 @@
 
 #include "Utilities.h"
 
-#define FPS 60
+#define FPS 60.0f
 #define RT 0.25f
 
 struct NormalizedCorners

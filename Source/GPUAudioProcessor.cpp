@@ -2,8 +2,7 @@
 #include "GPUMemory.h"
 
 GPUAudioProcessor::GPUAudioProcessor(SyncBuffer& buf, GPUMemory& mem)
-    : syncBuffer(buf)
-    , memoryManager(mem)
+    : memoryManager(mem)
 {
 }
 
@@ -160,9 +159,9 @@ void GPUAudioProcessor::releaseResources()
     shaders.clear();
 }
 
-bool GPUAudioProcessor::copyNewBufferToGPUMemory(unsigned int bufferIndex)
+bool GPUAudioProcessor::copyNewBufferToGPUMemory(SyncBuffer& buf, unsigned int bufferIndex)
 {
-    SyncInfo info = syncBuffer.getNextBuffer();
+    SyncInfo info = buf.getNextBuffer();
 
     if (!info.chPtr[0] || !info.chPtr[1]) return false;
 

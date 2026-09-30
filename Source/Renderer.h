@@ -61,14 +61,13 @@ private:
     void timerCallback() override;
     void changeListenerCallback(ChangeBroadcaster* source) override;
 
-    void processNewBlock();
-
     void drawFps();
     void drawNewFrame();
 
     GPUAudioProcessor dspManager;
     GPUMemory gpuMemory;
     RDSimulator rdSimulator;
+    SyncBuffer& syncBuf;
 
     OpenGLContext* currentContext = nullptr;
     InterProcessLock lock;

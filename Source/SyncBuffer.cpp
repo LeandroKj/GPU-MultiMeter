@@ -93,4 +93,6 @@ void SyncBuffer::publishBuffer(int channel)
     writeBufferIndex.set(1 - channel);
 
     wFrameCount++;
+
+    sendChangeMessage();
 }

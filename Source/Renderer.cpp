@@ -12,9 +12,11 @@ MultiMeterRenderer::MultiMeterRenderer(SyncBuffer& buf)
     : dspManager(buf, gpuMemory)
     , rdSimulator(gpuMemory)
     , lock("render-dsp-lock")
+    , syncBuf(buf)
 {
     static_assert(  GPU_BUFFER_SIZE >= 128
                 &&  (GPU_BUFFER_SIZE & (GPU_BUFFER_SIZE - 1)) == 0);
+
 
 }
 
@@ -31,10 +33,9 @@ void MultiMeterRenderer::newOpenGLContextCreated()
 
     if (currentContext == nullptr) return;
 
-    startTimerHz(FPS);
 
     //currentContext->setContinuousRepainting(true);
-    currentContext->setSwapInterval(0);
+    //currentContext->setSwapInterval(0);
     MeterManager::setContext(currentContext);
 
     //glThread = std::make_unique<GLThread>(*currentContext);
@@ -60,8 +61,11 @@ void MultiMeterRenderer::newOpenGLContextCreated()
     //GPUAudioProcessor========================
     initialised.set(dspManager.initialize() && rdSimulator.initialize(5, 5));
 
-    //Deve stare dopo che initialised diventa true
+    //Devono stare dopo che initialised diventa true
     updateDPIScaleFactor();
+    const MessageManagerLock lk;
+    syncBuf.addChangeListener(this);
+    startTimerHz(FPS);
 }
 
 void MultiMeterRenderer::renderOpenGL()
@@ -84,9 +88,10 @@ void MultiMeterRenderer::renderOpenGL()
 
 void MultiMeterRenderer::openGLContextClosing()
 {
-    //deve stare all'inizio
+    //devono stare all'inizio
     initialised.set(false);
-
+    const MessageManagerLock lk;
+    syncBuf.removeChangeListener(this);
     stopTimer();
 
     //Meter============
@@ -125,40 +130,36 @@ void MultiMeterRenderer::timerCallback()
 
         ctx.triggerRepaint();
 
-        }, true);
+        }, false);
 }
 
 void MultiMeterRenderer::changeListenerCallback(ChangeBroadcaster* source)
 {
-    if (currentContext == nullptr || !currentContext->isActive()) { return; }
 
+    if (currentContext == nullptr || !initialised.get()) { return; }
 
+    if (auto buf = dynamic_cast<SyncBuffer*>(source))
+    {
 
-    lock.enter();
-    currentContext->executeOnGLThread([this](OpenGLContext& ctx) {
+        currentContext->executeOnGLThread([this, buf](OpenGLContext& ctx) {
 
-        processNewBlock();
+            InterProcessLock::ScopedLockType lk(lock);
 
-        }, true);
-    lock.exit();
+            if (dspManager.copyNewBufferToGPUMemory(*buf, 0)) {
 
-}
+                //Bisognerebbe aggiungere dei controlli sugli input in modo che non vadano oltre le dimensioni degli ssbo
+                dspManager.rmsComputer(0, 2, StereoFeaturesIndex::rms);
+                dspManager.highPassFilter(0, 1, StereoFeaturesIndex::hpLastSample);
+                dspManager.rmsComputer(1, 2, StereoFeaturesIndex::postHpRms);
+                //dspManager.magnitudeComputer(0, 1, MAGNITUDE_INDEX, INV_MAGNITUDE_INDEX);
+                //dspManager.magnitudeComputer(3, 1, POST_HP_MAGNITUDE_INDEX, POST_HP_INV_MAGNITUDE_INDEX);
+                //dspManager.fftComputer(0, 2);
 
-void MultiMeterRenderer::processNewBlock()
-{
-    //Sincronizzazione tra thread audio e thread OpenGL
-    //Qui la logica sarebbe che se il frame è già stato letto, non si eseguono le compute shader di DSP
-    if (dspManager.copyNewBufferToGPUMemory(0)) {
+            }
 
-        //Bisognerebbe aggiungere dei controlli sugli input in modo che non vadano oltre le dimensioni degli ssbo
-        dspManager.rmsComputer(0, 2, StereoFeaturesIndex::rms);
-        dspManager.highPassFilter(0, 1, StereoFeaturesIndex::hpLastSample);
-        dspManager.rmsComputer(1, 2, StereoFeaturesIndex::postHpRms);
-        //dspManager.magnitudeComputer(0, 1, MAGNITUDE_INDEX, INV_MAGNITUDE_INDEX);
-        //dspManager.magnitudeComputer(3, 1, POST_HP_MAGNITUDE_INDEX, POST_HP_INV_MAGNITUDE_INDEX);
-        //dspManager.fftComputer(0, 2);
-
+        }, false);
     }
+
 }
 
 void MultiMeterRenderer::drawFps()

@@ -49,7 +49,7 @@ public:
 
     void releaseResources();
 
-    bool copyNewBufferToGPUMemory(unsigned int bufferIndex);
+    bool copyNewBufferToGPUMemory(SyncBuffer& buf, unsigned int bufferIndex);
 
 private:
     void addUnit(DSPUnit name, const std::string& filepath);
@@ -74,7 +74,6 @@ private:
     ComputeShaderProgram* boundShader = nullptr;
 
     GPUMemory& memoryManager;
-    SyncBuffer& syncBuffer;
 
     //Set uniforms
     void setUniform(const std::string& name, float f0);

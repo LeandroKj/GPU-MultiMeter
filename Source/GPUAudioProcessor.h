@@ -8,7 +8,7 @@
 
 #include "glm/glm.hpp"
 
-constexpr unsigned int GPU_NUM_WORKGROUPS = (GPU_BUFFER_SIZE / GPU_WARP);
+constexpr unsigned int GPU_NUM_WORKGROUPS = GPU_BUFFER_SIZE / GPU_WARP;
 
 enum DSPUnit
 {

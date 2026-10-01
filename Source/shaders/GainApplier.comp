@@ -27,6 +27,8 @@ void main()
 
 	float gain = 1.0;
 
+	//USARE bitFieldExtract!!!!
+
 	if ((u_Type & (1 << 0)) != 0)
 	{
 		gain *= u_Gain;

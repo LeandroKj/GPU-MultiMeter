@@ -7,26 +7,15 @@ RDSimulator::RDSimulator(GPUMemory& mem)
 bool RDSimulator::initialize(unsigned int w, unsigned int h)
 {
 	gridUpdater = std::make_unique<ComputeShaderProgram>();
+	gridInitializer = std::make_unique<ComputeShaderProgram>();
 
 	//Sono due float per cella, per due griglie (ping-pong)
-	gridBufferSizeInFloats = 2 * 2 * w * h;
-	memoryManager.addSSBO(gridBufferSizeInFloats, SSBOType::grid);
+	memoryManager.addSSBO(2 * 2 * w * h, SSBOType::grid);
 
-	bool ok = memoryManager.ok();
-
-	generateGrid(w, h);
-
-	if (gridUpdater->createFromFilepath("../../Source/shaders/GridUpdater.comp"))
-	{
-		gridUpdater->bind();
-		gridUpdater->setUniform1f("u_k", k);
-		gridUpdater->setUniform1f("u_f", f);
-	}
-	else {
-		ok = false;
-	}
-
-	return ok;
+	return		memoryManager.ok()
+			&&	generateGrid(w, h)
+			&&	gridUpdater->createFromFilepath("../../Source/shaders/GridUpdater.comp")
+		;
 }
 
 void RDSimulator::updateGrid()
@@ -38,30 +27,44 @@ void RDSimulator::updateGrid()
 	//DBG(s);
 
 	gridUpdater->bind();
-	gridUpdater->setUniform1ui("u_PingPong", pingpong);
-	gridUpdater->dispatchComputation(1,1,1);
 
-	pingpong = !pingpong;
+	for (int i = 0; i < 100; i++)
+	{
+		gridUpdater->setUniform1ui("u_PingPong", pingpong);
+		gridUpdater->dispatchComputation(GRID_WIDTH / GPU_WARP, GRID_HEIGHT,1);
+		pingpong = !pingpong;
+	}
+
 }
 
 void RDSimulator::releaseResources()
 {
 	gridUpdater.reset();
+	gridInitializer.reset();
 }
 
-void RDSimulator::generateGrid(unsigned int w, unsigned int h)
+bool RDSimulator::generateGrid(unsigned int w, unsigned int h)
 {
-	std::vector<float> data; data.resize(gridBufferSizeInFloats);
+	std::vector<float> data; data.resize(2 * 2 * w * h);
 
-	for (int i = 0; i < 5 + 0 *gridBufferSizeInFloats / 2; i++)
+	if (!gridInitializer->createFromFilepath("../../Source/shaders/GridInitializer.comp")) { return false; }
+
+	gridInitializer->bind();
+
+	int maxInvocations;
+	int maxWorkgroups[3];
+	int maxWorkgroupSize[3];
+
+	gl::glGetIntegerv(gl::GL_MAX_COMPUTE_WORK_GROUP_INVOCATIONS, &maxInvocations);
+
+	for (int i = 0; i < 3; i++)
 	{
-		data[i] = i % 2;
+		gl::glGetIntegeri_v(gl::GL_MAX_COMPUTE_WORK_GROUP_COUNT, i, &maxWorkgroups[i]);
+		gl::glGetIntegeri_v(gl::GL_MAX_COMPUTE_WORK_GROUP_SIZE, i, &maxWorkgroupSize[i]);
+
 	}
 
-	if (memoryManager.bindSSBO(SSBOType::grid))
-	{
-		gl::glBufferSubData(gl::GL_SHADER_STORAGE_BUFFER, 0, sizeof(float) * gridBufferSizeInFloats, data.data());
-	}
+	gridInitializer->dispatchComputation(GRID_WIDTH / GPU_WARP, GRID_HEIGHT,1);
+	return true;
 
-	gl::glFinish();
 }

@@ -3,20 +3,51 @@
 #pragma grid
 
 //CAMBIARE DESIGN: dividere il tutto in un sacco di workgroup invece di usare tante invocations
-layout(local_size_x = W, local_size_y = H, local_size_z = 1) in;
+layout(local_size_x = 32, local_size_y = 1, local_size_z = 1) in;
 
 layout (std430, binding = 4) buffer data
 {
   vec2 grid[2][W][H];
 };
 
-uniform float u_k;
-uniform float u_f;
+uniform float u_k = 0.04786;
+uniform float u_f = 0.00985;
+uniform float u_TimeStep = 0.1;
 uniform uint u_PingPong;
+
+uniform vec2 diffRates = vec2(1.0, 0.5);
+
+uniform mat3 weights = mat3(
+					0.05,	0.2,	0.05,
+					0.2,	-1.0,	0.2,
+					0.05,	0.2,	0.05
+					);
+
+vec2 getLaplacians(uvec2 coord)
+{
+	vec2 sums = vec2(0.0); 
+
+	for (int x = max(0, int(coord.x) - 1); x <= min(W - 1, coord.x + 1); x++)
+	{
+		for (int y = max(0, int(coord.y) - 1); y <= min(H - 1, coord.y + 1); y++)
+		{
+			sums += grid[u_PingPong][x][y] * weights[x - coord.x + 1][y - coord.y + 1];
+		}
+	}
+
+	return sums;
+}
 
 void main()
 {
+	uvec2 coord = gl_GlobalInvocationID.xy;
 
-	grid[1 - u_PingPong][gl_LocalInvocationID.x][gl_LocalInvocationID.y] = 1.0 -  0.99 * grid[u_PingPong][gl_LocalInvocationID.x][gl_LocalInvocationID.y];
-	
+	if (any(greaterThanEqual(coord, uvec2(W,H)))) { return; }
+
+	vec2 a_b = grid[u_PingPong][coord.x][coord.y];
+
+	float ab2 = a_b[0] * a_b[1] * a_b[1];
+
+	grid[1 - u_PingPong][coord.x][coord.y] = clamp(a_b + (diffRates * getLaplacians(coord) + vec2(- ab2, ab2) + vec2(u_f * (1.0 - a_b[0]), - (u_k + u_f) * a_b[1])) * u_TimeStep, vec2(0.0), vec2(1.0));
+	//grid[1 - u_PingPong][coord.x][coord.y] = a_b + (diffRates * getLaplacians(coord) + vec2(- ab2, ab2) + vec2(u_f * (1.0 - a_b[0]), - (u_k + u_f) * a_b[1])) * u_TimeStep;
 }

@@ -15,7 +15,10 @@ MultiMeterRenderer::MultiMeterRenderer(SyncBuffer& buf)
     , syncBuf(buf)
 {
     static_assert(  GPU_BUFFER_SIZE >= 128
-                &&  (GPU_BUFFER_SIZE & (GPU_BUFFER_SIZE - 1)) == 0);
+                &&  (GPU_BUFFER_SIZE & (GPU_BUFFER_SIZE - 1)) == 0
+                &&  (GRID_WIDTH / GPU_WARP > 0)
+                &&  (GRID_WIDTH % 32 == 0)
+                );
 
 
 }
@@ -59,7 +62,7 @@ void MultiMeterRenderer::newOpenGLContextCreated()
                                 , 800, 600);
 
     //GPUAudioProcessor========================
-    initialised.set(dspManager.initialize() && rdSimulator.initialize(5, 5));
+    initialised.set(dspManager.initialize() && rdSimulator.initialize(GRID_WIDTH, GRID_HEIGHT));
 
     //Devono stare dopo che initialised diventa true
     updateDPIScaleFactor();
@@ -84,6 +87,9 @@ void MultiMeterRenderer::renderOpenGL()
     frames++;
 
     drawNewFrame();
+
+    drawFps();
+
 }
 
 void MultiMeterRenderer::openGLContextClosing()
@@ -123,14 +129,7 @@ void MultiMeterRenderer::timerCallback()
     if (currentContext == nullptr) { return; }
 
     shouldUpdateGrid.set(true);
-
-    currentContext->executeOnGLThread([this](OpenGLContext& ctx) {
-
-        InterProcessLock::ScopedLockType lk(lock);
-
-        ctx.triggerRepaint();
-
-        }, false);
+    currentContext->triggerRepaint();
 }
 
 void MultiMeterRenderer::changeListenerCallback(ChangeBroadcaster* source)
@@ -165,7 +164,7 @@ void MultiMeterRenderer::changeListenerCallback(ChangeBroadcaster* source)
 void MultiMeterRenderer::drawFps()
 {
     auto snap = Time::getMillisecondCounter();
-    fps = FPS * 1000.0f / (float)(snap - lastSnap);
+    fps = 1000.0f / (float)(snap - lastSnap);
     lastSnap = snap;
 
     glBegin(GL_LINES);
@@ -191,13 +190,14 @@ void MultiMeterRenderer::drawFps()
 
 void MultiMeterRenderer::drawNewFrame()
 {
-    if (shouldUpdateGrid.compareAndSetBool(false, true)) { rdSimulator.updateGrid(); }
+    if (shouldUpdateGrid.compareAndSetBool(false, true)) {
+        InterProcessLock::ScopedLockType lk(lock);
+        rdSimulator.updateGrid();
+    }
 
     clear();
 
     MeterManager::draw();
-
-    drawFps();
 
 }
 

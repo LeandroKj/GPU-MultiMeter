@@ -15,9 +15,12 @@ void main()
 {
     vec2 st = (u_NormalizationMatrix * vec3(gl_FragCoord.x, gl_FragCoord.y, 1.0)).xy;
 
-    uvec2 coord =  uvec2(st.x * 2 * W, st.y * H);
-    uint ch = coord.x / W;
-    coord.x %= W; 
-    gl_FragColor = vec4(grid[ch][coord.x][coord.y], 0.0, 1.0);
+    uvec2 coord =  uvec2(st.x * float(W), st.y * float(H));
+
+    vec2 chem = grid[0][coord.x][coord.y];
+
+    float color = chem.x / (chem.y + chem.x);
+
+    gl_FragColor = vec4(vec3(color), 1.0);
 
 }

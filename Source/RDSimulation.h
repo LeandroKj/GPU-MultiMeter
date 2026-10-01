@@ -18,15 +18,11 @@ public:
 
 private:
 
-	void generateGrid(unsigned int w, unsigned int h);
-
-	unsigned int gridBufferSizeInFloats = 0;
-
-	float k = .06264f;
-	float f = .06100f;
+	bool generateGrid(unsigned int w, unsigned int h);
 
 	bool pingpong = false;
 
 	GPUMemory& memoryManager;
 	std::unique_ptr<ComputeShaderProgram> gridUpdater;
+	std::unique_ptr<ComputeShaderProgram> gridInitializer;
 };

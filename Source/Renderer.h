@@ -9,25 +9,11 @@
 #include "GPUMemory.h"
 #include "RDSimulation.h"
 #include "GLThread.h"
+#include "Meter.h"
 
 #include "Utilities.h"
 
 #define RT 0.25f
-
-struct NormalizedCorners
-{
-    float L;
-    float R;
-    float U;
-    float D;
-
-    NormalizedCorners(float l = 0.0f, float u = 0.0f, float r = 0.0f, float d = 0.0f)
-        : L(l)
-        , U(u)
-        , R(r)
-        , D(d)
-    {}
-};
 
 enum StereoFeaturesIndex
 {
@@ -67,6 +53,8 @@ private:
     GPUMemory gpuMemory;
     RDSimulator rdSimulator;
     SyncBuffer& syncBuf;
+
+    std::unique_ptr<Meter> gridDisplayer;
 
     OpenGLContext* currentContext = nullptr;
     InterProcessLock lock;

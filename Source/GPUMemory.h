@@ -9,7 +9,6 @@ enum SSBOType
     features,
     twiddles,
     fftaux,
-    grid
 };
 
 class GPUMemory

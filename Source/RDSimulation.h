@@ -25,4 +25,6 @@ private:
 	GPUMemory& memoryManager;
 	std::unique_ptr<ComputeShaderProgram> gridUpdater;
 	std::unique_ptr<ComputeShaderProgram> gridInitializer;
+
+	unsigned int gridTex;
 };

@@ -11,7 +11,7 @@ MultiMeterAudioProcessorEditor::MultiMeterAudioProcessorEditor(MultiMeterAudioPr
     openGLContext.setRenderer(&renderer);
     openGLContext.setComponentPaintingEnabled(false);
     openGLContext.attachTo(*this);
-    setSize(800, 600);
+    setSize(1000, 800);
 
 }
 

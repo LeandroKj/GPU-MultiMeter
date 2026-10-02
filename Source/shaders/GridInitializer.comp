@@ -2,22 +2,18 @@
 
 #pragma grid
 
-//CAMBIARE DESIGN: dividere il tutto in un sacco di workgroup invece di usare tante invocations
-layout(local_size_x = 32, local_size_y = 1, local_size_z = 1) in;
+layout(local_size_x = 32, local_size_y = 1) in;
 
-layout (std430, binding = 4) buffer data
-{
-  vec2 grid[2][W][H];
-};
+layout(binding = 0, rg32f) uniform image3D grid;
 
 void main()
 {
-	uvec2 coord = gl_GlobalInvocationID.xy;
-	vec2 size = vec2(W, H);
+	ivec2 coord = ivec2(gl_GlobalInvocationID.xy);
 
-	float dist = distance(size * 0.5, vec2(coord));
+	float dist = distance(vec2(W, H) * 0.5, vec2(coord));
 
-	grid[0][coord.x][coord.y] = vec2(1.0, float(dist < 5));
-	//grid[0][coord.x][coord.y] = vec2(1.0, float(coord.x == coord.y));
-	
+	vec4 chem = vec4(1.0, float(dist < 50), 0, 0);
+
+	imageStore(grid, ivec3(coord , 0), chem);
+	imageStore(grid, ivec3(coord, 1), vec4(0.0));
 }

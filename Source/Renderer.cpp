@@ -5,6 +5,7 @@
 #include "GPUAudioProcessor.h"
 #include "GPUMemory.h"
 #include "MetersManager.h"
+#include "Meter.h"
 
 using namespace juce::gl;
 
@@ -56,10 +57,22 @@ void MultiMeterRenderer::newOpenGLContextCreated()
                                 , "../../Source/shaders/RMS.frag"
                                 , 0.9f, -1.0f
                                 , 30, 350);
-    MeterManager::addMeter("../../Source/shaders/Vertex.vert"
-                                , "../../Source/shaders/Grid.frag"
-                                , -1.0f, -1.0f
-                                , 800, 600);
+    //MeterManager::addMeter("../../Source/shaders/Vertex.vert"
+    //                            , "../../Source/shaders/Grid.frag"
+    //                            , -1.0f, -1.0f
+    //                            , 800, 600);
+
+    gridDisplayer = std::make_unique<Meter>(*currentContext
+        , "../../Source/shaders/Vertex.vert"
+        , "../../Source/shaders/Grid.frag");
+
+    gridDisplayer->setNormalizedPosition(-0.9f, -0.9f);
+    gridDisplayer->setSize(900, 700);
+    gridDisplayer->updateDPIScaleFactor();
+
+    OpenGLShaderProgram& TEMPORARYp = gridDisplayer->TEMPORARYgetProgram();
+    TEMPORARYp.use();
+    TEMPORARYp.setUniform("tex", 0);
 
     //GPUAudioProcessor========================
     initialised.set(dspManager.initialize() && rdSimulator.initialize(GRID_WIDTH, GRID_HEIGHT));
@@ -87,6 +100,8 @@ void MultiMeterRenderer::renderOpenGL()
     frames++;
 
     drawNewFrame();
+
+    gridDisplayer->draw();
 
     drawFps();
 

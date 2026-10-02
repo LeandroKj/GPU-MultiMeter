@@ -8,10 +8,25 @@ constexpr unsigned int GPU_BUFFER_SIZE_BYTES = sizeof(float) * GPU_BUFFER_SIZE;
 
 constexpr unsigned int GPU_WARP = 32u;
 
-constexpr unsigned int GRID_WIDTH =		256;
-constexpr unsigned int GRID_HEIGHT =	256;
+constexpr unsigned int GRID_WIDTH =		1024;
+constexpr unsigned int GRID_HEIGHT =	1024;
 
 constexpr float FPS = 60.0f;
+
+struct NormalizedCorners
+{
+    float L;
+    float R;
+    float U;
+    float D;
+
+    NormalizedCorners(float l = 0.0f, float u = 0.0f, float r = 0.0f, float d = 0.0f)
+        : L(l)
+        , U(u)
+        , R(r)
+        , D(d)
+    {}
+};
 
 //Migliorie
 // Aggiungere gli SSBO direttamente in bytes invece che in camponi, si fa prima

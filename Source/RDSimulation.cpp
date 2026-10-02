@@ -9,11 +9,7 @@ bool RDSimulator::initialize(unsigned int w, unsigned int h)
 	gridUpdater = std::make_unique<ComputeShaderProgram>();
 	gridInitializer = std::make_unique<ComputeShaderProgram>();
 
-	//Sono due float per cella, per due griglie (ping-pong)
-	memoryManager.addSSBO(2 * 2 * w * h, SSBOType::grid);
-
-	return		memoryManager.ok()
-			&&	generateGrid(w, h)
+	return		generateGrid(w, h)
 			&&	gridUpdater->createFromFilepath("../../Source/shaders/GridUpdater.comp")
 		;
 }
@@ -22,13 +18,9 @@ void RDSimulator::updateGrid()
 {
 	if (gridUpdater == nullptr) { return; }
 
-	//String s = pingpong ? "ping" : "pong";
-
-	//DBG(s);
-
 	gridUpdater->bind();
 
-	for (int i = 0; i < 100; i++)
+	for (int i = 0; i < 10; i++)
 	{
 		gridUpdater->setUniform1ui("u_PingPong", pingpong);
 		gridUpdater->dispatchComputation(GRID_WIDTH / GPU_WARP, GRID_HEIGHT,1);
@@ -45,26 +37,24 @@ void RDSimulator::releaseResources()
 
 bool RDSimulator::generateGrid(unsigned int w, unsigned int h)
 {
-	std::vector<float> data; data.resize(2 * 2 * w * h);
+	using namespace juce::gl;
 
 	if (!gridInitializer->createFromFilepath("../../Source/shaders/GridInitializer.comp")) { return false; }
 
+
+	//Serve una funzione di memoryManager per fare sta roba
+	glCreateTextures(GL_TEXTURE_3D, 1, & gridTex);
+	glTextureStorage3D(gridTex, 1, GL_RG32F, w, h, 2);
+	glTextureParameteri(gridTex, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	glTextureParameteri(gridTex, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	glTextureParameteri(gridTex, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	glTextureParameteri(gridTex, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+	glBindImageTexture(0, gridTex, 0, GL_TRUE, 0, GL_READ_WRITE, GL_RG32F);
+	glBindTextureUnit(0, gridTex);
+
 	gridInitializer->bind();
-
-	int maxInvocations;
-	int maxWorkgroups[3];
-	int maxWorkgroupSize[3];
-
-	gl::glGetIntegerv(gl::GL_MAX_COMPUTE_WORK_GROUP_INVOCATIONS, &maxInvocations);
-
-	for (int i = 0; i < 3; i++)
-	{
-		gl::glGetIntegeri_v(gl::GL_MAX_COMPUTE_WORK_GROUP_COUNT, i, &maxWorkgroups[i]);
-		gl::glGetIntegeri_v(gl::GL_MAX_COMPUTE_WORK_GROUP_SIZE, i, &maxWorkgroupSize[i]);
-
-	}
-
 	gridInitializer->dispatchComputation(GRID_WIDTH / GPU_WARP, GRID_HEIGHT,1);
+
 	return true;
 
 }

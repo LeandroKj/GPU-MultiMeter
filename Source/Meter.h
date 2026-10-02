@@ -1,8 +1,7 @@
 #pragma once
 #include <JuceHeader.h>
 
-#include "Renderer.h"
-
+#include "Utilities.h"
 
 class Meter
 {
@@ -17,6 +16,8 @@ public:
     void updateDPIScaleFactor();
 
     bool isInitialized();
+
+    OpenGLShaderProgram& TEMPORARYgetProgram();
 
 private:
 

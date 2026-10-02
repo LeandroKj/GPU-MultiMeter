@@ -17,7 +17,7 @@ Meter::~Meter() {}
 void Meter::draw()
 {
     if (parentComponent == nullptr) { return; }
-    if (!initialized) { MultiMeterRenderer::drawErrorPage(corners); return; }
+    //if (!initialized) { MultiMeterRenderer::drawErrorPage(corners); return; }
 
     screenShaderProgram.use();
 
@@ -51,6 +51,11 @@ void Meter::updateDPIScaleFactor()
 bool Meter::isInitialized()
 {
     return initialized;
+}
+
+OpenGLShaderProgram& Meter::TEMPORARYgetProgram()
+{
+    return screenShaderProgram;
 }
 
 void Meter::updateNormalizationMatrix()

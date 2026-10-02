@@ -2,17 +2,13 @@
 
 #pragma grid
 
-//CAMBIARE DESIGN: dividere il tutto in un sacco di workgroup invece di usare tante invocations
-layout(local_size_x = 32, local_size_y = 1, local_size_z = 1) in;
+layout(local_size_x = 32) in;
 
-layout (std430, binding = 4) buffer data
-{
-  vec2 grid[2][W][H];
-};
+layout(binding = 0, rg32f) uniform image3D grid;
 
 uniform float u_k = 0.04786;
 uniform float u_f = 0.00985;
-uniform float u_TimeStep = 0.1;
+uniform float u_TimeStep = 1.0;
 uniform uint u_PingPong;
 
 uniform vec2 diffRates = vec2(1.0, 0.5);
@@ -23,15 +19,15 @@ uniform mat3 weights = mat3(
 					0.05,	0.2,	0.05
 					);
 
-vec2 getLaplacians(uvec2 coord)
+vec2 getLaplacians(ivec3 coord)
 {
 	vec2 sums = vec2(0.0); 
 
-	for (int x = max(0, int(coord.x) - 1); x <= min(W - 1, coord.x + 1); x++)
+	for (int x = max(0, coord.x - 1); x <= min(W - 1, coord.x + 1); x++)
 	{
-		for (int y = max(0, int(coord.y) - 1); y <= min(H - 1, coord.y + 1); y++)
+		for (int y = max(0, coord.y - 1); y <= min(H - 1, coord.y + 1); y++)
 		{
-			sums += grid[u_PingPong][x][y] * weights[x - coord.x + 1][y - coord.y + 1];
+			sums += imageLoad(grid, ivec3(x, y, coord.z)).xy * weights[x - coord.x + 1][y - coord.y + 1];
 		}
 	}
 
@@ -40,14 +36,13 @@ vec2 getLaplacians(uvec2 coord)
 
 void main()
 {
-	uvec2 coord = gl_GlobalInvocationID.xy;
+	ivec3 coord = ivec3(gl_GlobalInvocationID.xy, u_PingPong);
 
-	if (any(greaterThanEqual(coord, uvec2(W,H)))) { return; }
-
-	vec2 a_b = grid[u_PingPong][coord.x][coord.y];
+	vec2 a_b = imageLoad(grid, coord).xy;
 
 	float ab2 = a_b[0] * a_b[1] * a_b[1];
 
-	grid[1 - u_PingPong][coord.x][coord.y] = clamp(a_b + (diffRates * getLaplacians(coord) + vec2(- ab2, ab2) + vec2(u_f * (1.0 - a_b[0]), - (u_k + u_f) * a_b[1])) * u_TimeStep, vec2(0.0), vec2(1.0));
-	//grid[1 - u_PingPong][coord.x][coord.y] = a_b + (diffRates * getLaplacians(coord) + vec2(- ab2, ab2) + vec2(u_f * (1.0 - a_b[0]), - (u_k + u_f) * a_b[1])) * u_TimeStep;
+	vec2 chem = clamp(a_b + (diffRates * getLaplacians(coord) + vec2(- ab2, ab2) + vec2(u_f * (1.0 - a_b[0]), - (u_k + u_f) * a_b[1])) * u_TimeStep, vec2(0.0), vec2(1.0));
+
+	imageStore(grid, ivec3(coord.xy, 1 - u_PingPong), vec4(chem, 0, 0));
 }

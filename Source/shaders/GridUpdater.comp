@@ -11,7 +11,7 @@ uniform float u_f = 0.00985;
 uniform float u_TimeStep = 1.0;
 uniform uint u_PingPong;
 
-uniform vec2 diffRates = vec2(1.0, 0.5);
+uniform vec2 diffRates = vec2(1.0, 0.5) * .15;
 
 uniform mat3 weights = mat3(
 					0.05,	0.2,	0.05,

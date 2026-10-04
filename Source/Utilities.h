@@ -8,8 +8,8 @@ constexpr unsigned int GPU_BUFFER_SIZE_BYTES = sizeof(float) * GPU_BUFFER_SIZE;
 
 constexpr unsigned int GPU_WARP = 32u;
 
-constexpr unsigned int GRID_WIDTH =		1024;
-constexpr unsigned int GRID_HEIGHT =	1024;
+constexpr unsigned int GRID_WIDTH =		512;
+constexpr unsigned int GRID_HEIGHT =	512;
 
 constexpr float FPS = 60.0f;
 

@@ -1,10 +1,16 @@
 #version 430 core
 
+#pragma MultiMeter
 #pragma grid
 
 layout(local_size_x = 32) in;
 
 layout(binding = 0, rg32f) uniform image3D grid;
+
+layout (std430, binding = 0) buffer audio
+{
+  float buffers[][2][GPU_BUFFER_SIZE];
+};
 
 uniform float u_k = 0.03216;
 uniform float u_f = 0.00200;
@@ -38,7 +44,19 @@ void main()
 {
 	ivec3 coord = ivec3(gl_GlobalInvocationID.xy, u_PingPong);
 
-	vec2 a_b = imageLoad(grid, coord).xy;
+	vec2 st = vec2(coord.xy) / vec2(W,H);
+
+    uint bin = uint(W * pow(2, 4 + st.x * (14.29 - 4)) / 24000.0);
+
+	float fft = (buffers[2][0][bin]);
+
+	//fft = clamp(fft, 0.6, 1.0);
+//	fft -= 0.6;
+//	fft /= 0.4;
+
+	vec2 draw = vec2(0.0, float(abs(st.y - 0.5) < 0.001 && fft > 0.6));
+
+	vec2 a_b = imageLoad(grid, coord).xy + draw;
 
 	float ab2 = a_b[0] * a_b[1] * a_b[1];
 

@@ -162,12 +162,13 @@ void MultiMeterRenderer::changeListenerCallback(ChangeBroadcaster* source)
             if (dspManager.copyNewBufferToGPUMemory(*buf, 0)) {
 
                 //Bisognerebbe aggiungere dei controlli sugli input in modo che non vadano oltre le dimensioni degli ssbo
-                dspManager.rmsComputer(0, 2, StereoFeaturesIndex::rms);
-                dspManager.highPassFilter(0, 1, StereoFeaturesIndex::hpLastSample);
-                dspManager.rmsComputer(1, 2, StereoFeaturesIndex::postHpRms);
+                //dspManager.rmsComputer(0, 2, StereoFeaturesIndex::rms);
+                //dspManager.highPassFilter(0, 1, StereoFeaturesIndex::hpLastSample);
+                //dspManager.rmsComputer(1, 2, StereoFeaturesIndex::postHpRms);
                 //dspManager.magnitudeComputer(0, 1, MAGNITUDE_INDEX, INV_MAGNITUDE_INDEX);
                 //dspManager.magnitudeComputer(3, 1, POST_HP_MAGNITUDE_INDEX, POST_HP_INV_MAGNITUDE_INDEX);
-                //dspManager.fftComputer(0, 2);
+                dspManager.fftComputer(0, 2);
+                dspManager.magnitudeComputer(2, 1, 0, 1);
 
             }
 

@@ -34,7 +34,6 @@ void main()
     uint bin2 = uint(ceil(bin));
     //gl_FragColor = vec4(buffers[1][bin1]); return;
     float fftMag = (bin2-bin) * buffers[2][ch][bin1]  + (bin-bin1) * buffers[2][ch][bin2];
-    fftMag = (1 + fftMag ) / 2.0;
     float value = (1 + buffers[1][ch][i]) * 0.5;
 
     //Per mostrare la fft serve calcolare la magnitudine dei vec2 salvati nel binding 3

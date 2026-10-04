@@ -6,8 +6,8 @@ layout(local_size_x = 32) in;
 
 layout(binding = 0, rg32f) uniform image3D grid;
 
-uniform float u_k = 0.04786;
-uniform float u_f = 0.00985;
+uniform float u_k = 0.03216;
+uniform float u_f = 0.00200;
 uniform float u_TimeStep = 1.0;
 uniform uint u_PingPong;
 

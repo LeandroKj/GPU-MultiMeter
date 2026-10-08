@@ -6,8 +6,6 @@
 #include "GPUMemory.h"
 #include "SyncBuffer.h"
 
-#include "glm/glm.hpp"
-
 constexpr unsigned int GPU_NUM_WORKGROUPS = GPU_BUFFER_SIZE / GPU_WARP;
 
 enum DSPUnit
@@ -86,13 +84,6 @@ private:
     //Set uniforms
     void setUniform(const std::string& name, float f0);
     void setUniform(const std::string& name, unsigned int i0);
-    /*void setUniform1i(const std::string& name, int i0);
-    void setUniform2f(const std::string& name, float f0, float f1);
-    void setUniform2ui(const std::string& name, unsigned int i0, unsigned int i1);
-    void setUniform3ui(const std::string& name, unsigned int i0, unsigned int i1, unsigned int i2);
-    void setUniform4ui(const std::string& name, unsigned int i0, unsigned int i1, unsigned int i2, unsigned int i3);
-    void setUniform4f(const std::string& name, float f0, float f1, float f2, float f3);
-    void setUniformMat4f(const std::string& name, const glm::mat4& matrix);*/
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(GPUAudioProcessor);
 

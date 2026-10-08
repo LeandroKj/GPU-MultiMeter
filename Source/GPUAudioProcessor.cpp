@@ -212,48 +212,6 @@ void GPUAudioProcessor::setUniform(const std::string& name, unsigned int i0)
     boundShader->setUniform1ui(name, i0);
 }
 
-//void GPUAudioProcessor::setUniform1i(const std::string& name, int i0)
-//{
-//    
-//    gl::glUniform1i(getUniformLocation(name), i0);
-//}
-
-//void GPUAudioProcessor::setUniform2f(const std::string& name, float f0, float f1)
-//{
-//    
-//    glUniform2f(getUniformLocation(name), f0, f1);
-//}
-//
-//void GPUAudioProcessor::setUniform2ui(const std::string& name, unsigned int i0, unsigned int i1)
-//{
-//    
-//    glUniform2ui(getUniformLocation(name), i0, i1);
-//}
-//
-//void GPUAudioProcessor::setUniform3ui(const std::string& name, unsigned int i0, unsigned int i1, unsigned int i2)
-//{
-//    
-//    glUniform3ui(getUniformLocation(name), i0, i1, i2);
-//}
-//
-//void GPUAudioProcessor::setUniform4f(const std::string& name, float f0, float f1, float f2, float f3)
-//{
-//    
-//    glUniform4f(getUniformLocation(name), f0, f1, f2, f3);
-//}
-//
-//void GPUAudioProcessor::setUniform4ui(const std::string& name, unsigned int i0, unsigned int i1, unsigned int i2, unsigned int i3)
-//{
-//    
-//    glUniform4ui(getUniformLocation(name), i0, i1, i2, i3);
-//}
-//
-//void GPUAudioProcessor::setUniformMat4f(const std::string& name, const glm::mat4& matrix)
-//{
-//    
-//    glUniformMatrix4fv(getUniformLocation(name), 1, GL_FALSE, &matrix[0][0]);
-//}
-
 void GPUAudioProcessor::bind(DSPUnit shaderName)
 {
     if (shaders.find(shaderName) == shaders.end()) { jassert(initialized); return; };

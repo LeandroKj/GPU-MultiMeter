@@ -1,13 +1,13 @@
 #include "Meter.h"
-#include "ComputeShaderProgram.h"
+#include "ShaderPreprocessor.h"
 
 Meter::Meter(const OpenGLContext& context, const std::string& vertexFilepath, const std::string& fragmentFilepath)
     : screenShaderProgram(context)
     , parentComponent(context.getTargetComponent())
 
 {
-    initialized = initialized && screenShaderProgram.addVertexShader(ComputeShaderProgram::readShader(vertexFilepath));
-    initialized = initialized && screenShaderProgram.addFragmentShader(ComputeShaderProgram::readShader(fragmentFilepath));
+    initialized = initialized && screenShaderProgram.addVertexShader(   ShaderPreprocessor::parseShader(vertexFilepath));
+    initialized = initialized && screenShaderProgram.addFragmentShader( ShaderPreprocessor::parseShader(fragmentFilepath));
     initialized = initialized && screenShaderProgram.link();
 
 }

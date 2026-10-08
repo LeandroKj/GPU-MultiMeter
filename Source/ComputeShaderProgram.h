@@ -15,7 +15,6 @@ public:
 
 	void dispatchComputation(const unsigned int xGroupsize, const unsigned int yGroupsize, const unsigned int zGroupsize);
 
-	static std::string readShader(const std::string& filepath);
 	static unsigned int compileShader(unsigned int type, const std::string& source);
 
 	void bind() const;

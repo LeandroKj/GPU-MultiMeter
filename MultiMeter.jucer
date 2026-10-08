@@ -36,6 +36,8 @@
           <FILE id="BQ6SfH" name="Waveform.frag" compile="0" resource="1" file="Source/shaders/Waveform.frag"/>
           <FILE id="dUe7cu" name="Vertex.vert" compile="0" resource="1" file="Source/shaders/Vertex.vert"/>
         </GROUP>
+        <FILE id="CDe5r9" name="ShaderPreprocessor.h" compile="0" resource="0"
+              file="Source/ShaderPreprocessor.h"/>
         <FILE id="jvzDlC" name="GLThread.cpp" compile="1" resource="0" file="Source/GLThread.cpp"/>
         <FILE id="HMUjcY" name="GLThread.h" compile="0" resource="0" file="Source/GLThread.h"/>
         <FILE id="IqdB3p" name="RDSimulation.cpp" compile="1" resource="0"

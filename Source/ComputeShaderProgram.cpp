@@ -1,9 +1,8 @@
 #include "ComputeShaderProgram.h"
-#include "Utilities.h"
+#include "ShaderPreprocessor.h"
 
 #include <iostream>
 #include <fstream>
-#include <string>
 #include <sstream>
 
 using namespace juce::gl;
@@ -54,42 +53,6 @@ unsigned int ComputeShaderProgram::compileShader(unsigned int type, const std::s
     return ( result == GL_TRUE ? id : 0);
 }
 
-std::string ComputeShaderProgram::readShader(const std::string& filepath)
-{
-    std::ifstream stream(SHADER_PATH + filepath);
-
-    std::string line;
-    std::stringstream ss;
-
-    ss << "#version 430 compatibility" << std::endl;
-
-    while (std::getline(stream, line))
-    {
-
-        if (line == "#pragma MultiMeter")
-        {
-            ss << "#define LOG2_GPU_BUFFER_SIZE " + String(LOG2_GPU_BUFFER_SIZE)<< "\n";
-            ss << "#define GPU_BUFFER_SIZE " + String(GPU_BUFFER_SIZE)<< "\n";
-            ss << "#define GPU_WARP " + String(GPU_WARP) << "\n";
-        }
-        else if (line == "#pragma grid")
-        {
-            ss << "#define W " + String(GRID_WIDTH) << "\n";
-            ss << "#define H " + String(GRID_HEIGHT)<< "\n";
-
-        }
-        else if (line == "#pragma PI")
-        {
-            ss << "#define PI 3.141592653589793115997963468544185161590576171875" << "\n";
-        }
-        else {
-            ss << line << "\n";
-        }
-    }
-
-    return ss.str();
-}
-
 int ComputeShaderProgram::getUniformLocation(const std::string & name)
 {
     if (m_UniformLocationCache.find(name) != m_UniformLocationCache.end())
@@ -103,11 +66,9 @@ int ComputeShaderProgram::getUniformLocation(const std::string & name)
 }
 
 
-
-
 bool ComputeShaderProgram::createFromFilepath(const std::string& filepath)
 {
-    std::string cmpsrc = ComputeShaderProgram::readShader(filepath);
+    std::string cmpsrc = ShaderPreprocessor::parseShader(filepath);
     unsigned int cs = ComputeShaderProgram::compileShader(GL_COMPUTE_SHADER, cmpsrc);
 
     if (!cs) { return false; }

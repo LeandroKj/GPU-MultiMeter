@@ -31,9 +31,10 @@ struct NormalizedCorners
 //Migliorie
 // Aggiungere gli SSBO direttamente in bytes invece che in camponi, si fa prima
 // Aggiungere pragma:
-//  #pragma MultiMeter -> espande variabili comuni a tutti e #version 430 core
+//  #pragma MultiMeter -> espande variabili comuni a tutti e 
 //  #pragma binding (nome dell'ssbo) 
 //  #pragma worksize x y z
+//  #pragma compute
 // 
 // Creare la finestra a se stante per le grafiche
 // Applicare una curva all'fft in modo che rappresenti meglio la percezione umana

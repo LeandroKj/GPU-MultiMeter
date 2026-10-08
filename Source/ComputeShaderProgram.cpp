@@ -60,8 +60,12 @@ std::string ComputeShaderProgram::readShader(const std::string& filepath)
 
     std::string line;
     std::stringstream ss;
+
+    ss << "#version 430 compatibility" << std::endl;
+
     while (std::getline(stream, line))
     {
+
         if (line == "#pragma MultiMeter")
         {
             ss << "#define LOG2_GPU_BUFFER_SIZE " + String(LOG2_GPU_BUFFER_SIZE)<< "\n";

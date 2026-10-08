@@ -1,8 +1,4 @@
-#version 430 core
-
 #pragma grid
-
-uniform mat3 u_NormalizationMatrix;
 
 layout (std430, binding = 4) buffer data
 {
@@ -13,14 +9,15 @@ uniform sampler3D tex;
 
 uniform uint u_PingPong;
 
+in vec2 st;
+
 void main()
 {
-    vec2 st = (u_NormalizationMatrix * vec3(gl_FragCoord.x, gl_FragCoord.y, 1.0)).xy;
-
     vec4 chem = texture(tex, vec3(st, 0));
 
     float color = chem.x / (chem.y + chem.x);
 
     gl_FragColor = vec4(vec3(color), 1.0);
+    //gl_FragColor = vec4(st, 0.0, 1.0);
 
 }

@@ -45,20 +45,16 @@ void MultiMeterRenderer::newOpenGLContextCreated()
     //glThread = std::make_unique<GLThread>(*currentContext);
 
     //Meter============================
-    //MeterManager::addMeter("../../Source/shaders/Vertex.vert"
-    //                            , "../../Source/shaders/Waveform.frag"
+    //MeterManager::addMeter(, "../../Source/shaders/Waveform.frag"
     //                            , -0.9f, -0.9f
     //                            , 800, 300);
-    //MeterManager::addMeter("../../Source/shaders/Vertex.vert"
-    //                            , "../../Source/shaders/Debug.frag"
+    //MeterManager::addMeter(, "../../Source/shaders/Debug.frag"
     //                            , -1.0f, 0.0f
     //                            , 800, 300);
-    MeterManager::addMeter("../../Source/shaders/Vertex.vert"
-                                , "../../Source/shaders/RMS.frag"
+    MeterManager::addMeter("../../Source/shaders/RMS.frag"
                                 , 0.9f, -1.0f
                                 , 30, 350);
-    //MeterManager::addMeter("../../Source/shaders/Vertex.vert"
-    //                            , "../../Source/shaders/Grid.frag"
+    //MeterManager::addMeter("../../Source/shaders/Grid.frag"
     //                            , -1.0f, -1.0f
     //                            , 800, 600);
 
@@ -164,10 +160,10 @@ void MultiMeterRenderer::changeListenerCallback(ChangeBroadcaster* source)
                 //Bisognerebbe aggiungere dei controlli sugli input in modo che non vadano oltre le dimensioni degli ssbo
                 //dspManager.rmsComputer(0, 2, StereoFeaturesIndex::rms);
                 //dspManager.highPassFilter(0, 1, StereoFeaturesIndex::hpLastSample);
-                //dspManager.rmsComputer(1, 2, StereoFeaturesIndex::postHpRms);
                 //dspManager.magnitudeComputer(0, 1, MAGNITUDE_INDEX, INV_MAGNITUDE_INDEX);
                 //dspManager.magnitudeComputer(3, 1, POST_HP_MAGNITUDE_INDEX, POST_HP_INV_MAGNITUDE_INDEX);
                 dspManager.bmsComputer(0, 1, 2);
+                dspManager.rmsComputer(0, 3, 4);
                 //dspManager.fftComputer(0, 1);
                 //dspManager.magnitudeComputer(2, 1, 0, 1);
 

@@ -1,8 +1,4 @@
-#version 430 core
 #pragma MultiMeter
-
-uniform float u_Time;
-uniform mat3 u_NormalizationMatrix;
 
 layout (std430, binding = 0) buffer audio
 {
@@ -19,11 +15,10 @@ layout (std430, binding = 2) buffer twiddles
   readonly double twidds[];
 };
 
+in vec2 st;
+
 void main()
 {
-    vec2 st = (u_NormalizationMatrix * vec3(gl_FragCoord.x, gl_FragCoord.y, 1.0)).xy;
-
-
     uint x =  uint(floor(st.x * 2 * GPU_BUFFER_SIZE));
     uint i = x % GPU_BUFFER_SIZE;
     float fchan = 0.0;

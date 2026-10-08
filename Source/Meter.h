@@ -21,13 +21,12 @@ public:
 
 private:
 
-    void updateNormalizationMatrix();
+    void resized();
     inline void drawQuad(const NormalizedCorners corn);
 
     float size[2] = { 0.0f, 0.0f };
     float DPIScaleFactor = 1.0f;
     NormalizedCorners corners;
-    dsp::Matrix<float> normMatrix = dsp::Matrix<float>(3,3);
 
     OpenGLShaderProgram screenShaderProgram;
     Component* parentComponent = nullptr;

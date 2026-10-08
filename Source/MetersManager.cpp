@@ -2,9 +2,10 @@
 
 using namespace juce::gl;
 
-void MeterManager::addMeter(const std::string& vertexFilepath, const std::string& fragmentFilepath
+void MeterManager::addMeter(const std::string fragmentFilepath
     , float normX, float normY
-    , float width, float height)
+    , float width, float height,
+    const std::string vertexFilepath)
 {
     meters.emplace_back(std::make_unique<Meter>(*contextPtr, vertexFilepath, fragmentFilepath));
     int idx = meters.size() - 1;

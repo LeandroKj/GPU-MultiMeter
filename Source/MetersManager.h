@@ -6,9 +6,10 @@
 class MeterManager
 {
 public:
-    static void addMeter(const std::string& vertexFilepath, const std::string& fragmentFilepath
+    static void addMeter(const std::string fragmentFilepath 
         , float normX, float normY
-        , float width, float height);
+        , float width, float height,
+        const std::string vertexFilepath = "../../Source/shaders/Vertex.vert");
     static void updateDPIScaleFactor();
     static void reset();
     static void draw();

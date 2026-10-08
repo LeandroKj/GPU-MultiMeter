@@ -732,6 +732,8 @@
     <GROUP id="{305CE158-A27A-2766-EDDE-22EC3FEB85BC}" name="Source">
       <GROUP id="{0777CE9E-77F0-D8ED-8538-3EC0B8CFBC5B}" name="OpenGL">
         <GROUP id="{4B05D936-72DC-E0A6-1AE6-389E174EF515}" name="shaders">
+          <FILE id="KoiycC" name="BMSComputer.comp" compile="1" resource="0"
+                file="Source/shaders/BMSComputer.comp"/>
           <FILE id="yHFHgj" name="GridInitializer.comp" compile="1" resource="0"
                 file="Source/shaders/GridInitializer.comp"/>
           <FILE id="frnuZO" name="Grid.frag" compile="1" resource="0" file="Source/shaders/Grid.frag"/>
@@ -739,8 +741,8 @@
                 file="Source/shaders/GridUpdater.comp"/>
           <FILE id="dVP9vH" name="BufferSummerStep.comp" compile="1" resource="0"
                 file="Source/shaders/BufferSummerStep.comp"/>
-          <FILE id="DJ0iY5" name="FFTMagnitudeComputer.comp" compile="1" resource="0"
-                file="Source/shaders/FFTMagnitudeComputer.comp"/>
+          <FILE id="DJ0iY5" name="ComplexMagnitudeComputer.comp" compile="1"
+                resource="0" file="Source/shaders/ComplexMagnitudeComputer.comp"/>
           <FILE id="SO9MGW" name="FFTPreparation.comp" compile="1" resource="0"
                 file="Source/shaders/FFTPreparation.comp"/>
           <FILE id="ifWPzn" name="ButterfliesComputer.comp" compile="1" resource="0"

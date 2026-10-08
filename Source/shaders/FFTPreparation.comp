@@ -2,7 +2,7 @@
 
 #pragma MultiMeter
 
-#define PI 3.141592653589793115997963468544185161590576171875
+#pragma PI
 
 layout(local_size_x = GPU_WARP, local_size_y = 1, local_size_z = 1) in;
 

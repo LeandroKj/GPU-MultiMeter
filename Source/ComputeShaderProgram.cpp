@@ -74,6 +74,10 @@ std::string ComputeShaderProgram::readShader(const std::string& filepath)
             ss << "#define H " + String(GRID_HEIGHT)<< "\n";
 
         }
+        else if (line == "#pragma PI")
+        {
+            ss << "#define PI 3.141592653589793115997963468544185161590576171875" << "\n";
+        }
         else {
             ss << line << "\n";
         }

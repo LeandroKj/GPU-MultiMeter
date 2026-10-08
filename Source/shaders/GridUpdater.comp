@@ -2,6 +2,7 @@
 
 #pragma MultiMeter
 #pragma grid
+#pragma PI
 
 layout(local_size_x = 32) in;
 
@@ -13,7 +14,7 @@ layout (std430, binding = 0) buffer audio
 };
 
 uniform float u_k = 0.03216;
-uniform float u_f = 0.00200;
+uniform float u_f = 0.00300;
 uniform float u_TimeStep = 1.0;
 uniform uint u_PingPong;
 
@@ -46,15 +47,17 @@ void main()
 
 	vec2 st = vec2(coord.xy) / vec2(W,H);
 
-    uint bin = uint(W * pow(2, 4 + st.x * (14.29 - 4)) / 24000.0);
+	vec2 stFromCenter = st - vec2(0.5, 0.5);
 
-	float fft = (buffers[2][0][bin]);
+    //uint bin = uint(W * pow(2, 4 + st.x * (14.29 - 4)) / 24000.0);
+    //uint bin = uint(float(GPU_BUFFER_SIZE) * 2 * length(stFromCenter));
+    uint bin = uint(clamp(float(GPU_BUFFER_SIZE) * pow(2, 4 + 2 * length(stFromCenter) * (14.29 - 4)) / 24000.0, 0, (GPU_BUFFER_SIZE / 2) - 1));
 
-	//fft = clamp(fft, 0.6, 1.0);
-//	fft -= 0.6;
-//	fft /= 0.4;
+	float sigma = float(abs(atan(stFromCenter.y, stFromCenter.x)  -  (PI - 2 * buffers[2][1][bin])) < 0.025);
 
-	vec2 draw = vec2(0.0, float(abs(st.y - 0.5) < 0.001 && fft > 0.6));
+	float fftMag = float(buffers[1][0][bin] > -20);
+	
+	float draw = sigma * fftMag;
 
 	vec2 a_b = imageLoad(grid, coord).xy + draw;
 

@@ -18,8 +18,9 @@ enum DSPUnit
     highPassFilterUnit,
     butterfliesUnit,
     fftPreparationUnit,
-    fftMagnitudeComputerUnit,
-    bufferSummerUnit
+    complexMagnitudeComputerUnit,
+    bufferSummerUnit,
+    bmsComputerUnit
 
 };
 
@@ -43,9 +44,13 @@ public:
     void gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const float gain);
     void gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const unsigned int featureIndex);
     void buffersMultiplier(const unsigned int src1BufferIndex, const unsigned int src2BufferIndex, const unsigned int destBufferIndex, bool divide = false);
+
+    //Questo va rinominato in "peakfinder" perchè magnitude vuol dire un'altra cosa
     void magnitudeComputer(const unsigned int srcBufferIndex, const unsigned int auxBufferIndex, const unsigned int magnitudeIndex, const unsigned int reverseMagnitudeIndex);
+
     void rmsComputer(const unsigned int srcBufferIndex, const unsigned int auxBufferIndex, const unsigned int rmsIndex);
     void fftComputer(const unsigned int srcBufferIndex, const unsigned int destBufferIndex);
+    void bmsComputer(const unsigned int srcBufferIndex, const unsigned int magBufferIndex, const unsigned int corrAndSigmaBufferIndex);
 
     void releaseResources();
 
@@ -54,7 +59,10 @@ public:
 private:
     void addUnit(DSPUnit name, const std::string& filepath);
     void bind(DSPUnit shaderName);
-    void compute(const unsigned int xGroupsize, const unsigned int yGroupsize, const unsigned int zGroupsize);
+    void compute(const unsigned int xGroupsize = 1, const unsigned int yGroupsize = 1, const unsigned int zGroupsize = 1);
+
+    void computeFFT(const unsigned int srcBufferIndex);
+    void computeComplexMagnitude(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, bool mono = false, bool normalizedToDB = false);
 
     void bindGain(  
                     const unsigned int srcBufferIndex,

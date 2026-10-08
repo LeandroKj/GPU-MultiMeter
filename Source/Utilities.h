@@ -36,6 +36,6 @@ struct NormalizedCorners
 //  #pragma worksize x y z
 // 
 // Creare la finestra a se stante per le grafiche
-// 
+// Applicare una curva all'fft in modo che rappresenti meglio la percezione umana
 // 
 //

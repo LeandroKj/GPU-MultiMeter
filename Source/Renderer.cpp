@@ -95,7 +95,7 @@ void MultiMeterRenderer::renderOpenGL()
         return;
     }
 
-    DBG("Frame n " + frames);
+    //DBG("Frame n " + frames);
 
     frames++;
 
@@ -167,8 +167,9 @@ void MultiMeterRenderer::changeListenerCallback(ChangeBroadcaster* source)
                 //dspManager.rmsComputer(1, 2, StereoFeaturesIndex::postHpRms);
                 //dspManager.magnitudeComputer(0, 1, MAGNITUDE_INDEX, INV_MAGNITUDE_INDEX);
                 //dspManager.magnitudeComputer(3, 1, POST_HP_MAGNITUDE_INDEX, POST_HP_INV_MAGNITUDE_INDEX);
-                dspManager.fftComputer(0, 2);
-                dspManager.magnitudeComputer(2, 1, 0, 1);
+                dspManager.bmsComputer(0, 1, 2);
+                //dspManager.fftComputer(0, 1);
+                //dspManager.magnitudeComputer(2, 1, 0, 1);
 
             }
 

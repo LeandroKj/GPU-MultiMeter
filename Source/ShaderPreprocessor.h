@@ -21,25 +21,47 @@ namespace ShaderPreprocessor
 
         while (std::getline(stream, line))
         {
+            std::stringstream words(line);
 
-            if (line == "#pragma MultiMeter")
+            std::string word;
+
+            if (!(words >> word)) { continue; }
+
+            if (word != "#pragma")
             {
-                ss << "#define LOG2_GPU_BUFFER_SIZE " + String(LOG2_GPU_BUFFER_SIZE) << "\n";
-                ss << "#define GPU_BUFFER_SIZE " + String(GPU_BUFFER_SIZE) << "\n";
-                ss << "#define GPU_WARP " + String(GPU_WARP) << "\n";
+                ss << line << std::endl;
+                continue;
             }
-            else if (line == "#pragma grid")
+
+            if (!(words >> word)) { continue; }
+
+            if (word == "buffersize")
             {
-                ss << "#define W " + String(GRID_WIDTH) << "\n";
-                ss << "#define H " + String(GRID_HEIGHT) << "\n";
+                ss << "#define LOG2_GPU_BUFFER_SIZE " + String(LOG2_GPU_BUFFER_SIZE) << std::endl;
+                ss << "#define GPU_BUFFER_SIZE " + String(GPU_BUFFER_SIZE) << std::endl;
+                ss << "#define GPU_WARP " + String(GPU_WARP) << std::endl;
+            }
+            else if (word == "grid")
+            {
+                ss << "#define W " + String(GRID_WIDTH) << std::endl;
+                ss << "#define H " + String(GRID_HEIGHT) << std::endl;
 
             }
-            else if (line == "#pragma PI")
+            else if (word == "PI")
             {
-                ss << "#define PI 3.141592653589793115997963468544185161590576171875" << "\n";
+                ss << "#define PI 3.141592653589793115997963468544185161590576171875" << std::endl;
             }
-            else {
-                ss << line << "\n";
+            else if (word == "worksize")
+            {
+                ss << "layout(";
+
+                for (char dimension = 'x'; dimension <= 'z' && (words >> word); dimension++)
+            {
+                    if (dimension != 'x') { ss << ','; }
+                    ss << "local_size_" << dimension << " = " << word;
+            }
+
+                ss << ") in;";
             }
         }
 

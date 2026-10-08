@@ -1,8 +1,7 @@
-#pragma MultiMeter
+#pragma buffersize
 #pragma grid
 #pragma PI
-
-layout(local_size_x = 32) in;
+#pragma worksize GPU_WARP
 
 layout(binding = 0, rg32f) uniform image3D grid;
 

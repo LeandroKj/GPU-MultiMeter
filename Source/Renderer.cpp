@@ -59,8 +59,8 @@ void MultiMeterRenderer::newOpenGLContextCreated()
     //                            , 800, 600);
 
     gridDisplayer = std::make_unique<Meter>(*currentContext
-        , "../../Source/shaders/Vertex.vert"
-        , "../../Source/shaders/Grid.frag");
+        , "Vertex.vert"
+        , "Grid.frag");
 
     gridDisplayer->setNormalizedPosition(-0.9f, -0.9f);
     gridDisplayer->setSize(900, 700);

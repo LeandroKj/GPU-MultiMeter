@@ -33,12 +33,9 @@ struct NormalizedCorners
 //Migliorie
 // Aggiungere gli SSBO direttamente in bytes invece che in camponi, si fa prima
 // Aggiungere pragma:
-//  #pragma MultiMeter -> espande variabili comuni a tutti e 
 //  #pragma SSBO (nome dell'ssbo) 
-//  #pragma worksize x y z
-//  #pragma compute
 // 
 // Creare la finestra a se stante per le grafiche
 // Applicare una curva di ponderazione all'fft in modo che rappresenti meglio la percezione umana
 // Usare le variabili statiche all'interno delle funzioni
-//
+// Controllare che JUCE_NON_COPYABLE_WITH_LEAK_DETECTOR sia ovunque

@@ -8,14 +8,14 @@ GPUAudioProcessor::GPUAudioProcessor(SyncBuffer& buf, GPUMemory& mem)
 
 bool GPUAudioProcessor::initialize()
 {
-    addUnit(partialPeakFinderUnit, "../../Source/shaders/PartialPeakFinder.comp");
-    addUnit(gainApplierUnit, "../../Source/shaders/GainApplier.comp");
-    addUnit(highPassFilterUnit, "../../Source/shaders/HighPassFilter.comp");
-    addUnit(butterfliesUnit, "../../Source/shaders/ButterfliesComputer.comp");
-    addUnit(fftPreparationUnit, "../../Source/shaders/FFTPreparation.comp");
-    addUnit(bmsComputerUnit, "../../Source/shaders/BMSComputer.comp");
-    addUnit(complexMagnitudeComputerUnit, "../../Source/shaders/ComplexMagnitudeComputer.comp");
-    addUnit(bufferSummerUnit, "../../Source/shaders/BufferSummerStep.comp");
+    addUnit(partialPeakFinderUnit,          "PartialPeakFinder.comp");
+    addUnit(gainApplierUnit,                "GainApplier.comp");
+    addUnit(highPassFilterUnit,             "HighPassFilter.comp");
+    addUnit(butterfliesUnit,                "ButterfliesComputer.comp");
+    addUnit(fftPreparationUnit,             "FFTPreparation.comp");
+    addUnit(bmsComputerUnit,                "BMSComputer.comp");
+    addUnit(complexMagnitudeComputerUnit,   "ComplexMagnitudeComputer.comp");
+    addUnit(bufferSummerUnit,               "BufferSummerStep.comp");
 
     //SSBO================================
     memoryManager.addSSBO(GPU_BUFFER_SIZE * 10, SSBOType::audio);

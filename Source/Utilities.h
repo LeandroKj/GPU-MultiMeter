@@ -8,10 +8,12 @@ constexpr unsigned int GPU_BUFFER_SIZE_BYTES = sizeof(float) * GPU_BUFFER_SIZE;
 
 constexpr unsigned int GPU_WARP = 32u;
 
-constexpr unsigned int GRID_WIDTH =		512;
-constexpr unsigned int GRID_HEIGHT =	512;
+constexpr unsigned int GRID_WIDTH =		512u;
+constexpr unsigned int GRID_HEIGHT =	512u;
 
 constexpr float FPS = 60.0f;
+
+constexpr auto SHADER_PATH = "../../Source/shaders/";
 
 struct NormalizedCorners
 {

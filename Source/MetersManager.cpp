@@ -1,5 +1,7 @@
 #include "MetersManager.h"
 
+#include "Utilities.h"
+
 using namespace juce::gl;
 
 void MeterManager::addMeter(const std::string fragmentFilepath
@@ -7,7 +9,7 @@ void MeterManager::addMeter(const std::string fragmentFilepath
     , float width, float height,
     const std::string vertexFilepath)
 {
-    meters.emplace_back(std::make_unique<Meter>(*contextPtr, vertexFilepath, fragmentFilepath));
+    meters.emplace_back(std::make_unique<Meter>(*contextPtr, SHADER_PATH + vertexFilepath, SHADER_PATH + fragmentFilepath));
     int idx = meters.size() - 1;
     meters[idx]->setNormalizedPosition(normX, normY);
     meters[idx]->setSize(width, height);

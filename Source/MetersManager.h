@@ -9,7 +9,7 @@ public:
     static void addMeter(const std::string fragmentFilepath 
         , float normX, float normY
         , float width, float height,
-        const std::string vertexFilepath = "../../Source/shaders/Vertex.vert");
+        const std::string vertexFilepath = "Vertex.vert");
     static void updateDPIScaleFactor();
     static void reset();
     static void draw();

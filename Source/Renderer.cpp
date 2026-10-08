@@ -45,16 +45,16 @@ void MultiMeterRenderer::newOpenGLContextCreated()
     //glThread = std::make_unique<GLThread>(*currentContext);
 
     //Meter============================
-    //MeterManager::addMeter(, "../../Source/shaders/Waveform.frag"
+    //MeterManager::addMeter(, "Waveform.frag"
     //                            , -0.9f, -0.9f
     //                            , 800, 300);
-    //MeterManager::addMeter(, "../../Source/shaders/Debug.frag"
+    //MeterManager::addMeter(, "Debug.frag"
     //                            , -1.0f, 0.0f
     //                            , 800, 300);
-    MeterManager::addMeter("../../Source/shaders/RMS.frag"
+    MeterManager::addMeter("RMS.frag"
                                 , 0.9f, -1.0f
                                 , 30, 350);
-    //MeterManager::addMeter("../../Source/shaders/Grid.frag"
+    //MeterManager::addMeter("Grid.frag"
     //                            , -1.0f, -1.0f
     //                            , 800, 600);
 

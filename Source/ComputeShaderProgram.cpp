@@ -56,7 +56,7 @@ unsigned int ComputeShaderProgram::compileShader(unsigned int type, const std::s
 
 std::string ComputeShaderProgram::readShader(const std::string& filepath)
 {
-    std::ifstream stream(filepath);
+    std::ifstream stream(SHADER_PATH + filepath);
 
     std::string line;
     std::stringstream ss;

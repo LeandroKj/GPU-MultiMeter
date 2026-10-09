@@ -1,15 +1,8 @@
 #pragma buffersize
 #pragma worksize 1 1 1
 
-layout (std430, binding = 0) buffer audio
-{
-  float buffers[][GPU_BUFFER_SIZE];
-};
-
-layout (std430, binding = 1) buffer features
-{
-  float feats[];
-};
+#pragma ssbo audio
+#pragma ssbo features
 
 uniform bool u_Init;
 uniform uint u_SrcBufferIndex;
@@ -22,12 +15,12 @@ void main()
 	//Servirebbe un'implementazione che sfrutti tutte le 32 invocations del warp
 	uint i = gl_GlobalInvocationID.x;
 	uint stride = gl_NumWorkGroups.x;
-
-	buffers[u_AuxBufferIndex][i] = max(abs(buffers[u_AuxBufferIndex][i]), abs(buffers[u_AuxBufferIndex][i + stride]));
-
-	if (i == 0)
-	{ 
-		feats[u_MagnitudeIndex] = buffers[u_AuxBufferIndex][0];
-		feats[u_InverseMagnitudeIndex] = 1.0 / feats[u_MagnitudeIndex];
-	}
+//
+//	buffers[u_AuxBufferIndex][i] = max(abs(buffers[u_AuxBufferIndex][i]), abs(buffers[u_AuxBufferIndex][i + stride]));
+//
+//	if (i == 0)
+//	{ 
+//		feats[u_MagnitudeIndex] = buffers[u_AuxBufferIndex][0];
+//		feats[u_InverseMagnitudeIndex] = 1.0 / feats[u_MagnitudeIndex];
+//	}
 }

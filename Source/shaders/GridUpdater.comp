@@ -3,12 +3,9 @@
 #pragma PI
 #pragma worksize GPU_WARP
 
-layout(binding = 0, rg32f) uniform image3D grid;
+#pragma ssbo audio
 
-layout (std430, binding = 0) buffer audio
-{
-  float buffers[][2][GPU_BUFFER_SIZE];
-};
+layout(binding = 0, rg32f) uniform image3D grid;
 
 uniform float u_k = 0.03216;
 uniform float u_f = 0.00300;

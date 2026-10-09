@@ -1,15 +1,8 @@
 #pragma buffersize
 #pragma worksize GPU_WARP
 
-layout (std430, binding = 0) buffer audio
-{
-  float buffers[][2][GPU_BUFFER_SIZE];
-};
-
-layout (std430, binding = 1) buffer features
-{
-  vec2 feats[];
-};
+#pragma ssbo audio
+#pragma ssbo features
 
 uniform uint u_SrcBufferIndex;
 uniform uint u_DestBufferIndex;

@@ -3,13 +3,7 @@
 
 #include "SSBO.h"
 
-enum SSBOType
-{
-    audio,
-    features,
-    twiddles,
-    fftaux,
-};
+#include "ShaderPreprocessor.h"
 
 class GPUMemory
 {

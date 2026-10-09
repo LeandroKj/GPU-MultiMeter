@@ -7,6 +7,29 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <regex>
+
+enum SSBOType
+{
+    audio,
+    features,
+    twiddles,
+    fftaux,
+};
+
+static struct SSBODeclaration
+{
+    SSBOType type;
+    std::string layout;
+};
+
+static std::map<std::string, SSBODeclaration> ssboMap =
+{ 
+    { "audio",{ audio, "float buffers[][2][GPU_BUFFER_SIZE]"}},
+    { "features",{ features, "vec2 feats[]"}},
+    { "twiddles", { twiddles, "dvec2 twidds[]"}},
+    { "fftaux",{ fftaux, "dvec2 fftAuxBuffer[2][2][GPU_BUFFER_SIZE]"}}
+};
 
 namespace ShaderPreprocessor
 {
@@ -56,12 +79,22 @@ namespace ShaderPreprocessor
                 ss << "layout(";
 
                 for (char dimension = 'x'; dimension <= 'z' && (words >> word); dimension++)
-            {
+                {
                     if (dimension != 'x') { ss << ','; }
                     ss << "local_size_" << dimension << " = " << word;
-            }
+                }
 
-                ss << ") in;";
+                ss << ") in;" << std::endl;
+            }
+            else if (word == "ssbo")
+            {
+                if (words >> word)
+                {
+                    if (ssboMap.find(word) != ssboMap.end()) {
+                        ss << "layout(std430, binding = " << String(ssboMap[word].type) << ") buffer " << word << " {" <<std::endl;
+                        ss << ssboMap[word].layout << "; };" << std::endl;
+                    }
+                }
             }
         }
 

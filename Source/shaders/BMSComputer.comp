@@ -2,15 +2,8 @@
 #pragma PI
 #pragma worksize GPU_WARP
 
-layout (std430, binding = 0) buffer audio
-{
-  float buffers[][2][GPU_BUFFER_SIZE];
-};
-
-layout (std430, binding = 3) buffer auxbuf
-{
-  dvec2 fftAuxBuffer[2][2][GPU_BUFFER_SIZE];
-};
+#pragma ssbo audio
+#pragma ssbo fftaux
 
 uniform uint u_CorrAndSigmaBufferIndex;
 uniform uint u_MagnitudesBufferIndex;

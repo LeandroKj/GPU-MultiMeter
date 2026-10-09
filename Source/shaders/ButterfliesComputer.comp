@@ -1,15 +1,8 @@
 #pragma buffersize
 #pragma worksize GPU_WARP
 
-layout (std430, binding = 2) buffer twiddles
-{
-  readonly dvec2 twidds[];
-};
-
-layout (std430, binding = 3) buffer auxbuf
-{
-  dvec2 fftAuxBuffer[2][GPU_BUFFER_SIZE];
-};
+#pragma ssbo fftaux
+#pragma ssbo twiddles
 
 uniform uint u_Stride;
 
@@ -29,9 +22,9 @@ void main()
 	uint twiddleIndex = (i % u_Stride) * (GPU_BUFFER_SIZE / (2 * u_Stride));
 
 	//Butterfly
-	dvec2 wa1 = cmul(twidds[twiddleIndex], fftAuxBuffer[ch][i + u_Stride]);
+	dvec2 wa1 = cmul(twidds[twiddleIndex], fftAuxBuffer[0][ch][i + u_Stride]);
 
-	fftAuxBuffer[ch][i + u_Stride] = fftAuxBuffer[ch][i] - wa1;
-	fftAuxBuffer[ch][i] += wa1;
+	fftAuxBuffer[0][ch][i + u_Stride] = fftAuxBuffer[0][ch][i] - wa1;
+	fftAuxBuffer[0][ch][i] += wa1;
 
 }

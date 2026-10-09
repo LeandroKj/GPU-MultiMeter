@@ -10,7 +10,7 @@ bool RDSimulator::initialize(unsigned int w, unsigned int h)
 	gridInitializer = std::make_unique<ComputeShaderProgram>();
 
 	return		generateGrid(w, h)
-			&&	gridUpdater->createFromFilepath("../../Source/shaders/GridUpdater.comp")
+			&&	gridUpdater->createFromFilepath("GridUpdater.comp")
 		;
 }
 
@@ -39,7 +39,7 @@ bool RDSimulator::generateGrid(unsigned int w, unsigned int h)
 {
 	using namespace juce::gl;
 
-	if (!gridInitializer->createFromFilepath("../../Source/shaders/GridInitializer.comp")) { return false; }
+	if (!gridInitializer->createFromFilepath("GridInitializer.comp")) { return false; }
 
 
 	//Serve una funzione di memoryManager per fare sta roba

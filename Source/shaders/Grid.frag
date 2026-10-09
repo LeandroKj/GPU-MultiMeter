@@ -1,10 +1,5 @@
 #pragma grid
 
-layout (std430, binding = 4) buffer data
-{
-  readonly vec2 grid[2][W][H];
-};
-
 uniform sampler3D tex;
 
 uniform uint u_PingPong;

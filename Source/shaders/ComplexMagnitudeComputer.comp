@@ -1,7 +1,7 @@
 #pragma buffersize
 #pragma worksize GPU_WARP
 
-#pragma ssbo audio
+#pragma ssbo audio write
 #pragma ssbo fftaux
 
 uniform uint u_DestBufferIndex;

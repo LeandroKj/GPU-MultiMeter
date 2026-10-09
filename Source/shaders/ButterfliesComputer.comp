@@ -1,7 +1,7 @@
 #pragma buffersize
 #pragma worksize GPU_WARP
 
-#pragma ssbo fftaux
+#pragma ssbo fftaux write
 #pragma ssbo twiddles
 
 uniform uint u_Stride;

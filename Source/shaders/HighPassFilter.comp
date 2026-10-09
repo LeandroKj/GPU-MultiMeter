@@ -1,8 +1,8 @@
 #pragma buffersize
 #pragma worksize GPU_WARP
 
-#pragma ssbo audio
-#pragma ssbo features
+#pragma ssbo audio write
+#pragma ssbo features write
 
 uniform uint u_SrcBufferIndex;
 uniform uint u_DestBufferIndex;

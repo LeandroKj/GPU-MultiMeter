@@ -2,8 +2,8 @@
 #pragma PI
 #pragma worksize GPU_WARP
 
-#pragma ssbo audio
-#pragma ssbo fftaux
+#pragma ssbo audio write
+#pragma ssbo fftaux write
 
 uniform uint u_CorrAndSigmaBufferIndex;
 uniform uint u_MagnitudesBufferIndex;

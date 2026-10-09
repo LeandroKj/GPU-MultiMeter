@@ -92,6 +92,10 @@ namespace ShaderPreprocessor
                 {
                     if (ssboMap.find(word) != ssboMap.end()) {
                         ss << "layout(std430, binding = " << String(ssboMap[word].type) << ") buffer " << word << " {" <<std::endl;
+
+                        std::string access;
+                        if (!(words >> access) || access != "write") { ss << "readonly "; }
+
                         ss << ssboMap[word].layout << "; };" << std::endl;
                     }
                 }

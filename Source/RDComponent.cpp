@@ -1,5 +1,5 @@
 #pragma once
-#include "Renderer.h"
+#include "RDComponent.h"
 
 #include "Utilities.h"
 #include "GPUAudioProcessor.h"
@@ -9,7 +9,7 @@
 
 using namespace juce::gl;
 
-MultiMeterRenderer::MultiMeterRenderer(SyncBuffer& buf)
+RDComponent::RDComponent(SyncBuffer& buf)
     : dspManager(buf, gpuMemory)
     , rdSimulator(gpuMemory)
     , lock("render-dsp-lock")
@@ -21,26 +21,22 @@ MultiMeterRenderer::MultiMeterRenderer(SyncBuffer& buf)
                 &&  (GRID_WIDTH % 32 == 0)
                 );
 
+	setOpaque(false);
 
 }
 
-MultiMeterRenderer::~MultiMeterRenderer()
+RDComponent::~RDComponent()
 {
-    if(auto c = OpenGLContext::getCurrentContext()) 
-        c->detach();
+    shutdownOpenGL();
 
 }
 
-void MultiMeterRenderer::newOpenGLContextCreated()
+void RDComponent::initialise()
 {
-    currentContext = OpenGLContext::getCurrentContext();
-
-    if (currentContext == nullptr) return;
-
-
     //currentContext->setContinuousRepainting(true);
     //currentContext->setSwapInterval(0);
-    MeterManager::setContext(currentContext);
+
+    //MeterManager::setContext(&openGLContext);
 
     //glThread = std::make_unique<GLThread>(*currentContext);
 
@@ -51,14 +47,14 @@ void MultiMeterRenderer::newOpenGLContextCreated()
     //MeterManager::addMeter(, "Debug.frag"
     //                            , -1.0f, 0.0f
     //                            , 800, 300);
-    MeterManager::addMeter("RMS.frag"
+    /*MeterManager::addMeter("RMS.frag"
                                 , 0.9f, -1.0f
-                                , 30, 350);
+                                , 30, 350);*/
     //MeterManager::addMeter("Grid.frag"
     //                            , -1.0f, -1.0f
     //                            , 800, 600);
 
-    gridDisplayer = std::make_unique<Meter>(*currentContext
+    /*gridDisplayer = std::make_unique<Meter>(openGLContext
         , "Vertex.vert"
         , "Grid.frag");
 
@@ -68,7 +64,16 @@ void MultiMeterRenderer::newOpenGLContextCreated()
 
     OpenGLShaderProgram& TEMPORARYp = gridDisplayer->TEMPORARYgetProgram();
     TEMPORARYp.use();
-    TEMPORARYp.setUniform("tex", 0);
+    TEMPORARYp.setUniform("tex", 0);*/
+
+    //Grid
+    gridDisplayer.reset(new OpenGLShaderProgram(openGLContext));
+    gridDisplayer->addVertexShader(ShaderPreprocessor::parseShader("Vertex.vert"));
+    gridDisplayer->addFragmentShader(ShaderPreprocessor::parseShader("Grid.frag"));
+    gridDisplayer->link();
+    gridDisplayer->use();
+    gridDisplayer->setUniform("tex", 0);
+
 
     //GPUAudioProcessor========================
     initialised.set(dspManager.initialize() && rdSimulator.initialize(GRID_WIDTH, GRID_HEIGHT));
@@ -80,10 +85,8 @@ void MultiMeterRenderer::newOpenGLContextCreated()
     startTimerHz(FPS);
 }
 
-void MultiMeterRenderer::renderOpenGL()
+void RDComponent::render()
 {
-    if (currentContext == nullptr) return;
-
     using namespace juce::gl;
     if (!initialised.get())
     { 
@@ -91,28 +94,33 @@ void MultiMeterRenderer::renderOpenGL()
         return;
     }
 
+    InterProcessLock::ScopedLockType lk(lock);
+
     //DBG("Frame n " + frames);
 
     frames++;
 
     drawNewFrame();
 
-    gridDisplayer->draw();
-
     drawFps();
 
 }
 
-void MultiMeterRenderer::openGLContextClosing()
+void RDComponent::shutdown()
 {
+    InterProcessLock::ScopedLockType lk(lock);
+
     //devono stare all'inizio
     initialised.set(false);
-    const MessageManagerLock lk;
-    syncBuf.removeChangeListener(this);
-    stopTimer();
+    
+    {
+        const MessageManagerLock lk;
+        syncBuf.removeChangeListener(this);
+        stopTimer();
+    }
 
-    //Meter============
-    MeterManager::reset();
+    //Grid============
+    gridDisplayer.reset();
 
     //Computers========
     dspManager.releaseResources();
@@ -122,50 +130,43 @@ void MultiMeterRenderer::openGLContextClosing()
     gpuMemory.releaseResources();
 }
 
-void MultiMeterRenderer::updateDPIScaleFactor()
+void RDComponent::updateDPIScaleFactor()
 {
     if (!initialised.get()) { return; }
 
     MeterManager::updateDPIScaleFactor();
 }
 
-void MultiMeterRenderer::clear()
+void RDComponent::clear()
 {
     glClear(GL_COLOR_BUFFER_BIT);
     glClearColor(1.0f, 0.5f, 0.5f, 1.0f);
 }
 
-void MultiMeterRenderer::timerCallback()
+void RDComponent::timerCallback()
 {
-    if (currentContext == nullptr) { return; }
+    if (&openGLContext == nullptr) { return; }
 
     shouldUpdateGrid.set(true);
-    currentContext->triggerRepaint();
+    //openGLContext.triggerRepaint();
 }
 
-void MultiMeterRenderer::changeListenerCallback(ChangeBroadcaster* source)
+void RDComponent::changeListenerCallback(ChangeBroadcaster* source)
 {
+    InterProcessLock::ScopedLockType lk(lock);
 
-    if (currentContext == nullptr || !initialised.get()) { return; }
+    if (&openGLContext == nullptr || !initialised.get()) { return; }
 
     if (auto buf = dynamic_cast<SyncBuffer*>(source))
     {
 
-        currentContext->executeOnGLThread([this, buf](OpenGLContext& ctx) {
+        openGLContext.executeOnGLThread([this, buf](OpenGLContext& ctx) {
 
-            InterProcessLock::ScopedLockType lk(lock);
 
             if (dspManager.copyNewBufferToGPUMemory(*buf, 0)) {
 
                 //Bisognerebbe aggiungere dei controlli sugli input in modo che non vadano oltre le dimensioni degli ssbo
-                //dspManager.rmsComputer(0, 2, StereoFeaturesIndex::rms);
-                //dspManager.highPassFilter(0, 1, StereoFeaturesIndex::hpLastSample);
-                //dspManager.magnitudeComputer(0, 1, MAGNITUDE_INDEX, INV_MAGNITUDE_INDEX);
-                //dspManager.magnitudeComputer(3, 1, POST_HP_MAGNITUDE_INDEX, POST_HP_INV_MAGNITUDE_INDEX);
                 dspManager.bmsComputer(0, 1, 2);
-                dspManager.rmsComputer(0, 3, 4);
-                //dspManager.fftComputer(0, 1);
-                //dspManager.magnitudeComputer(2, 1, 0, 1);
 
             }
 
@@ -174,7 +175,7 @@ void MultiMeterRenderer::changeListenerCallback(ChangeBroadcaster* source)
 
 }
 
-void MultiMeterRenderer::drawFps()
+void RDComponent::drawFps()
 {
     auto snap = Time::getMillisecondCounter();
     fps = 1000.0f / (float)(snap - lastSnap);
@@ -201,7 +202,7 @@ void MultiMeterRenderer::drawFps()
     glEnd();
 }
 
-void MultiMeterRenderer::drawNewFrame()
+void RDComponent::drawNewFrame()
 {
     if (shouldUpdateGrid.compareAndSetBool(false, true)) {
         InterProcessLock::ScopedLockType lk(lock);
@@ -210,11 +211,18 @@ void MultiMeterRenderer::drawNewFrame()
 
     clear();
 
-    MeterManager::draw();
+    gridDisplayer->use();
+
+    glBegin(GL_QUADS);
+    glTexCoord2f(0.0f, 0.0f); glVertex2f(-1.0f, -1.0f);
+    glTexCoord2f(0.0f, 1.0f); glVertex2f(-1.0f, 1.0f);
+    glTexCoord2f(1.0f, 1.0f); glVertex2f(1.0f, 1.0f);
+    glTexCoord2f(1.0f, 0.0f); glVertex2f(1.0f, -1.0f);
+    glEnd();
 
 }
 
-void MultiMeterRenderer::drawErrorPage(NormalizedCorners corners, Colour c)
+void RDComponent::drawErrorPage(NormalizedCorners corners, Colour c)
 {
     glBegin(GL_LINES);
     glColor3f(c.getFloatRed(), c.getFloatGreen(), c.getFloatBlue());

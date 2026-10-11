@@ -36,6 +36,8 @@
           <FILE id="BQ6SfH" name="Waveform.frag" compile="0" resource="1" file="Source/shaders/Waveform.frag"/>
           <FILE id="dUe7cu" name="Vertex.vert" compile="0" resource="1" file="Source/shaders/Vertex.vert"/>
         </GROUP>
+        <FILE id="JcXtTG" name="RDWindow.cpp" compile="1" resource="0" file="Source/RDWindow.cpp"/>
+        <FILE id="si2Wp9" name="RDWindow.h" compile="0" resource="0" file="Source/RDWindow.h"/>
         <FILE id="CDe5r9" name="ShaderPreprocessor.h" compile="0" resource="0"
               file="Source/ShaderPreprocessor.h"/>
         <FILE id="jvzDlC" name="GLThread.cpp" compile="1" resource="0" file="Source/GLThread.cpp"/>
@@ -61,8 +63,8 @@
               file="Source/ComputeShaderProgram.h"/>
         <FILE id="yNoUCJ" name="SSBO.cpp" compile="1" resource="0" file="Source/SSBO.cpp"/>
         <FILE id="C6KJj2" name="SSBO.h" compile="0" resource="0" file="Source/SSBO.h"/>
-        <FILE id="xogdjz" name="Renderer.cpp" compile="1" resource="0" file="Source/Renderer.cpp"/>
-        <FILE id="Ubzfvy" name="Renderer.h" compile="0" resource="0" file="Source/Renderer.h"/>
+        <FILE id="xogdjz" name="RDComponent.cpp" compile="1" resource="0" file="Source/RDComponent.cpp"/>
+        <FILE id="Ubzfvy" name="RDComponent.h" compile="0" resource="0" file="Source/RDComponent.h"/>
       </GROUP>
       <GROUP id="{15662B96-2478-0FD0-7012-B23CE7FA8D79}" name="GUI">
         <FILE id="txxtqj" name="PluginEditor.cpp" compile="1" resource="0"

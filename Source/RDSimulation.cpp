@@ -33,6 +33,7 @@ void RDSimulator::releaseResources()
 {
 	gridUpdater.reset();
 	gridInitializer.reset();
+	gl::glDeleteTextures(1, &gridTex);
 }
 
 bool RDSimulator::generateGrid(unsigned int w, unsigned int h)

@@ -22,20 +22,20 @@ enum StereoFeaturesIndex
     hpLastSample
 };
 
-class MultiMeterRenderer
-    : public OpenGLRenderer
+class RDComponent
+    : public OpenGLAppComponent
     , private Timer
     , private ChangeListener
 {
 
 public:
-    MultiMeterRenderer(SyncBuffer& buf);
+    RDComponent(SyncBuffer& buf);
 
-    ~MultiMeterRenderer();
+    ~RDComponent();
 
-    void newOpenGLContextCreated() override;
-    void renderOpenGL() override;
-    void openGLContextClosing() override;
+    void initialise() override;
+    void render() override;
+    void shutdown() override;
     void updateDPIScaleFactor();
 
     static void drawErrorPage(NormalizedCorners corners, Colour color = juce::Colours::red);
@@ -54,9 +54,8 @@ private:
     RDSimulator rdSimulator;
     SyncBuffer& syncBuf;
 
-    std::unique_ptr<Meter> gridDisplayer;
+    std::unique_ptr<OpenGLShaderProgram> gridDisplayer;
 
-    OpenGLContext* currentContext = nullptr;
     InterProcessLock lock;
 
     float fps = 1.0f;
@@ -65,5 +64,7 @@ private:
     Atomic<bool> shouldUpdateGrid = false;
 
     Atomic<bool> initialised = false;
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(RDComponent);
 
 };

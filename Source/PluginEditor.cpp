@@ -4,32 +4,31 @@
 //==============================================================================
 MultiMeterAudioProcessorEditor::MultiMeterAudioProcessorEditor(MultiMeterAudioProcessor& p)// , OpenGLContext& context)
     : AudioProcessorEditor(&p)
-    , renderer(p.getSyncBuffer())
+    , processor(p)
 {
+    addAndMakeVisible(showRDButton);
 
-    //openGLContext.setOpenGLVersionRequired(juce::OpenGLContext::openGL4_3);
-    openGLContext.setRenderer(&renderer);
-    openGLContext.setComponentPaintingEnabled(false);
-    openGLContext.attachTo(*this);
-    setSize(1000, 800);
+    showRDButton.onClick = [this, &p] {
+            rdWindow = p.newRDWindow();
+        };
+
+    rdWindow = p.getRDWindow();
+
+    setSize(500, 500);
 
 }
 
 MultiMeterAudioProcessorEditor::~MultiMeterAudioProcessorEditor()
 {
-    openGLContext.detach();
 }
 
 //==============================================================================
 
-MultiMeterRenderer* MultiMeterAudioProcessorEditor::getRenderer()
-{
-    return &renderer;
-}
-
 void MultiMeterAudioProcessorEditor::resized()
 {
-    renderer.updateDPIScaleFactor();
+    //renderer.updateDPIScaleFactor();
+    showRDButton.setCentreRelative(0.5f, 0.5f);
+    showRDButton.setSize(100,30);
 }
 
 void MultiMeterAudioProcessorEditor::setScaleFactor(float newScale)

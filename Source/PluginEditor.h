@@ -2,7 +2,8 @@
 
 #include <JuceHeader.h>
 #include "SyncBuffer.h"
-#include "Renderer.h"
+#include "RDComponent.h"
+#include "RDWindow.h"
 
 //==============================================================================
 
@@ -15,16 +16,16 @@ public:
     MultiMeterAudioProcessorEditor(MultiMeterAudioProcessor&);
     ~MultiMeterAudioProcessorEditor() override;
 
-    MultiMeterRenderer* getRenderer();
-
     //==============================================================================
     void resized() override;
     void setScaleFactor(float newScale) override;
 
 private:
 
-    OpenGLContext openGLContext;
-    MultiMeterRenderer renderer;
+    MultiMeterAudioProcessor& processor;
+
+    Component::SafePointer<RDWindow> rdWindow;
+    TextButton showRDButton {"Show interactive RD simulation"};
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MultiMeterAudioProcessorEditor)
 };

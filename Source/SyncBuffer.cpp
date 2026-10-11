@@ -1,7 +1,7 @@
 #include <JuceHeader.h>
 
 #include "SyncBuffer.h"
-#include "Renderer.h"
+#include "Utilities.h"
 
 SyncBuffer::SyncBuffer()
 {

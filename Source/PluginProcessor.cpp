@@ -85,6 +85,8 @@ void MultiMeterAudioProcessor::prepareToPlay (double sampleRate, int samplesPerB
 void MultiMeterAudioProcessor::releaseResources()
 {
     syncBuffer.releaseResources();
+
+    rdWindow.deleteAndZero();
 }
 
 void MultiMeterAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiMessages)
@@ -129,6 +131,19 @@ void MultiMeterAudioProcessor::setStateInformation (const void* data, int sizeIn
 SyncBuffer& MultiMeterAudioProcessor::getSyncBuffer()
 {
     return syncBuffer;
+}
+
+Component::SafePointer<RDWindow> MultiMeterAudioProcessor::newRDWindow()
+{
+    //Questa operazione può essere tranquillamente eseguita dal processor perchè viene chiamata dal message thread, non dall'audio thread
+    rdWindow.deleteAndZero();
+    rdWindow = Component::SafePointer(new RDWindow(syncBuffer));
+    return rdWindow;
+}
+
+Component::SafePointer<RDWindow> MultiMeterAudioProcessor::getRDWindow()
+{
+    return rdWindow;
 }
 
 //===================================================================================

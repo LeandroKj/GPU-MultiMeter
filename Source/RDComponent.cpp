@@ -10,8 +10,7 @@
 using namespace juce::gl;
 
 RDComponent::RDComponent(SyncBuffer& buf)
-    : dspManager(buf, gpuMemory)
-    , rdSimulator(gpuMemory)
+    : rdSimulator(gpuMemory)
     , lock("render-dsp-lock")
     , syncBuf(buf)
 {
@@ -33,6 +32,8 @@ RDComponent::~RDComponent()
 
 void RDComponent::initialise()
 {
+    InterProcessLock::ScopedLockType GLLock(lock);
+
     //currentContext->setContinuousRepainting(true);
     //currentContext->setSwapInterval(0);
 
@@ -66,6 +67,11 @@ void RDComponent::initialise()
     TEMPORARYp.use();
     TEMPORARYp.setUniform("tex", 0);*/
 
+    //SSBO=====================================
+    gpuMemory.addSSBO(3, SSBOFormat::buffer | SSBOFormat::stereo, SSBOName::audio);
+    gpuMemory.addSSBO(2, SSBOFormat::buffer | SSBOFormat::stereo | SSBOFormat::complex | SSBOFormat::doubles, SSBOName::fftaux);
+    dspManager.generateTwiddleFactorsSSBO(gpuMemory);
+
     //Grid
     gridDisplayer.reset(new OpenGLShaderProgram(openGLContext));
     gridDisplayer->addVertexShader(ShaderPreprocessor::parseShader("Vertex.vert"));
@@ -76,7 +82,7 @@ void RDComponent::initialise()
 
 
     //GPUAudioProcessor========================
-    initialised.set(dspManager.initialize() && rdSimulator.initialize(GRID_WIDTH, GRID_HEIGHT));
+    initialised.set(dspManager.initialize() && rdSimulator.initialize(GRID_WIDTH, GRID_HEIGHT) && gpuMemory.ok());
 
     //Devono stare dopo che initialised diventa true
     updateDPIScaleFactor();
@@ -87,14 +93,14 @@ void RDComponent::initialise()
 
 void RDComponent::render()
 {
+    InterProcessLock::ScopedLockType lk(lock);
+
     using namespace juce::gl;
     if (!initialised.get())
     { 
         drawErrorPage(NormalizedCorners(-1.0f, 1.0f, 1.0f, -1.0f));
         return;
     }
-
-    InterProcessLock::ScopedLockType lk(lock);
 
     //DBG("Frame n " + frames);
 
@@ -108,7 +114,7 @@ void RDComponent::render()
 
 void RDComponent::shutdown()
 {
-    InterProcessLock::ScopedLockType lk(lock);
+    InterProcessLock::ScopedLockType GLLock(lock);
 
     //devono stare all'inizio
     initialised.set(false);
@@ -153,17 +159,16 @@ void RDComponent::timerCallback()
 
 void RDComponent::changeListenerCallback(ChangeBroadcaster* source)
 {
-    InterProcessLock::ScopedLockType lk(lock);
-
-    if (&openGLContext == nullptr || !initialised.get()) { return; }
-
     if (auto buf = dynamic_cast<SyncBuffer*>(source))
     {
 
         openGLContext.executeOnGLThread([this, buf](OpenGLContext& ctx) {
 
+            InterProcessLock::ScopedLockType GLLock(lock);
 
-            if (dspManager.copyNewBufferToGPUMemory(*buf, 0)) {
+            if (&ctx == nullptr || !initialised.get()) { return; }
+
+            if (dspManager.copyNewBufferToGPUMemory(*buf, gpuMemory, 0)) {
 
                 //Bisognerebbe aggiungere dei controlli sugli input in modo che non vadano oltre le dimensioni degli ssbo
                 dspManager.bmsComputer(0, 1, 2);

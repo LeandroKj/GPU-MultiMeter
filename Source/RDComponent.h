@@ -3,7 +3,6 @@
 #include <JuceHeader.h>
 
 #include "ComputeShaderProgram.h"
-#include "SSBO.h"
 #include "GPUAudioProcessor.h"
 #include "SyncBuffer.h"
 #include "GPUMemory.h"

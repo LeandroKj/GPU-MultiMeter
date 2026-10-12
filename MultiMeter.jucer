@@ -61,8 +61,6 @@
               file="Source/ComputeShaderProgram.cpp"/>
         <FILE id="USsMzO" name="ComputeShaderProgram.h" compile="0" resource="0"
               file="Source/ComputeShaderProgram.h"/>
-        <FILE id="yNoUCJ" name="SSBO.cpp" compile="1" resource="0" file="Source/SSBO.cpp"/>
-        <FILE id="C6KJj2" name="SSBO.h" compile="0" resource="0" file="Source/SSBO.h"/>
         <FILE id="xogdjz" name="RDComponent.cpp" compile="1" resource="0" file="Source/RDComponent.cpp"/>
         <FILE id="Ubzfvy" name="RDComponent.h" compile="0" resource="0" file="Source/RDComponent.h"/>
       </GROUP>

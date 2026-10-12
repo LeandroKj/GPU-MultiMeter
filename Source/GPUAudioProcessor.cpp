@@ -1,11 +1,6 @@
 #include "GPUAudioProcessor.h"
 #include "GPUMemory.h"
 
-GPUAudioProcessor::GPUAudioProcessor(SyncBuffer& buf, GPUMemory& mem)
-    : memoryManager(mem)
-{
-}
-
 bool GPUAudioProcessor::initialize()
 {
     addUnit(partialPeakFinderUnit,          "PartialPeakFinder.comp");
@@ -17,15 +12,7 @@ bool GPUAudioProcessor::initialize()
     addUnit(complexMagnitudeComputerUnit,   "ComplexMagnitudeComputer.comp");
     addUnit(bufferSummerUnit,               "BufferSummerStep.comp");
 
-    //SSBO================================
-    memoryManager.addSSBO(GPU_BUFFER_SIZE * 10, SSBOType::audio);
-    memoryManager.addSSBO(16, SSBOType::features);
-    memoryManager.addSSBO(GPU_BUFFER_SIZE * 2, SSBOType::twiddles);
-    memoryManager.addSSBO(2 * 8 * GPU_BUFFER_SIZE, SSBOType::fftaux);
-
-    generateTwiddleFactors();
-
-    return initialized && memoryManager.ok();
+    return initialized;
 }
 
 void GPUAudioProcessor::addUnit(DSPUnit name, const std::string& filepath)
@@ -161,11 +148,16 @@ void GPUAudioProcessor::bmsComputer(const unsigned int srcBufferIndex, const uns
 
 }
 
-void GPUAudioProcessor::generateTwiddleFactors()
+bool GPUAudioProcessor::generateTwiddleFactorsSSBO(GPUMemory& mem)
 {
-    using namespace juce::gl;
 
-    CDouble twiddles[GPU_BUFFER_SIZE / 2];
+    //STA ROBA VA RIFATTA, CON UNA SEMPLICE COMPUTE SHADER CHE GENERA I TWIDDLE FACTORS
+    if (!mem.addSSBO(1, SSBOFormat::buffer | SSBOFormat::doubles,SSBOName::twiddles)) { return false; }
+
+    struct CDouble {
+        double real = 0.0;
+        double imag = 0.0;
+    } twiddles[GPU_BUFFER_SIZE / 2];
     double pi = 3.141592653589793115997963468544185161590576171875;
     double theta = (-2.0f * pi / GPU_BUFFER_SIZE);
     for (int k = 0; k < GPU_BUFFER_SIZE / 2; k++)
@@ -173,10 +165,10 @@ void GPUAudioProcessor::generateTwiddleFactors()
         twiddles[k] = { cos(theta * k), sin(theta * k) };
     }
 
-    if (memoryManager.bindSSBO(SSBOType::twiddles))
-    {
-        glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, GPU_BUFFER_SIZE_BYTES * 2, (void*)(&twiddles));
-    }
+    if (!mem.bindSSBO(SSBOName::twiddles)) { return false; }
+
+    gl::glBufferSubData(gl::GL_SHADER_STORAGE_BUFFER, 0, GPU_BUFFER_SIZE_BYTES * 2, (void*)(&twiddles));
+    return true;
 
 }
 
@@ -185,13 +177,13 @@ void GPUAudioProcessor::releaseResources()
     shaders.clear();
 }
 
-bool GPUAudioProcessor::copyNewBufferToGPUMemory(SyncBuffer& buf, unsigned int bufferIndex)
+bool GPUAudioProcessor::copyNewBufferToGPUMemory(SyncBuffer& buf, GPUMemory& mem, unsigned int bufferIndex)
 {
     SyncInfo info = buf.getNextBuffer();
 
     if (!info.chPtr[0] || !info.chPtr[1]) return false;
 
-    if (!memoryManager.bindSSBO(SSBOType::audio)) { return false; }
+    if (!mem.bindSSBO(SSBOName::audio)) { return false; }
 
     unsigned int offset = 2 * GPU_BUFFER_SIZE_BYTES * bufferIndex;
     gl::glBufferSubData(gl::GL_SHADER_STORAGE_BUFFER, offset, GPU_BUFFER_SIZE_BYTES, info.chPtr[0]);

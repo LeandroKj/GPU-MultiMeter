@@ -3,8 +3,8 @@
 
 #include "Utilities.h"
 #include "ComputeShaderProgram.h"
-#include "GPUMemory.h"
 #include "SyncBuffer.h"
+#include "GPUMemory.h"
 
 constexpr unsigned int GPU_NUM_WORKGROUPS = GPU_BUFFER_SIZE / GPU_WARP;
 
@@ -34,9 +34,10 @@ class GPUAudioProcessor
 {
 public:
 
-    GPUAudioProcessor(SyncBuffer& buf, GPUMemory& memory);
+    GPUAudioProcessor() = default;
 
     bool initialize();
+    bool generateTwiddleFactorsSSBO(GPUMemory& mem);
 
     void highPassFilter(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const unsigned int lastSampleIndex);
     void gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const float gain);
@@ -52,7 +53,7 @@ public:
 
     void releaseResources();
 
-    bool copyNewBufferToGPUMemory(SyncBuffer& buf, unsigned int bufferIndex);
+    bool copyNewBufferToGPUMemory(SyncBuffer& buf, GPUMemory& mem, unsigned int bufferIndex);
 
 private:
     void addUnit(DSPUnit name, const std::string& filepath);
@@ -67,19 +68,10 @@ private:
                     const unsigned int destBufferIndex
     );
 
-    void generateTwiddleFactors();
-
-    struct CDouble {
-        double real = 0.0;
-        double imag = 0.0;
-    };
-
     bool initialized = true;
 
     std::unordered_map<DSPUnit, std::unique_ptr<ComputeShaderProgram>> shaders;
     ComputeShaderProgram* boundShader = nullptr;
-
-    GPUMemory& memoryManager;
 
     //Set uniforms
     void setUniform(const std::string& name, float f0);

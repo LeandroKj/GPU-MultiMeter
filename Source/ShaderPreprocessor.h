@@ -9,17 +9,17 @@
 #include <string>
 #include <regex>
 
-enum SSBOType
+enum SSBOName
 {
     audio,
     features,
     twiddles,
-    fftaux,
+    fftaux
 };
 
 static struct SSBODeclaration
 {
-    SSBOType type;
+    SSBOName type;
     std::string layout;
 };
 

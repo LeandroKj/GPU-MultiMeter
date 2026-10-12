@@ -67,24 +67,30 @@ void RDComponent::initialise()
     TEMPORARYp.use();
     TEMPORARYp.setUniform("tex", 0);*/
 
+    bool ok = true;
+
     //SSBO=====================================
-    gpuMemory.addSSBO(3, SSBOFormat::buffer | SSBOFormat::stereo, SSBOName::audio);
-    gpuMemory.addSSBO(2, SSBOFormat::buffer | SSBOFormat::stereo | SSBOFormat::complex | SSBOFormat::doubles, SSBOName::fftaux);
-    dspManager.generateTwiddleFactorsSSBO(gpuMemory);
+    ok = ok && gpuMemory.addSSBO(3, SSBOFormat::gpubuffer | SSBOFormat::stereo, SSBOName::audio);
+    ok = ok && gpuMemory.addSSBO(2, SSBOFormat::gpubuffer | SSBOFormat::stereo | SSBOFormat::complex | SSBOFormat::doubles, SSBOName::fftaux);
+    ok = ok && gpuMemory.addSSBO(2 * GPU_BUFFER_SIZE_BYTES, SSBOName::twiddles);
+
+    ok = ok && gpuMemory.fillSSBO(SSBOName::twiddles, 0, GPU_BUFFER_SIZE_BYTES, dspManager.generateTwiddleFactors().data());
 
     //Grid
     gridDisplayer.reset(new OpenGLShaderProgram(openGLContext));
-    gridDisplayer->addVertexShader(ShaderPreprocessor::parseShader("Vertex.vert"));
-    gridDisplayer->addFragmentShader(ShaderPreprocessor::parseShader("Grid.frag"));
-    gridDisplayer->link();
+    ok = ok && gridDisplayer->addVertexShader(ShaderPreprocessor::parseShader("Vertex.vert"));
+    ok = ok && gridDisplayer->addFragmentShader(ShaderPreprocessor::parseShader("Grid.frag"));
+    ok = ok && gridDisplayer->link();
     gridDisplayer->use();
     gridDisplayer->setUniform("tex", 0);
-
+    
+    ok = ok && rdSimulator.initialize(GRID_WIDTH, GRID_HEIGHT);
 
     //GPUAudioProcessor========================
-    initialised.set(dspManager.initialize() && rdSimulator.initialize(GRID_WIDTH, GRID_HEIGHT) && gpuMemory.ok());
+    ok = ok && dspManager.initialize();
 
     //Devono stare dopo che initialised diventa true
+    initialised.set(ok);
     updateDPIScaleFactor();
     const MessageManagerLock lk;
     syncBuf.addChangeListener(this);
@@ -166,9 +172,9 @@ void RDComponent::changeListenerCallback(ChangeBroadcaster* source)
 
             InterProcessLock::ScopedLockType GLLock(lock);
 
-            if (&ctx == nullptr || !initialised.get()) { return; }
+            if (!initialised.get()) { return; }
 
-            if (dspManager.copyNewBufferToGPUMemory(*buf, gpuMemory, 0)) {
+            if (copyAudioToGPUMemory(0)) {
 
                 //Bisognerebbe aggiungere dei controlli sugli input in modo che non vadano oltre le dimensioni degli ssbo
                 dspManager.bmsComputer(0, 1, 2);
@@ -178,6 +184,18 @@ void RDComponent::changeListenerCallback(ChangeBroadcaster* source)
         }, false);
     }
 
+}
+
+bool RDComponent::copyAudioToGPUMemory(unsigned int bufferIndex)
+{
+    if (auto audioData = syncBuf.getNextBuffer())
+    {
+        unsigned int offset = 2 * GPU_BUFFER_SIZE_BYTES * bufferIndex;
+        return      gpuMemory.fillSSBO(SSBOName::audio, offset, GPU_BUFFER_SIZE_BYTES, audioData[0])
+                &&  gpuMemory.fillSSBO(SSBOName::audio, offset + GPU_BUFFER_SIZE_BYTES, GPU_BUFFER_SIZE_BYTES, audioData[1]);
+    }
+
+    return false;
 }
 
 void RDComponent::drawFps()

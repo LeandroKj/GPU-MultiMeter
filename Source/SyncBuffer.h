@@ -21,7 +21,7 @@ public:
 
 	void releaseResources();
 
-	SyncInfo getNextBuffer();
+	const float* const* getNextBuffer();
 
 private:
 

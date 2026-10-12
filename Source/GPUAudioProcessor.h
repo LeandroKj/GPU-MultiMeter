@@ -37,7 +37,7 @@ public:
     GPUAudioProcessor() = default;
 
     bool initialize();
-    bool generateTwiddleFactorsSSBO(GPUMemory& mem);
+    std::vector<double> generateTwiddleFactors();
 
     void highPassFilter(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const unsigned int lastSampleIndex);
     void gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const float gain);
@@ -52,8 +52,6 @@ public:
     void bmsComputer(const unsigned int srcBufferIndex, const unsigned int magBufferIndex, const unsigned int corrAndSigmaBufferIndex);
 
     void releaseResources();
-
-    bool copyNewBufferToGPUMemory(SyncBuffer& buf, GPUMemory& mem, unsigned int bufferIndex);
 
 private:
     void addUnit(DSPUnit name, const std::string& filepath);

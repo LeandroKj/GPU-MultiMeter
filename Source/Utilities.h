@@ -11,6 +11,8 @@ constexpr unsigned int GPU_WARP = 32u;
 constexpr unsigned int GRID_WIDTH =		512u;
 constexpr unsigned int GRID_HEIGHT =	512u;
 
+constexpr double PI = 3.141592653589793115997963468544185161590576171875;
+
 constexpr float FPS = 60.0f;
 
 constexpr auto SHADER_PATH = "../../Source/shaders/";

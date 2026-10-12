@@ -72,7 +72,7 @@ namespace ShaderPreprocessor
             }
             else if (word == "PI")
             {
-                ss << "#define PI 3.141592653589793115997963468544185161590576171875" << std::endl;
+                ss << "#define PI " << String(PI) << std::endl;
             }
             else if (word == "worksize")
             {

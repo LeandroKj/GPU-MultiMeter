@@ -11,7 +11,7 @@ enum SSBOFormat : unsigned int
 	stereo	= 1u << 0u,
 	doubles	= 1u << 1u,
 	complex	= 1u << 2u,
-	buffer	= 1u << 3u
+	gpubuffer	= 1u << 3u
 };
 
 class GPUMemory
@@ -21,9 +21,11 @@ public:
     GPUMemory() = default;
 
     bool addSSBO(const unsigned int numberOfUnits, unsigned int format, SSBOName name);
-    bool bindSSBO(SSBOName type);
+    bool addSSBO(const unsigned int numBytes, SSBOName name);
+    bool bindSSBO(SSBOName name);
+
+	bool fillSSBO(SSBOName name, unsigned int offset, unsigned int numBytes, const void* data);
     void releaseResources();
-    bool ok();
 
 private:
 	class SSBO
@@ -36,7 +38,7 @@ private:
 		~SSBO();
 
 		void bind() const;
-		void bindBase(unsigned int slot) const;
+		//void bindBase(unsigned int slot) const;
 		void unbind() const;
 
 		inline unsigned int getSize() const { return size; }
@@ -45,8 +47,6 @@ private:
 	};
 
     std::unordered_map<SSBOName, std::unique_ptr<SSBO>> SSBOs;
-    bool initialized = true;
-
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(GPUMemory);
 };

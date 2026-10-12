@@ -44,6 +44,7 @@ private:
 
     void timerCallback() override;
     void changeListenerCallback(ChangeBroadcaster* source) override;
+    bool copyAudioToGPUMemory(unsigned int bufferIndex);
 
     void drawFps();
     void drawNewFrame();

@@ -104,13 +104,11 @@ void RDComponent::render()
     using namespace juce::gl;
     if (!initialised.get())
     { 
-        drawErrorPage(NormalizedCorners(-1.0f, 1.0f, 1.0f, -1.0f));
+        drawErrorPage();
         return;
     }
 
     //DBG("Frame n " + frames);
-
-    frames++;
 
     drawNewFrame();
 
@@ -157,18 +155,14 @@ void RDComponent::clear()
 
 void RDComponent::timerCallback()
 {
-    if (&openGLContext == nullptr) { return; }
-
     shouldUpdateGrid.set(true);
-    //openGLContext.triggerRepaint();
 }
 
 void RDComponent::changeListenerCallback(ChangeBroadcaster* source)
 {
     if (auto buf = dynamic_cast<SyncBuffer*>(source))
     {
-
-        openGLContext.executeOnGLThread([this, buf](OpenGLContext& ctx) {
+        openGLContext.executeOnGLThread([this](OpenGLContext& ctx) {
 
             InterProcessLock::ScopedLockType GLLock(lock);
 
@@ -228,7 +222,6 @@ void RDComponent::drawFps()
 void RDComponent::drawNewFrame()
 {
     if (shouldUpdateGrid.compareAndSetBool(false, true)) {
-        InterProcessLock::ScopedLockType lk(lock);
         rdSimulator.updateGrid();
     }
 
@@ -245,13 +238,13 @@ void RDComponent::drawNewFrame()
 
 }
 
-void RDComponent::drawErrorPage(NormalizedCorners corners, Colour c)
+void RDComponent::drawErrorPage()
 {
     glBegin(GL_LINES);
-    glColor3f(c.getFloatRed(), c.getFloatGreen(), c.getFloatBlue());
-    glVertex2f(corners.L, corners.D);
-    glVertex2f(corners.R, corners.U);
-    glVertex2f(corners.L, corners.U);
-    glVertex2f(corners.R, corners.D);
+    glColor3f(1.0f, 0.0f, 0.0f);
+    glVertex2f(-1.0f, -1.0f);
+    glVertex2f(1.0f, 1.0f);
+    glVertex2f(-1.0f, 1.0f);
+    glVertex2f(1.0f, -1.0f);
     glEnd(); 
 }

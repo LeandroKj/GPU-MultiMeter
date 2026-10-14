@@ -7,12 +7,8 @@
 #include "SyncBuffer.h"
 #include "GPUMemory.h"
 #include "RDSimulation.h"
-#include "GLThread.h"
-#include "Meter.h"
 
 #include "Utilities.h"
-
-#define RT 0.25f
 
 enum StereoFeaturesIndex
 {
@@ -37,7 +33,7 @@ public:
     void shutdown() override;
     void updateDPIScaleFactor();
 
-    static void drawErrorPage(NormalizedCorners corners, Colour color = juce::Colours::red);
+    static void drawErrorPage();
     static void clear();
 
 private:
@@ -60,7 +56,6 @@ private:
 
     float fps = 1.0f;
     uint32 lastSnap = 0;
-    uint64 frames = 0;
     Atomic<bool> shouldUpdateGrid = false;
 
     Atomic<bool> initialised = false;

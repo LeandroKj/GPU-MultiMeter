@@ -12,6 +12,7 @@ class RDWindow
 public:
 
 	RDWindow(SyncBuffer& buf);
+	~RDWindow();
 
 	void closeButtonPressed() override;
 	void maximiseButtonPressed() override;
@@ -21,6 +22,8 @@ public:
 private:
 
 	RDComponent rdComponent;
+
+	OpenGLContext sharedContext;
 
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(RDWindow);
 };

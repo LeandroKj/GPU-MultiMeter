@@ -1,9 +1,5 @@
 #include "RDSimulation.h"
 
-RDSimulator::RDSimulator(GPUMemory& mem)
-	: memoryManager(mem)
-{}
-
 bool RDSimulator::initialize(unsigned int w, unsigned int h)
 {
 	gridUpdater = std::make_unique<ComputeShaderProgram>();

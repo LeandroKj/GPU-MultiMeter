@@ -2,13 +2,12 @@
 
 #include <JuceHeader.h>
 
-#include "GPUMemory.h"
+#include "SharedContextOpenGLComponent.h"
 #include "ComputeShaderProgram.h"
 
 class RDSimulator
 {
 public:
-	RDSimulator(GPUMemory& mem);
 
 	bool initialize(unsigned int w, unsigned int h);
 
@@ -22,9 +21,8 @@ private:
 
 	bool pingpong = false;
 
-	GPUMemory& memoryManager;
-	std::unique_ptr<ComputeShaderProgram> gridUpdater;
-	std::unique_ptr<ComputeShaderProgram> gridInitializer;
+	std::unique_ptr<ComputeShaderProgram> gridUpdater		= nullptr;
+	std::unique_ptr<ComputeShaderProgram> gridInitializer	= nullptr;
 
 	unsigned int gridTex;
 };

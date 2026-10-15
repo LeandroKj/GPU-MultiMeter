@@ -3,9 +3,7 @@
 #include <JuceHeader.h>
 
 #include "ComputeShaderProgram.h"
-#include "GPUAudioProcessor.h"
-#include "SyncBuffer.h"
-#include "GPUMemory.h"
+#include "SharedContextOpenGLComponent.h"
 #include "RDSimulation.h"
 
 #include "Utilities.h"
@@ -18,9 +16,9 @@ enum StereoFeaturesIndex
 };
 
 class RDComponent
-    : public OpenGLAppComponent
+    : public SharedContextOpenGLComponent
+    , private OpenGLAudioManager
     , private Timer
-    , private ChangeListener
 {
 
 public:
@@ -28,37 +26,24 @@ public:
 
     ~RDComponent();
 
-    void initialise() override;
-    void render() override;
-    void shutdown() override;
-    void updateDPIScaleFactor();
-
-    static void drawErrorPage();
-    static void clear();
-
 private:
 
+    //OpenGLAudioManager methods
+    virtual bool prepare()      override;
+    virtual void process()      override;
+    virtual void release()      override;
+
+    //SharedContextOpenGLComponent methods
+    virtual bool initialise()   override;
+    virtual void render()       override;
+    virtual void shutdown()     override;
+
     void timerCallback() override;
-    void changeListenerCallback(ChangeBroadcaster* source) override;
-    bool copyAudioToGPUMemory(unsigned int bufferIndex);
 
-    void drawFps();
-    void drawNewFrame();
-
-    GPUAudioProcessor dspManager;
-    GPUMemory gpuMemory;
     RDSimulator rdSimulator;
-    SyncBuffer& syncBuf;
-
     std::unique_ptr<OpenGLShaderProgram> gridDisplayer;
 
-    InterProcessLock lock;
-
-    float fps = 1.0f;
-    uint32 lastSnap = 0;
     Atomic<bool> shouldUpdateGrid = false;
-
-    Atomic<bool> initialised = false;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(RDComponent);
 

@@ -17,8 +17,6 @@ public:
 
     bool isInitialized();
 
-    OpenGLShaderProgram& TEMPORARYgetProgram();
-
 private:
 
     void resized();

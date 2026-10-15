@@ -50,11 +50,6 @@ bool Meter::isInitialized()
     return initialized;
 }
 
-OpenGLShaderProgram& Meter::TEMPORARYgetProgram()
-{
-    return screenShaderProgram;
-}
-
 void Meter::resized()
 {
 

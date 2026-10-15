@@ -33,12 +33,8 @@ struct NormalizedCorners
 };
 
 //Migliorie
-// Aggiungere gli SSBO direttamente in bytes invece che in camponi, si fa prima
-// Aggiungere pragma:
-//  #pragma SSBO (nome dell'ssbo) 
-// 
-// Creare la finestra a se stante per le grafiche
+// Eliminare sto cazzo di meters manager  
 // Applicare una curva di ponderazione all'fft in modo che rappresenti meglio la percezione umana
-// Usare le variabili statiche all'interno delle funzioni
 // Controllare che JUCE_NON_COPYABLE_WITH_LEAK_DETECTOR sia ovunque
 // Non c'è bisogno di parsare e compilare vertex.vert ogni volta, tanto è sempre lo stesso. Andrebbe usato come caso speciale
+// Chiamare tutti i file con i nomi corretti e riorganizzare i file magari(?)

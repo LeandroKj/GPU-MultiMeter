@@ -6,6 +6,11 @@ MultiMeterAudioProcessorEditor::MultiMeterAudioProcessorEditor(MultiMeterAudioPr
     : AudioProcessorEditor(&p)
     , processor(p)
 {
+
+    static_assert(GPU_BUFFER_SIZE >= 128
+        && (GPU_BUFFER_SIZE & (GPU_BUFFER_SIZE - 1)) == 0
+        );
+
     addAndMakeVisible(showRDButton);
 
     showRDButton.onClick = [this, &p] {

@@ -9,6 +9,8 @@
 #include <string>
 #include <regex>
 
+constexpr auto SHADER_PATH = "../../Source/shaders/";
+
 enum SSBOName
 {
     audio,
@@ -33,7 +35,7 @@ static std::map<std::string, SSBODeclaration> ssboMap =
 
 namespace ShaderPreprocessor
 {
-	static std::string parseShader(const std::string filepath)
+	static std::string parseShader(const std::string& filepath)
     {
         std::ifstream stream(SHADER_PATH + filepath);
 

@@ -6,10 +6,6 @@
   <MAINGROUP id="ToBvl5" name="MultiMeter">
     <GROUP id="{305CE158-A27A-2766-EDDE-22EC3FEB85BC}" name="Source">
       <GROUP id="{0777CE9E-77F0-D8ED-8538-3EC0B8CFBC5B}" name="OpenGL">
-        <FILE id="BAv8Dp" name="SharedContextOpenGLComponent.cpp" compile="1"
-              resource="0" file="Source/SharedContextOpenGLComponent.cpp"/>
-        <FILE id="oV4kOv" name="SharedContextOpenGLComponent.h" compile="0"
-              resource="0" file="Source/SharedContextOpenGLComponent.h"/>
         <GROUP id="{4B05D936-72DC-E0A6-1AE6-389E174EF515}" name="shaders">
           <GROUP id="{9EC4B0B3-F3BC-5C3C-0B75-D70789ABD005}" name="Compute">
             <FILE id="OqoXL5" name="GainApplier.comp" compile="0" resource="1"
@@ -40,6 +36,10 @@
           <FILE id="BQ6SfH" name="Waveform.frag" compile="0" resource="1" file="Source/shaders/Waveform.frag"/>
           <FILE id="dUe7cu" name="Vertex.vert" compile="0" resource="1" file="Source/shaders/Vertex.vert"/>
         </GROUP>
+        <FILE id="BAv8Dp" name="SharedContextOpenGLComponent.cpp" compile="1"
+              resource="0" file="Source/SharedContextOpenGLComponent.cpp"/>
+        <FILE id="oV4kOv" name="SharedContextOpenGLComponent.h" compile="0"
+              resource="0" file="Source/SharedContextOpenGLComponent.h"/>
         <FILE id="JcXtTG" name="RDWindow.cpp" compile="1" resource="0" file="Source/RDWindow.cpp"/>
         <FILE id="si2Wp9" name="RDWindow.h" compile="0" resource="0" file="Source/RDWindow.h"/>
         <FILE id="CDe5r9" name="ShaderPreprocessor.h" compile="0" resource="0"
@@ -56,10 +56,10 @@
         <FILE id="XGRoQc" name="MetersManager.cpp" compile="1" resource="0"
               file="Source/MetersManager.cpp"/>
         <FILE id="w3OUnt" name="MetersManager.h" compile="0" resource="0" file="Source/MetersManager.h"/>
-        <FILE id="bfzlQk" name="GPUAudioProcessor.cpp" compile="1" resource="0"
-              file="Source/GPUAudioProcessor.cpp"/>
-        <FILE id="HA7jNV" name="GPUAudioProcessor.h" compile="0" resource="0"
-              file="Source/GPUAudioProcessor.h"/>
+        <FILE id="bfzlQk" name="GPUAudioEngine.cpp" compile="1" resource="0"
+              file="Source/GPUAudioEngine.cpp"/>
+        <FILE id="HA7jNV" name="GPUAudioEngine.h" compile="0" resource="0"
+              file="Source/GPUAudioEngine.h"/>
         <FILE id="kLCKTj" name="Utilities.h" compile="0" resource="0" file="Source/Utilities.h"/>
         <FILE id="Dmzk4j" name="ComputeShaderProgram.cpp" compile="1" resource="0"
               file="Source/ComputeShaderProgram.cpp"/>

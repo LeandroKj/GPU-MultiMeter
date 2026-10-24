@@ -12,6 +12,6 @@ void main()
 
 	vec4 chem = vec4(1.0, float(dist < 50), 0, 0);
 
-//	imageStore(grid, ivec3(coord , 0), chem);
-//	imageStore(grid, ivec3(coord, 1), vec4(0.0));
+	imageStore(grid, ivec3(coord , 0), chem);
+	imageStore(grid, ivec3(coord, 1), vec4(0.0));
 }

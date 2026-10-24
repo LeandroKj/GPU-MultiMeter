@@ -7,25 +7,51 @@
 
 //==============================================================================
 
-typedef AudioProcessorValueTreeState::SliderAttachment SliderAttachment;
-
 class MultiMeterAudioProcessorEditor
     : public juce::AudioProcessorEditor
 {
 public:
     MultiMeterAudioProcessorEditor(MultiMeterAudioProcessor&);
-    ~MultiMeterAudioProcessorEditor() override;
 
     //==============================================================================
-    void resized() override;
-    void setScaleFactor(float newScale) override;
 
 private:
 
-    MultiMeterAudioProcessor& processor;
+    //Context owner
+    class MultiMeterMainComponent
+        : public SharedOpenGLContextManager
+        , private ChangeListener
+    {
+    public:
+        MultiMeterMainComponent(SyncBuffer&);
+        ~MultiMeterMainComponent();
 
-    Component::SafePointer<RDWindow> rdWindow;
-    TextButton showRDButton {"Show interactive RD simulation"};
+        void resized() override;
+
+    private:
+        bool prepare() override;
+        void free() override;
+
+        //GL components
+        SharedContextOpenGLComponent rmsComponent;
+        SharedContextOpenGLComponent waveComponent;
+
+        //ChangeListener
+        void changeListenerCallback(ChangeBroadcaster* source) override;
+        void processAudio();
+
+        //OpenGL resources
+        OpenGLAudioProcessor gpuAudioProcessor;
+        GPUMemory sharedMemory;
+
+        SyncBuffer& syncBuffer;
+
+        TextButton showRDButton;
+        SafePointer<RDWindow> rdWindow;
+
+    };
+
+    MultiMeterMainComponent mainComponent;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MultiMeterAudioProcessorEditor)
 };

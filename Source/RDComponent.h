@@ -17,31 +17,24 @@ enum StereoFeaturesIndex
 
 class RDComponent
     : public SharedContextOpenGLComponent
-    , private OpenGLAudioManager
     , private Timer
 {
 
 public:
-    RDComponent(SyncBuffer& buf);
+    RDComponent();
 
-    ~RDComponent();
+    void parentSizeChanged() override;
 
 private:
 
-    //OpenGLAudioManager methods
-    virtual bool prepare()      override;
-    virtual void process()      override;
-    virtual void release()      override;
-
     //SharedContextOpenGLComponent methods
-    virtual bool initialise()   override;
+    virtual bool initialise(OpenGLShaderProgram& shader)   override;
     virtual void render()       override;
     virtual void shutdown()     override;
 
     void timerCallback() override;
 
     RDSimulator rdSimulator;
-    std::unique_ptr<OpenGLShaderProgram> gridDisplayer;
 
     Atomic<bool> shouldUpdateGrid = false;
 

@@ -2,74 +2,52 @@
 
 #include <JuceHeader.h>
 
-#include "GPUAudioProcessor.h"
+#include "GPUAudioEngine.h"
 #include "GPUMemory.h"
 #include "SyncBuffer.h"
 #include "MetersManager.h"
 
 class SharedContextOpenGLComponent
-	: public OpenGLRenderer
-    , public Component
+    : public Component
 {
 public:
-    SharedContextOpenGLComponent() = default;
-    ~SharedContextOpenGLComponent();
+    SharedContextOpenGLComponent(const std::string& fragmentfilepath);
+    virtual ~SharedContextOpenGLComponent() {};
 
     void updateDPIScaleFactor();
 
-    void newOpenGLContextCreated() override final;
-    void renderOpenGL() override final;
-    void openGLContextClosing() override final;
+    void reallocateGPUResources();
+    void renderQuad();
+    void freeGPUResources();
 
 protected:
-    void clear();
-    void drawFps();
     void drawNewFrame();
 
-    virtual bool initialise() = 0;
-    virtual void render() = 0;
-    virtual void shutdown() = 0;
+    virtual bool initialise(OpenGLShaderProgram& shader) { return true; };
+    virtual void render() { drawNewFrame(); };
+    virtual void shutdown() {};
+
+    OpenGLShaderProgram* getShader() const;
 
 private:
+    OpenGLShaderProgram* setShader(const String& source);
+    std::unique_ptr<OpenGLShaderProgram> fragmentShader = nullptr;
+    String code;
+
     void drawErrorPage();
-    float fps = 1.0f;
-    uint32 lastSnap = 0;
+
+    //float fps = 1.0f;
+    //uint32 lastSnap = 0;
+
     Atomic<bool> initialised = false;
+
+    void resized() override;
+    void moved() override;
+
+    void updateViewPort();
+    Rectangle<int> physicalOpenGLViewPort;
+    Atomic<bool> shouldUpdateScale = false;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SharedContextOpenGLComponent);
 
-};
-
-class OpenGLAudioManager
-    : private ChangeListener
-{
-public:
-    OpenGLAudioManager(SyncBuffer& buf);
-    ~OpenGLAudioManager();
-
-    virtual bool prepareToPlay(OpenGLContext& ctx) final;
-    virtual void releaseResources() final;
-
-protected:
-
-    virtual bool prepare() = 0;
-    virtual void process() = 0;
-    virtual void release() = 0;
-
-    InterProcessLock lock;
-
-    GPUAudioProcessor dspManager;
-    GPUMemory gpuMemory;
-    SyncBuffer& syncBuf;
-
-    OpenGLContext& getContext();
-
-private:
-    void changeListenerCallback(ChangeBroadcaster* source) override;
-    bool copyAudioToGPUMemory(unsigned int bufferIndex);
-
-    OpenGLContext* context = nullptr;
-    Atomic<bool> initialised = false;
-
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(OpenGLAudioManager);
 };

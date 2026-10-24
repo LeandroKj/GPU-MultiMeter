@@ -83,7 +83,7 @@ void ComputeShaderProgram::dispatchComputation(const unsigned int xGroupsize, co
     gl::glMemoryBarrier(gl::GL_ALL_BARRIER_BITS);
 }
 
-bool ComputeShaderProgram::link()
+bool ComputeShaderProgram::link() const
 {
     bool ok = glIsProgram(m_RendererID);
     glLinkProgram(m_RendererID);

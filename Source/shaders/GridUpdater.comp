@@ -37,6 +37,7 @@ vec2 getLaplacians(ivec3 coord)
 
 void main()
 {
+
 	ivec3 coord = ivec3(gl_GlobalInvocationID.xy, u_PingPong);
 
 	vec2 st = vec2(coord.xy) / vec2(W,H);
@@ -49,7 +50,7 @@ void main()
 
 	float sigma = float(abs(atan(stFromCenter.y, stFromCenter.x)  -  (PI - 2 * buffers[2][1][bin])) < 0.025);
 
-	float fftMag = float(buffers[1][0][bin] > -20);
+	float fftMag = float(buffers[1][0][bin] > -30);
 	
 	float draw = sigma * fftMag;
 

@@ -50,7 +50,7 @@ bool RDSimulator::generateGrid(unsigned int w, unsigned int h)
 	glBindTextureUnit(0, gridTex);
 
 	gridInitializer->bind();
-	gridInitializer->dispatchComputation(GRID_WIDTH / GPU_WARP, GRID_HEIGHT,1);
+	ComputeShaderProgram::dispatchComputation(GRID_WIDTH / GPU_WARP, GRID_HEIGHT,1);
 
 	return true;
 

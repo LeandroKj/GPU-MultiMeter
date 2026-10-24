@@ -13,7 +13,7 @@ public:
 
 	bool createFromFilepath(const std::string& filepath);
 
-	void dispatchComputation(const unsigned int xGroupsize, const unsigned int yGroupsize, const unsigned int zGroupsize);
+	static void dispatchComputation(const unsigned int xGroupsize, const unsigned int yGroupsize, const unsigned int zGroupsize);
 
 	static unsigned int compileShader(unsigned int type, const std::string& source);
 
@@ -24,7 +24,7 @@ public:
 	void setUniform1ui(const std::string& name, unsigned int i0);
 
 private:
-	bool link();
+	bool link() const;
 	int getUniformLocation(const std::string& name);
 
 	unsigned int m_RendererID;

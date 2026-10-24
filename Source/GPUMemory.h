@@ -27,21 +27,26 @@ public:
 	bool fillSSBO(SSBOName name, unsigned int offset, unsigned int numBytes, const void* data);
     void releaseResources();
 
+	void rebindSSBOBases() const;
+
 private:
 	class SSBO
 	{
-	private:
-		unsigned int m_RendererID;
-		unsigned int size;
+
 	public:
 		SSBO(unsigned int sz, unsigned int slot);
 		~SSBO();
 
 		void bind() const;
-		//void bindBase(unsigned int slot) const;
+		void rebindBase() const;
 		void unbind() const;
 
 		inline unsigned int getSize() const { return size; }
+
+	private:
+		unsigned int m_RendererID;
+		unsigned int bufferBase;
+		unsigned int size;
 
 		JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SSBO);
 	};

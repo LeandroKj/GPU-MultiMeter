@@ -67,19 +67,24 @@ void SyncBuffer::copyAudio(const AudioBuffer<float>&buffer)
 
 const float* const* SyncBuffer::getNextBuffer()
 {
-    const float* const* audio = nullptr;
+    rFrameCount++;
+
     if (lastReadBufferIndex.get() != readBufferIndex.get())
     {
-        audio = syncBuffer[readBufferIndex.get()].getArrayOfReadPointers();
-    }
+        if (const float* const* audio = syncBuffer[readBufferIndex.get()].getArrayOfReadPointers();
+            audio && audio[0] && audio[1]
+            )
+        {
+            lastReadBufferIndex.set(readBufferIndex.get());
+            return audio;
+        }
 
-    lastReadBufferIndex.set(readBufferIndex.get());
-    rFrameCount++;
+    }
 
     /*info.wCount = wFrameCount;
     info.rCount = rFrameCount;*/
 
-    return audio;
+    return nullptr;
 }
 
 void SyncBuffer::publishBuffer(int channel)

@@ -50,8 +50,6 @@ public:
 public:
 
     SyncBuffer& getSyncBuffer();
-    Component::SafePointer<RDWindow> newRDWindow();
-    Component::SafePointer<RDWindow> getRDWindow();
 
 private:
 
@@ -60,7 +58,6 @@ private:
     void parameterChanged(const String& paramID, float newValue) override;
 
     SyncBuffer syncBuffer;
-    Component::SafePointer<RDWindow> rdWindow = nullptr;
 
     //==============================================================================
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MultiMeterAudioProcessor)

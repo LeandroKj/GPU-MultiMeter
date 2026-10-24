@@ -46,11 +46,22 @@ void GPUMemory::releaseResources()
     SSBOs.clear();
 }
 
+void GPUMemory::rebindSSBOBases() const
+{
+    for (auto& ssbo : SSBOs)
+    {
+        ssbo.second->rebindBase();
+    }
+}
+
+//SSBO=====================================================
 GPUMemory::SSBO::SSBO(unsigned int sz, unsigned int slot)
-    : m_RendererID(0), size(sz)
+    : m_RendererID(0)
+    , size(sz)
+    , bufferBase(slot)
 {
     glGenBuffers(1, &m_RendererID);
-    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, slot, m_RendererID);
+    rebindBase();
 
     glBufferData(
         GL_SHADER_STORAGE_BUFFER,
@@ -69,6 +80,11 @@ GPUMemory::SSBO::~SSBO()
 void GPUMemory::SSBO::bind() const
 {
     glBindBuffer(GL_SHADER_STORAGE_BUFFER, m_RendererID);
+}
+
+void GPUMemory::SSBO::rebindBase() const
+{
+    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, bufferBase, m_RendererID);
 }
 
 void GPUMemory::SSBO::unbind() const

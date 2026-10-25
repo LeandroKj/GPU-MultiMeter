@@ -5,7 +5,6 @@
 #include "GPUAudioEngine.h"
 #include "GPUMemory.h"
 #include "SyncBuffer.h"
-#include "MetersManager.h"
 
 class SharedContextOpenGLComponent
     : public Component
@@ -13,8 +12,6 @@ class SharedContextOpenGLComponent
 public:
     SharedContextOpenGLComponent(const std::string& fragmentfilepath);
     virtual ~SharedContextOpenGLComponent() {};
-
-    void updateDPIScaleFactor();
 
     void reallocateGPUResources();
     void renderQuad();

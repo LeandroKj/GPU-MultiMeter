@@ -49,13 +49,8 @@
         <FILE id="IqdB3p" name="RDSimulation.cpp" compile="1" resource="0"
               file="Source/RDSimulation.cpp"/>
         <FILE id="GjBCs4" name="RDSimulation.h" compile="0" resource="0" file="Source/RDSimulation.h"/>
-        <FILE id="DfCX35" name="Meter.cpp" compile="1" resource="0" file="Source/Meter.cpp"/>
-        <FILE id="neydmn" name="Meter.h" compile="0" resource="0" file="Source/Meter.h"/>
         <FILE id="yt9dpc" name="GPUMemory.cpp" compile="1" resource="0" file="Source/GPUMemory.cpp"/>
         <FILE id="YI692b" name="GPUMemory.h" compile="0" resource="0" file="Source/GPUMemory.h"/>
-        <FILE id="XGRoQc" name="MetersManager.cpp" compile="1" resource="0"
-              file="Source/MetersManager.cpp"/>
-        <FILE id="w3OUnt" name="MetersManager.h" compile="0" resource="0" file="Source/MetersManager.h"/>
         <FILE id="bfzlQk" name="GPUAudioEngine.cpp" compile="1" resource="0"
               file="Source/GPUAudioEngine.cpp"/>
         <FILE id="HA7jNV" name="GPUAudioEngine.h" compile="0" resource="0"

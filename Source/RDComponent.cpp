@@ -4,8 +4,6 @@
 #include "Utilities.h"
 #include "GPUAudioEngine.h"
 #include "GPUMemory.h"
-#include "MetersManager.h"
-#include "Meter.h"
 
 using namespace juce::gl;
 

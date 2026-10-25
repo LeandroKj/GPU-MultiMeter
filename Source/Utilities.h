@@ -31,7 +31,6 @@ struct NormalizedCorners
 };
 
 //Migliorie
-// Eliminare sto cazzo di meters manager  
 // Applicare una curva di ponderazione all'fft in modo che rappresenti meglio la percezione umana
 // Controllare che JUCE_NON_COPYABLE_WITH_LEAK_DETECTOR sia ovunque
 // Non c'è bisogno di parsare e compilare vertex.vert ogni volta, tanto è sempre lo stesso. Andrebbe usato come caso speciale

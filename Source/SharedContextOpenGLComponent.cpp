@@ -9,13 +9,6 @@ SharedContextOpenGLComponent::SharedContextOpenGLComponent(const std::string& fr
     setOpaque(false);
 }
 
-void SharedContextOpenGLComponent::updateDPIScaleFactor()
-{
-	//if (!initialised.get()) { return; }
-
-	MeterManager::updateDPIScaleFactor();
-}
-
 void SharedContextOpenGLComponent::reallocateGPUResources()
 {
 

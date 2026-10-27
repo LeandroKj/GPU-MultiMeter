@@ -74,7 +74,7 @@ void SharedOpenGLContextManager::renderOpenGL()
 
 	if (!initialised.get()) { return; }
 
-	OpenGLHelpers::clear(Colours::transparentBlack);
+	OpenGLHelpers::clear(Colours::orange);
 
 	for (auto c : glComponents)
 	{

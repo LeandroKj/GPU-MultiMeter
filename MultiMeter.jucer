@@ -8,6 +8,7 @@
       <GROUP id="{0777CE9E-77F0-D8ED-8538-3EC0B8CFBC5B}" name="OpenGL">
         <GROUP id="{4B05D936-72DC-E0A6-1AE6-389E174EF515}" name="shaders">
           <GROUP id="{9EC4B0B3-F3BC-5C3C-0B75-D70789ABD005}" name="Compute">
+            <FILE id="AoLg46" name="MidSide.comp" compile="1" resource="0" file="Source/shaders/MidSide.comp"/>
             <FILE id="OqoXL5" name="GainApplier.comp" compile="0" resource="1"
                   file="Source/shaders/GainApplier.comp"/>
             <FILE id="Kd7bvo" name="HighPassFilter.comp" compile="0" resource="1"
@@ -29,6 +30,8 @@
             <FILE id="pTiKzi" name="PartialPeakFinder.comp" compile="0" resource="1"
                   file="Source/shaders/PartialPeakFinder.comp"/>
           </GROUP>
+          <FILE id="Kvi1Kq" name="FFTDisplayer.frag" compile="1" resource="0"
+                file="Source/shaders/FFTDisplayer.frag"/>
           <FILE id="frnuZO" name="Grid.frag" compile="1" resource="0" file="Source/shaders/Grid.frag"/>
           <FILE id="BESr5G" name="Brightness.frag" compile="1" resource="0" file="Source/shaders/Brightness.frag"/>
           <FILE id="E7ONTk" name="Debug.frag" compile="1" resource="1" file="Source/shaders/Debug.frag"/>

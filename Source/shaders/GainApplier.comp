@@ -18,8 +18,6 @@ void main()
 
 	float gain = 1.0;
 
-	//USARE bitFieldExtract!!!!
-
 	if ((u_Type & (1 << 0)) != 0)
 	{
 		gain *= u_Gain;
@@ -44,6 +42,13 @@ void main()
 
 	}
 
-	buffers[u_DestBufferIndex][ch][i] = buffers[u_SrcBufferIndex][ch][i] * gain;
+	float sum = 0.0;
+
+	if ((u_Type & (1 << 4)) != 0)
+	{
+		sum += buffers[u_Src2BufferIndex][ch][i];
+	}
+
+	buffers[u_DestBufferIndex][ch][i] = buffers[u_SrcBufferIndex][ch][i] * gain + sum;
 	
 }

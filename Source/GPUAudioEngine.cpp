@@ -35,6 +35,7 @@ bool OpenGLAudioProcessor::prepareToPlay(OpenGLContext& ctx)
         addUnit(bmsComputerUnit, "BMSComputer.comp");
         addUnit(complexMagnitudeComputerUnit, "ComplexMagnitudeComputer.comp");
         addUnit(bufferSummerUnit, "BufferSummerStep.comp");
+        addUnit(lr2msUnit, "MidSide.comp");
 
     }
 
@@ -44,7 +45,7 @@ bool OpenGLAudioProcessor::prepareToPlay(OpenGLContext& ctx)
 std::vector<double> OpenGLAudioProcessor::generateTwiddleFactors()
 {
     std::vector<double> twiddles(GPU_BUFFER_SIZE);
-    double theta = (-2.0f * PI / GPU_BUFFER_SIZE);
+    double theta = (-2.0 * PI / GPU_BUFFER_SIZE);
     for (int k = 0; k < GPU_BUFFER_SIZE / 2; k++)
     {
         twiddles[2 * k] = cos(theta * k);
@@ -70,7 +71,7 @@ void OpenGLAudioProcessor::gainApplier(const unsigned int srcBufferIndex, const 
     bindGain(srcBufferIndex, destBufferIndex);
     setUniform("u_Gain", gain);
     setUniform("u_Type", GainApplierType::simpleFloat);
-    compute(GPU_NUM_WORKGROUPS);
+    compute(GPU_NUM_WORKGROUPS, 2);
 }
 
 void OpenGLAudioProcessor::gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const unsigned int featureIndex)
@@ -78,7 +79,18 @@ void OpenGLAudioProcessor::gainApplier(const unsigned int srcBufferIndex, const 
     bindGain(srcBufferIndex, destBufferIndex);
     setUniform("u_FeatureIndex", featureIndex);
     setUniform("u_Type", GainApplierType::feature);
-    compute(GPU_NUM_WORKGROUPS);
+    compute(GPU_NUM_WORKGROUPS, 2);
+}
+
+void OpenGLAudioProcessor::lr2ms(const unsigned int srcBufferIndex, const unsigned int destBufferIndex)
+{
+    jassert(srcBufferIndex != destBufferIndex);
+
+    bind(lr2msUnit);
+    setUniform("u_SrcBufferIndex", srcBufferIndex);
+    setUniform("u_DestBufferIndex", destBufferIndex);
+    compute(GPU_NUM_WORKGROUPS, 2);
+
 }
 
 void OpenGLAudioProcessor::buffersMultiplier(const unsigned int src1BufferIndex, const unsigned int src2BufferIndex, const unsigned int destBufferIndex, bool divide)
@@ -86,7 +98,7 @@ void OpenGLAudioProcessor::buffersMultiplier(const unsigned int src1BufferIndex,
     bindGain(src1BufferIndex, destBufferIndex);
     setUniform("u_Src2BufferIndex", src2BufferIndex);
     setUniform("u_Type", divide ? GainApplierType::reciprocalPerSample : GainApplierType::perSample);
-    compute(GPU_NUM_WORKGROUPS);
+    compute(GPU_NUM_WORKGROUPS, 2);
 }
 
 void OpenGLAudioProcessor::magnitudeComputer(const unsigned int srcBufferIndex, const unsigned int auxBufferIndex, const unsigned int magnitudeIndex, const unsigned int inverseMagnitudeIndex)
@@ -154,24 +166,24 @@ void OpenGLAudioProcessor::computeComplexMagnitude(const unsigned int srcBufferI
     compute(GPU_NUM_WORKGROUPS, mono ? 1 : 2);
 }
 
-void OpenGLAudioProcessor::fftComputer(const unsigned int srcBufferIndex, const unsigned int destBufferIndex)
+void OpenGLAudioProcessor::fftComputer(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, bool normalize)
 {
     computeFFT(srcBufferIndex);
 
-    computeComplexMagnitude(0, destBufferIndex);
+    computeComplexMagnitude(0, destBufferIndex, false, normalize);
 
 }
 
-void OpenGLAudioProcessor::bmsComputer(const unsigned int srcBufferIndex, const unsigned int magBufferIndex, const unsigned int corrAndSigmaBufferIndex)
+void OpenGLAudioProcessor::bmsComputer(const unsigned int srcBufferIndex, const unsigned int separatedMagnitudesBufferIndex, const unsigned int mixedMagnitudesBufferIndex, const unsigned int corrAndSigmaBufferIndex)
 {
-    fftComputer(srcBufferIndex, magBufferIndex);
+    fftComputer(srcBufferIndex, separatedMagnitudesBufferIndex);
 
     bind(bmsComputerUnit);
     setUniform("u_CorrAndSigmaBufferIndex", corrAndSigmaBufferIndex);
-    setUniform("u_MagnitudesBufferIndex", magBufferIndex);
+    setUniform("u_MagnitudesBufferIndex", separatedMagnitudesBufferIndex);
     compute(GPU_NUM_WORKGROUPS);
 
-    computeComplexMagnitude(1, magBufferIndex, true, true);
+    computeComplexMagnitude(1, mixedMagnitudesBufferIndex, true, true);
 
 }
 

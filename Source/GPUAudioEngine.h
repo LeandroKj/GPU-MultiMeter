@@ -19,14 +19,15 @@ public:
     void highPassFilter(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const unsigned int lastSampleIndex);
     void gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const float gain);
     void gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const unsigned int featureIndex);
+    void lr2ms(const unsigned int srcBufferIndex, const unsigned int destBufferIndex);
     void buffersMultiplier(const unsigned int src1BufferIndex, const unsigned int src2BufferIndex, const unsigned int destBufferIndex, bool divide = false);
 
     //Questo va rinominato in "peakfinder" perchè magnitude vuol dire un'altra cosa
     void magnitudeComputer(const unsigned int srcBufferIndex, const unsigned int auxBufferIndex, const unsigned int magnitudeIndex, const unsigned int reverseMagnitudeIndex);
 
     void rmsComputer(const unsigned int srcBufferIndex, const unsigned int auxBufferIndex, const unsigned int rmsIndex);
-    void fftComputer(const unsigned int srcBufferIndex, const unsigned int destBufferIndex);
-    void bmsComputer(const unsigned int srcBufferIndex, const unsigned int magBufferIndex, const unsigned int corrAndSigmaBufferIndex);
+    void fftComputer(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, bool normalize = false);
+    void bmsComputer(const unsigned int srcBufferIndex, const unsigned int separatedMagnitudesBufferIndex, const unsigned int mixedMagnitudesBufferIndex, const unsigned int corrAndSigmaBufferIndex);
 
 
 private:
@@ -42,16 +43,18 @@ private:
         fftPreparationUnit,
         complexMagnitudeComputerUnit,
         bufferSummerUnit,
-        bmsComputerUnit
+        bmsComputerUnit,
+        lr2msUnit
 
     };
 
     static enum GainApplierType : unsigned int
     {
-        simpleFloat = 1u << 0,
-        feature = 1u << 1,
-        perSample = 1u << 2,
-        reciprocalPerSample = 1u << 3
+        simpleFloat =           1u << 0,
+        feature =               1u << 1,
+        perSample =             1u << 2,
+        reciprocalPerSample =   1u << 3,
+        sumSecondSource =       1u << 4
     };
 
     SyncBuffer& syncBuf;

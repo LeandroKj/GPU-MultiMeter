@@ -36,7 +36,8 @@ private:
 
         //GL components
         SharedContextOpenGLComponent rmsComponent;
-        SharedContextOpenGLComponent waveComponent;
+        SharedContextOpenGLComponent waveform;
+        SharedContextOpenGLComponent fftDisplayer;
 
         //ChangeListener
         void changeListenerCallback(ChangeBroadcaster* source) override;
@@ -48,6 +49,7 @@ private:
 
         SyncBuffer& syncBuffer;
 
+        Component rdControls;
         TextButton showRDButton;
         SafePointer<RDWindow> rdWindow;
 

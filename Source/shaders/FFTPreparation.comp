@@ -21,6 +21,7 @@ void main()
 	uint ch = gl_GlobalInvocationID.y;
 
     float phase = 2.0 * PI / float(GPU_BUFFER_SIZE);
+
     double signal = double(buffers[u_SrcBufferIndex][ch][i]);
     double window =  0.5 * (1.0 - cos(2.0 * PI * float(i) / GPU_BUFFER_SIZE));
     double windowed = signal * window;

@@ -1,4 +1,5 @@
 #include "SharedContextOpenGLComponent.h"
+#include "ShaderPreprocessor.h"
 
 using namespace juce::gl;
 
@@ -20,7 +21,7 @@ void SharedContextOpenGLComponent::reallocateGPUResources()
         initialised.set(initialise(*sh));
         return;
     }
-    
+
     jassertfalse;
 
 }

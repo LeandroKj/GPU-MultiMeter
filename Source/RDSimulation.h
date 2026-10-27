@@ -2,7 +2,6 @@
 
 #include <JuceHeader.h>
 
-#include "SharedContextOpenGLComponent.h"
 #include "ComputeShaderProgram.h"
 
 class RDSimulator

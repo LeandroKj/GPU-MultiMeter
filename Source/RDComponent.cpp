@@ -17,11 +17,6 @@ RDComponent::RDComponent()
 
 }
 
-void RDComponent::parentSizeChanged()
-{
-    setBoundsRelative(0.25f, 0.25f, 0.5f, 0.5f);
-}
-
 bool RDComponent::initialise(OpenGLShaderProgram& shader)
 {
     bool ok = true;

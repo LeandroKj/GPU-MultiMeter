@@ -2,9 +2,7 @@
 
 #include <JuceHeader.h>
 
-#include "GPUAudioEngine.h"
-#include "GPUMemory.h"
-#include "SyncBuffer.h"
+class SharedOpenGLContextManager;
 
 class SharedContextOpenGLComponent
     : public Component

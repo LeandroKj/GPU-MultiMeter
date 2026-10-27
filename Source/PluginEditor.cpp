@@ -30,9 +30,10 @@ MultiMeterAudioProcessorEditor::MultiMeterMainComponent::MultiMeterMainComponent
 
         rdWindow.deleteAndZero();
         rdWindow = SafePointer<RDWindow>(new RDWindow({ sharedContext, sharedMemory }));
-        };
 
-    //addAndMakeVisible(rmsComponent);
+    };
+
+    addAndMakeVisible(rmsComponent);
     addAndMakeVisible(waveComponent);
 
     addAndMakeVisible(showRDButton);
@@ -54,7 +55,7 @@ bool MultiMeterAudioProcessorEditor::MultiMeterMainComponent::prepare()
 
     //SSBO=====================================
     ok = ok && sharedMemory.addSSBO(5, SSBOFormat::gpubuffer | SSBOFormat::stereo, SSBOName::audio);
-    ok = ok && sharedMemory.addSSBO(1, SSBOFormat::stereo, SSBOName::features);
+    ok = ok && sharedMemory.addSSBO(5, SSBOFormat::stereo, SSBOName::features);
     ok = ok && sharedMemory.addSSBO(2, SSBOFormat::gpubuffer | SSBOFormat::stereo | SSBOFormat::complex | SSBOFormat::doubles, SSBOName::fftaux);
     ok = ok && sharedMemory.addSSBO(2 * GPU_BUFFER_SIZE_BYTES, SSBOName::twiddles);
 
@@ -109,8 +110,13 @@ void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::changeListenerCall
 void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::processAudio()
 {
     //Servono dei controlli per capire se gli indici superano le capacità degli SSBO
+    
+    //lr2ms
+    
     gpuAudioProcessor.bmsComputer(0, 1, 2);
-    gpuAudioProcessor.rmsComputer(0, 3, 0);
+    gpuAudioProcessor.rmsComputer(0, 4, 0);
+    gpuAudioProcessor.highPassFilter(0, 3, 2);
+    gpuAudioProcessor.rmsComputer(3, 4, 1);
 }
 
 //Component::SafePointer<RDWindow> MultiMeterAudioProcessor::newRDWindow()

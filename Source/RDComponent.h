@@ -2,7 +2,6 @@
 
 #include <JuceHeader.h>
 
-#include "ComputeShaderProgram.h"
 #include "SharedContextOpenGLComponent.h"
 #include "RDSimulation.h"
 
@@ -22,8 +21,6 @@ class RDComponent
 
 public:
     RDComponent();
-
-    void parentSizeChanged() override;
 
 private:
 

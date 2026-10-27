@@ -4,6 +4,8 @@
 #include "SyncBuffer.h"
 #include "RDComponent.h"
 #include "RDWindow.h"
+#include "SharedOpenGLContextManager.h"
+#include "GPUAudioEngine.h"
 
 //==============================================================================
 

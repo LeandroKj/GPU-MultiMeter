@@ -1,0 +1,51 @@
+#pragma once
+
+#include <JuceHeader.h>
+
+#include "GPUMemory.h"
+#include "SharedContextOpenGLComponent.h"
+
+class SharedOpenGLContextManager
+	: private OpenGLRenderer
+	, public Component
+{
+
+public:
+
+	const OpenGLContext& getContext();
+
+	void parentSizeChanged() override;
+
+	void startOpenGL();
+
+protected:
+
+	SharedOpenGLContextManager(const OpenGLContext* ctx = nullptr, const GPUMemory* mem = nullptr);
+	virtual ~SharedOpenGLContextManager();
+
+	virtual bool prepare() { return true; }
+	virtual void free() {}
+
+	void shutdownBeforeDeleting();
+
+
+	OpenGLContext sharedContext;
+
+	InterProcessLock lock;
+
+	virtual void paint(Graphics& g) override {};
+
+private:
+	//OpenGLRenderer
+	void newOpenGLContextCreated()	override final;
+	void renderOpenGL()				override final;
+	void openGLContextClosing()		override final;
+
+	const GPUMemory* sharedMemory = nullptr;
+
+	Array<SharedContextOpenGLComponent*> glComponents;
+
+	Atomic<bool> initialised = false;
+
+	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SharedOpenGLContextManager);
+};

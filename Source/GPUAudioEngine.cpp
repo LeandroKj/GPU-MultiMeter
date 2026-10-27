@@ -56,6 +56,8 @@ std::vector<double> OpenGLAudioProcessor::generateTwiddleFactors()
 
 void OpenGLAudioProcessor::highPassFilter(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const unsigned int lastSampleIndex)
 {
+    jassert(srcBufferIndex != destBufferIndex);
+
     bind(highPassFilterUnit);
     setUniform("u_SrcBufferIndex", srcBufferIndex);
     setUniform("u_DestBufferIndex", destBufferIndex);

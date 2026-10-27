@@ -1,5 +1,7 @@
 #include "RDSimulation.h"
 
+#include "Utilities.h"
+
 bool RDSimulator::initialize(unsigned int w, unsigned int h)
 {
 	gridUpdater = std::make_unique<ComputeShaderProgram>();

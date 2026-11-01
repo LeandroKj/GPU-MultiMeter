@@ -1,6 +1,8 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
+#include "ShaderPreprocessor.h"
+
 //==============================================================================
 MultiMeterAudioProcessor::MultiMeterAudioProcessor()
     : parameters(*this, nullptr, "MultiMeter", Parameters::createrParameterLayout())

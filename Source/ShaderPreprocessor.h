@@ -3,13 +3,12 @@
 #include <JuceHeader.h>
 
 #include "Utilities.h"
+#include "FragmentShadersSource.h"
 
 #include <fstream>
 #include <sstream>
 #include <string>
 #include <regex>
-
-constexpr auto SHADER_PATH = "../../Source/shaders/";
 
 enum SSBOName
 {
@@ -128,7 +127,16 @@ namespace ShaderPreprocessor
 
     static std::string readAndParseShader(const std::string& filepath)
     {
-        return parseShaderStream(std::ifstream(SHADER_PATH + filepath));
+        std::ifstream file = std::ifstream(FragmentSource::fragmentShadersDirectory.getChildFile(filepath).getFullPathName().toStdString());
+        if (file.is_open())
+        {
+            auto s = parseShaderStream(file);
+            file.close();
+            return s;
+        }
+
+        return "";
+
     }
 
     static std::string parseShader(const std::string& source)

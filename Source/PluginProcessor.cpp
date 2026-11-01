@@ -1,7 +1,7 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
-#include "ShaderPreprocessor.h"
+#include "FragmentShadersSource.h"
 
 //==============================================================================
 MultiMeterAudioProcessor::MultiMeterAudioProcessor()
@@ -143,6 +143,19 @@ void MultiMeterAudioProcessor::parameterChanged(const String& paramID, float new
 //==============================================================================
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
+
+    for (const auto& frag : FragmentSource::fragmentFilenames)
+    {
+        File file = FragmentSource::fragmentShadersDirectory.getChildFile(frag.first);
+
+        if (!file.existsAsFile())
+        {
+            file.create();
+            file.replaceWithText(frag.second);
+        }
+
+    }
+
     return new MultiMeterAudioProcessor();
 }
 

@@ -4,8 +4,6 @@
 
 namespace FragmentSource
 {
-	const File fragmentShadersDirectory = File::getSpecialLocation(File::SpecialLocationType::userDocumentsDirectory).getChildFile("Lim").getChildFile("GPU Metering Shaders");
-
 	const std::string RMS = R"(	
 			#pragma ssbo features
 			#pragma PI
@@ -166,4 +164,15 @@ namespace FragmentSource
 			}
 
 		)";
+
+	const File fragmentShadersDirectory = File::getSpecialLocation(File::SpecialLocationType::userDocumentsDirectory).getChildFile("Lim").getChildFile("GPU Metering Shaders");
+
+	const std::map<const std::string, const std::string&> fragmentFilenames =
+	{
+		{ "RMS.frag",			RMS },
+		{ "Grid.frag",			Grid },
+		{ "Waveform.frag",		Waveform },
+		{ "Debug.frag",			Debug },
+		{ "FFTDisplayer.frag",	FFTDisplayer }
+	};
 }

@@ -14,7 +14,6 @@
           <FILE id="E7ONTk" name="Debug.frag" compile="1" resource="1" file="Source/shaders/Debug.frag"/>
           <FILE id="ZKEmWC" name="RMS.frag" compile="1" resource="1" file="Source/shaders/RMS.frag"/>
           <FILE id="BQ6SfH" name="Waveform.frag" compile="0" resource="1" file="Source/shaders/Waveform.frag"/>
-          <FILE id="dUe7cu" name="Vertex.vert" compile="0" resource="1" file="Source/shaders/Vertex.vert"/>
         </GROUP>
         <FILE id="rjtvTX" name="FragmentShadersSource.h" compile="0" resource="0"
               file="Source/FragmentShadersSource.h"/>

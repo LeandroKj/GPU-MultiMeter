@@ -113,6 +113,19 @@ static std::string parseShaderStream(std::istream& stream)
 namespace ShaderPreprocessor
 {
 
+    static std::string getVertexSource()
+    {
+        return R"(
+                out vec2 st;
+
+                void main() 
+                {
+                    gl_Position = gl_Vertex;
+                    st = gl_MultiTexCoord0.xy;
+                }
+            )";
+    }
+
     static std::string readAndParseShader(const std::string& filepath)
     {
         return parseShaderStream(std::ifstream(SHADER_PATH + filepath));

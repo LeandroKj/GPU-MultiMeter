@@ -57,7 +57,8 @@ OpenGLShaderProgram* SharedContextOpenGLComponent::setShader(const String& sourc
         bool ok = true;
 
         //Qui sarebbe meglio trovare un modo di avere l'oggetto vertex shader già caricato in memoria come Shader Object
-        ok = ok && fragmentShader->addVertexShader(ShaderPreprocessor::readAndParseShader("Vertex.vert"));
+        //Per fare ciò bisognerebbe creare un wrapper apposta per le fragment shader senza usare quello di juce
+        ok = ok && fragmentShader->addVertexShader(ShaderPreprocessor::getVertexSource());
         ok = ok && fragmentShader->addFragmentShader(source);
         ok = ok && fragmentShader->link();
 

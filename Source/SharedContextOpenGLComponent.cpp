@@ -4,7 +4,7 @@
 using namespace juce::gl;
 
 SharedContextOpenGLComponent::SharedContextOpenGLComponent(const std::string& fragmentfilepath)
-    : code(ShaderPreprocessor::parseShader(fragmentfilepath))
+    : code(ShaderPreprocessor::readAndParseShader(fragmentfilepath))
 {
     setName(fragmentfilepath);
     setOpaque(false);
@@ -57,7 +57,7 @@ OpenGLShaderProgram* SharedContextOpenGLComponent::setShader(const String& sourc
         bool ok = true;
 
         //Qui sarebbe meglio trovare un modo di avere l'oggetto vertex shader già caricato in memoria come Shader Object
-        ok = ok && fragmentShader->addVertexShader(ShaderPreprocessor::parseShader("Vertex.vert"));
+        ok = ok && fragmentShader->addVertexShader(ShaderPreprocessor::readAndParseShader("Vertex.vert"));
         ok = ok && fragmentShader->addFragmentShader(source);
         ok = ok && fragmentShader->link();
 

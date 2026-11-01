@@ -33,77 +33,94 @@ static std::map<std::string, SSBODeclaration> ssboMap =
     { "fftaux",{ fftaux, "dvec2 fftAuxBuffer[2][2][GPU_BUFFER_SIZE]"}}
 };
 
-namespace ShaderPreprocessor
+const std::string a = "";
+
+static void processLine(const std::string& line, std::stringstream& ss)
 {
-	static std::string parseShader(const std::string& filepath)
+    std::stringstream words(line);
+
+    std::string word;
+
+    if (!(words >> word)) { return; }
+
+    if (word != "#pragma")
     {
-        std::ifstream stream(SHADER_PATH + filepath);
+        ss << line << std::endl;
+        return;
+    }
 
-        std::string line;
-        std::stringstream ss;
+    if (!(words >> word)) { return; }
 
-        ss << "#version 430 compatibility" << std::endl;
+    if (word == "buffersize")
+    {
+        ss << "#define LOG2_GPU_BUFFER_SIZE " + String(LOG2_GPU_BUFFER_SIZE) << std::endl;
+        ss << "#define GPU_BUFFER_SIZE " + String(GPU_BUFFER_SIZE) << std::endl;
+        ss << "#define GPU_WARP " + String(GPU_WARP) << std::endl;
+    }
+    else if (word == "grid")
+    {
+        ss << "#define W " + String(GRID_WIDTH) << std::endl;
+        ss << "#define H " + String(GRID_HEIGHT) << std::endl;
 
-        while (std::getline(stream, line))
+    }
+    else if (word == "PI")
+    {
+        ss << "#define PI " << String(PI) << std::endl;
+    }
+    else if (word == "worksize")
+    {
+        ss << "layout(";
+
+        for (char dimension = 'x'; dimension <= 'z' && (words >> word); dimension++)
         {
-            std::stringstream words(line);
-
-            std::string word;
-
-            if (!(words >> word)) { continue; }
-
-            if (word != "#pragma")
-            {
-                ss << line << std::endl;
-                continue;
-            }
-
-            if (!(words >> word)) { continue; }
-
-            if (word == "buffersize")
-            {
-                ss << "#define LOG2_GPU_BUFFER_SIZE " + String(LOG2_GPU_BUFFER_SIZE) << std::endl;
-                ss << "#define GPU_BUFFER_SIZE " + String(GPU_BUFFER_SIZE) << std::endl;
-                ss << "#define GPU_WARP " + String(GPU_WARP) << std::endl;
-            }
-            else if (word == "grid")
-            {
-                ss << "#define W " + String(GRID_WIDTH) << std::endl;
-                ss << "#define H " + String(GRID_HEIGHT) << std::endl;
-
-            }
-            else if (word == "PI")
-            {
-                ss << "#define PI " << String(PI) << std::endl;
-            }
-            else if (word == "worksize")
-            {
-                ss << "layout(";
-
-                for (char dimension = 'x'; dimension <= 'z' && (words >> word); dimension++)
-                {
-                    if (dimension != 'x') { ss << ','; }
-                    ss << "local_size_" << dimension << " = " << word;
-                }
-
-                ss << ") in;" << std::endl;
-            }
-            else if (word == "ssbo")
-            {
-                if (words >> word)
-                {
-                    if (ssboMap.find(word) != ssboMap.end()) {
-                        ss << "layout(std430, binding = " << String(ssboMap[word].type) << ") buffer " << word << " {" <<std::endl;
-
-                        std::string access;
-                        if (!(words >> access) || access != "write") { ss << "readonly "; }
-
-                        ss << ssboMap[word].layout << "; };" << std::endl;
-                    }
-                }
-            }
+            if (dimension != 'x') { ss << ','; }
+            ss << "local_size_" << dimension << " = " << word;
         }
 
-        return ss.str();
+        ss << ") in;" << std::endl;
     }
+    else if (word == "ssbo")
+    {
+        if (words >> word)
+        {
+            if (ssboMap.find(word) != ssboMap.end()) {
+                ss << "layout(std430, binding = " << String(ssboMap[word].type) << ") buffer " << word << " {" << std::endl;
+
+                std::string access;
+                if (!(words >> access) || access != "write") { ss << "readonly "; }
+
+                ss << ssboMap[word].layout << "; };" << std::endl;
+            }
+        }
+    }
+}
+
+static std::string parseShaderStream(std::istream& stream)
+{
+    std::string line;
+    std::stringstream ss;
+
+    ss << "#version 430 compatibility" << std::endl;
+
+    while (std::getline(stream, line))
+    {
+        processLine(line, ss);
+    }
+
+    return ss.str();
+}
+
+namespace ShaderPreprocessor
+{
+
+    static std::string readAndParseShader(const std::string& filepath)
+    {
+        return parseShaderStream(std::ifstream(SHADER_PATH + filepath));
+    }
+
+    static std::string parseShader(const std::string& source)
+    {
+        return parseShaderStream(std::stringstream(source));
+    }
+
 };

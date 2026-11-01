@@ -2,16 +2,13 @@
 
 #include <JuceHeader.h>
 
-#include <string>
 #include <unordered_map>
 
 class ComputeShaderProgram
 {
 public:
-	ComputeShaderProgram();
+	ComputeShaderProgram(const std::string& source);
 	~ComputeShaderProgram();
-
-	bool createFromFilepath(const std::string& filepath);
 
 	static void dispatchComputation(const unsigned int xGroupsize, const unsigned int yGroupsize, const unsigned int zGroupsize);
 

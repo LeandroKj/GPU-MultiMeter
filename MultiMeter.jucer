@@ -7,29 +7,6 @@
     <GROUP id="{305CE158-A27A-2766-EDDE-22EC3FEB85BC}" name="Source">
       <GROUP id="{0777CE9E-77F0-D8ED-8538-3EC0B8CFBC5B}" name="OpenGL">
         <GROUP id="{4B05D936-72DC-E0A6-1AE6-389E174EF515}" name="shaders">
-          <GROUP id="{9EC4B0B3-F3BC-5C3C-0B75-D70789ABD005}" name="Compute">
-            <FILE id="AoLg46" name="MidSide.comp" compile="1" resource="0" file="Source/shaders/MidSide.comp"/>
-            <FILE id="OqoXL5" name="GainApplier.comp" compile="0" resource="1"
-                  file="Source/shaders/GainApplier.comp"/>
-            <FILE id="Kd7bvo" name="HighPassFilter.comp" compile="0" resource="1"
-                  file="Source/shaders/HighPassFilter.comp"/>
-            <FILE id="KoiycC" name="BMSComputer.comp" compile="1" resource="0"
-                  file="Source/shaders/BMSComputer.comp"/>
-            <FILE id="yHFHgj" name="GridInitializer.comp" compile="1" resource="0"
-                  file="Source/shaders/GridInitializer.comp"/>
-            <FILE id="fWPkQU" name="GridUpdater.comp" compile="1" resource="0"
-                  file="Source/shaders/GridUpdater.comp"/>
-            <FILE id="dVP9vH" name="BufferSummerStep.comp" compile="1" resource="0"
-                  file="Source/shaders/BufferSummerStep.comp"/>
-            <FILE id="DJ0iY5" name="ComplexMagnitudeComputer.comp" compile="1"
-                  resource="0" file="Source/shaders/ComplexMagnitudeComputer.comp"/>
-            <FILE id="SO9MGW" name="FFTPreparation.comp" compile="1" resource="0"
-                  file="Source/shaders/FFTPreparation.comp"/>
-            <FILE id="ifWPzn" name="ButterfliesComputer.comp" compile="1" resource="0"
-                  file="Source/shaders/ButterfliesComputer.comp"/>
-            <FILE id="pTiKzi" name="PartialPeakFinder.comp" compile="0" resource="1"
-                  file="Source/shaders/PartialPeakFinder.comp"/>
-          </GROUP>
           <FILE id="Kvi1Kq" name="FFTDisplayer.frag" compile="1" resource="0"
                 file="Source/shaders/FFTDisplayer.frag"/>
           <FILE id="frnuZO" name="Grid.frag" compile="1" resource="0" file="Source/shaders/Grid.frag"/>
@@ -39,6 +16,10 @@
           <FILE id="BQ6SfH" name="Waveform.frag" compile="0" resource="1" file="Source/shaders/Waveform.frag"/>
           <FILE id="dUe7cu" name="Vertex.vert" compile="0" resource="1" file="Source/shaders/Vertex.vert"/>
         </GROUP>
+        <FILE id="rjtvTX" name="FragmentShadersSource.h" compile="0" resource="0"
+              file="Source/FragmentShadersSource.h"/>
+        <FILE id="Hy98Eo" name="ComputeShadersSource.h" compile="0" resource="0"
+              file="Source/ComputeShadersSource.h"/>
         <FILE id="eUn2ea" name="SharedOpenGLContextManager.cpp" compile="1"
               resource="0" file="Source/SharedOpenGLContextManager.cpp"/>
         <FILE id="RsTZNN" name="SharedOpenGLContextManager.h" compile="0" resource="0"

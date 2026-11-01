@@ -1,16 +1,19 @@
 #include "ComputeShaderProgram.h"
-#include "ShaderPreprocessor.h"
-
-#include <iostream>
-#include <fstream>
-#include <sstream>
 
 using namespace juce::gl;
 
-ComputeShaderProgram::ComputeShaderProgram()
+ComputeShaderProgram::ComputeShaderProgram(const std::string& source)
 {
     unsigned int program = glCreateProgram();
     m_RendererID = program;
+
+    unsigned int cs = ComputeShaderProgram::compileShader(GL_COMPUTE_SHADER, source);
+
+    if (!cs) { throw; }
+
+    glAttachShader(m_RendererID, cs);
+
+    if (!link()) { throw; }
 }
 
 ComputeShaderProgram::~ComputeShaderProgram()
@@ -63,18 +66,6 @@ int ComputeShaderProgram::getUniformLocation(const std::string & name)
     
     m_UniformLocationCache[name] = location;
     return location;
-}
-
-
-bool ComputeShaderProgram::createFromFilepath(const std::string& filepath)
-{
-    std::string cmpsrc = ShaderPreprocessor::parseShader(filepath);
-    unsigned int cs = ComputeShaderProgram::compileShader(GL_COMPUTE_SHADER, cmpsrc);
-
-    if (!cs) { return false; }
-
-    glAttachShader(m_RendererID, cs);
-    return link();
 }
 
 void ComputeShaderProgram::dispatchComputation(const unsigned int xGroupsize, const unsigned int yGroupsize, const unsigned int zGroupsize)

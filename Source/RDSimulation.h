@@ -16,7 +16,7 @@ public:
 
 private:
 
-	bool generateGrid(unsigned int w, unsigned int h);
+	void generateGrid(unsigned int w, unsigned int h);
 
 	bool pingpong = false;
 

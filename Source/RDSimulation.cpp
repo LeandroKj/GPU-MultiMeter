@@ -1,15 +1,23 @@
 #include "RDSimulation.h"
 
 #include "Utilities.h"
+#include "ShaderPreprocessor.h"
+#include "ComputeShadersSource.h"
 
 bool RDSimulator::initialize(unsigned int w, unsigned int h)
 {
-	gridUpdater = std::make_unique<ComputeShaderProgram>();
-	gridInitializer = std::make_unique<ComputeShaderProgram>();
+	try
+	{
+		gridUpdater = std::make_unique<ComputeShaderProgram>(ShaderPreprocessor::parseShader(ComputeSource::GridUpdater));
+		gridInitializer = std::make_unique<ComputeShaderProgram>(ShaderPreprocessor::parseShader(ComputeSource::GridInitializer));
+		generateGrid(w, h);
+	}
+	catch (...)
+	{
+		return false;
+	}
 
-	return		generateGrid(w, h)
-			&&	gridUpdater->createFromFilepath("GridUpdater.comp")
-		;
+	return true;
 }
 
 void RDSimulator::updateGrid()
@@ -34,12 +42,9 @@ void RDSimulator::releaseResources()
 	gl::glDeleteTextures(1, &gridTex);
 }
 
-bool RDSimulator::generateGrid(unsigned int w, unsigned int h)
+void RDSimulator::generateGrid(unsigned int w, unsigned int h)
 {
 	using namespace juce::gl;
-
-	if (!gridInitializer->createFromFilepath("GridInitializer.comp")) { return false; }
-
 
 	//Serve una funzione di memoryManager per fare sta roba
 	glCreateTextures(GL_TEXTURE_3D, 1, & gridTex);
@@ -53,7 +58,5 @@ bool RDSimulator::generateGrid(unsigned int w, unsigned int h)
 
 	gridInitializer->bind();
 	ComputeShaderProgram::dispatchComputation(GRID_WIDTH / GPU_WARP, GRID_HEIGHT,1);
-
-	return true;
 
 }

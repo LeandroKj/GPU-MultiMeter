@@ -81,7 +81,7 @@ void MultiMeterAudioProcessor::changeProgramName (int index, const juce::String&
 //==============================================================================
 void MultiMeterAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
-    syncBuffer.prepareToPlay(samplesPerBlock);
+    syncBuffer.prepareToPlay(samplesPerBlock, sampleRate);
 }
 
 void MultiMeterAudioProcessor::releaseResources()

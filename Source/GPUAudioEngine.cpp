@@ -253,3 +253,11 @@ void OpenGLAudioProcessor::releaseResources()
 
     shaders.clear();
 }
+
+void OpenGLAudioProcessor::setSmoothingAlpha(float alpha)
+{
+    bind(bufferSummerUnit);
+    setUniform("u_Alpha", alpha);
+    bind(bmsComputerUnit);
+    setUniform("u_Alpha", alpha);
+}

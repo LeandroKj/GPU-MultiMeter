@@ -9,19 +9,21 @@ struct SyncInfo
 };
 
 class SyncBuffer
-	: public ChangeBroadcaster
+	: public ActionBroadcaster
 {
 public:
 
 	SyncBuffer();
 
-	void prepareToPlay(int samplesPerBlock);
+	void prepareToPlay(int samplesPerBlock, double sr);
 
 	void copyAudio(const AudioBuffer<float>& buffer);
 
 	void releaseResources();
 
 	const float* const* getNextBuffer();
+
+	double getSampleRate();
 
 private:
 
@@ -39,6 +41,8 @@ private:
 
 	unsigned int wFrameCount = 0;
 	unsigned int rFrameCount = 0;
+
+	double sampleRate = 44100.0;
 
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SyncBuffer);
 };

@@ -16,6 +16,8 @@ public:
     static std::vector<double> generateTwiddleFactors();
     void releaseResources();
 
+    void setSmoothingAlpha(float alpha);
+
     void highPassFilter(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const unsigned int lastSampleIndex);
     void gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const float gain);
     void gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const unsigned int featureIndex);
@@ -43,7 +45,6 @@ private:
 
     static enum DSPUnit
     {
-        rmsComputerUnit,
         partialPeakFinderUnit,
         gainApplierUnit,
         highPassFilterUnit,
@@ -82,7 +83,6 @@ private:
     void compute(const unsigned int xGroupsize = 1, const unsigned int yGroupsize = 1, const unsigned int zGroupsize = 1) const;
 
     ComputeShaderProgram* getUnit(DSPUnit shaderName);
-
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(OpenGLAudioProcessor);
 };

@@ -62,7 +62,9 @@ bool MultiMeterAudioProcessorEditor::MultiMeterMainComponent::prepare()
     ok = ok && sharedMemory.fillSSBO(SSBOName::twiddles, 0, 2 * GPU_BUFFER_SIZE_BYTES, gpuAudioProcessor.generateTwiddleFactors().data());
 
     MessageManagerLock lk;
-    syncBuffer.addChangeListener(this);
+    syncBuffer.addActionListener(this);
+
+    updateSampleRate();
 
     return ok;
 }
@@ -71,7 +73,7 @@ void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::free()
 {
     {
         MessageManagerLock lk;
-        syncBuffer.removeChangeListener(this);
+        syncBuffer.removeActionListener(this);
     }
 
     gpuAudioProcessor.releaseResources();
@@ -95,9 +97,9 @@ void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::parentSizeChanged(
     setBounds(2, 2, getParentWidth() - 5, getParentHeight() - 5);
 }
 
-void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::changeListenerCallback(ChangeBroadcaster* source)
+void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::actionListenerCallback(const String& message)
 {
-    if (&syncBuffer == dynamic_cast<SyncBuffer*>(source))
+    if (message == "readbuffer")
     {
         sharedContext.executeOnGLThread([this](OpenGLContext& ctx) {
 
@@ -114,6 +116,16 @@ void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::changeListenerCall
 
             }, false);
     }
+    else if (message == "samplerate") {
+
+        updateSampleRate();
+    }
+}
+
+void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::updateSampleRate()
+{
+    float audioFps = (float)(syncBuffer.getSampleRate() / (double)(GPU_BUFFER_SIZE));
+    gpuAudioProcessor.setSmoothingAlpha(exp(-1.0f / (audioFps * RT)));
 }
 
 void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::processAudio()

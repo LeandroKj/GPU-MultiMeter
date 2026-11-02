@@ -9,12 +9,16 @@ SyncBuffer::SyncBuffer()
     syncBuffer[1].clear();
 }
 
-void SyncBuffer::prepareToPlay(int samplesPerBlock)
+void SyncBuffer::prepareToPlay(int samplesPerBlock, double sr)
 {
+    sampleRate = sr;
+
 	syncBuffer[0].setSize(2, GPU_BUFFER_SIZE);
 	syncBuffer[1].setSize(2, GPU_BUFFER_SIZE);
 	memoryBuffer.setSize(2, samplesPerBlock);
     memorySize = samplesPerBlock;
+
+    sendActionMessage("samplerate");
 
 }
 
@@ -51,7 +55,7 @@ void SyncBuffer::copyAudio(const AudioBuffer<float>&buffer)
     writeHead += numSamples;
     writeHead %= GPU_BUFFER_SIZE;
 
-    if (leftoverSamples > 0)
+    if (leftoverSamples >= 0)
     {
         memoryBuffer.clear();
         for (int stereoChannel = 0; stereoChannel < 2; stereoChannel++)
@@ -87,6 +91,11 @@ const float* const* SyncBuffer::getNextBuffer()
     return nullptr;
 }
 
+double SyncBuffer::getSampleRate()
+{
+    return sampleRate;
+}
+
 void SyncBuffer::publishBuffer(int channel)
 {
     readBufferIndex.set(channel);
@@ -95,5 +104,5 @@ void SyncBuffer::publishBuffer(int channel)
 
     wFrameCount++;
 
-    sendChangeMessage();
+    sendActionMessage("readbuffer");
 }

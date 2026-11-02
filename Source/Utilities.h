@@ -16,15 +16,15 @@ constexpr unsigned int GRID_HEIGHT =	25 * 32u;
 constexpr double PI = 3.141592653589793115997963468544185161590576171875;
 
 constexpr float FPS = 60.0f;
+constexpr float RT = 0.25f;
 
 /*
 Migliorie
     Meter FPS
-    Release Time di RMS e Spettrogramma
     Component doppio spettrogramma bms - fftdisplayer
     Parametri RD: f, k, velocità della reazione
+    SMUTARE L'AUDIO DEL PLUGIN PROCESSOR
     Parametro RT
-    Sostituire normalized corners con Juce::rectangle
     Applicare una curva di ponderazione all'fft in modo che rappresenti meglio la percezione umana
     Controllare che JUCE_NON_COPYABLE_WITH_LEAK_DETECTOR sia ovunque
     Chiamare tutti i file con i nomi corretti e riorganizzare i file magari(?)

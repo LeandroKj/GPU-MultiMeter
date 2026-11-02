@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <JUCERPROJECT id="ctlNAR" name="MultiMeter" projectType="audioplug" useAppConfig="0"
-              jucerFormatVersion="1" pluginChannelConfigs="{2,2}" pluginManufacturer="LeaPlugins"
-              headerPath="..\..\Dependencies\vendor">
+              jucerFormatVersion="1" pluginChannelConfigs="{2,2}" pluginManufacturer="LIM"
+              headerPath="..\..\Dependencies\vendor" pluginDesc="Audio meter running on the GPU"
+              pluginName="GPU Multimeter" pluginManufacturerCode="LIM!">
   <MAINGROUP id="ToBvl5" name="MultiMeter">
     <GROUP id="{305CE158-A27A-2766-EDDE-22EC3FEB85BC}" name="Source">
       <GROUP id="{0777CE9E-77F0-D8ED-8538-3EC0B8CFBC5B}" name="OpenGL">

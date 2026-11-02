@@ -55,7 +55,7 @@ void SyncBuffer::copyAudio(const AudioBuffer<float>&buffer)
     writeHead += numSamples;
     writeHead %= GPU_BUFFER_SIZE;
 
-    if (leftoverSamples > 0)
+    if (leftoverSamples >= 0)
     {
         memoryBuffer.clear();
         for (int stereoChannel = 0; stereoChannel < 2; stereoChannel++)

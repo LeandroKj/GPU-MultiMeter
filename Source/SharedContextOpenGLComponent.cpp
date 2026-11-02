@@ -58,10 +58,8 @@ void SharedContextOpenGLComponent::paint(Graphics& g)
         g.drawText("Errore di compilazione - " + getName(), getLocalBounds().toFloat(), Justification::centred);
     }
     else {
-        g.setColour(Colours::orange.withAlpha(0.5f));
-        g.fillRoundedRectangle(getLocalBounds().toFloat(), 7.0f);
-        g.setColour(Colours::black);
-        g.drawRoundedRectangle(getLocalBounds().toFloat(), 10.0f, 3);
+        g.setColour(getLookAndFeel().findColour(juce::ResizableWindow::backgroundColourId));
+        g.drawRoundedRectangle(getLocalBounds().expanded(2, 2).toFloat(), 10.0f, 10);
     }
 }
 

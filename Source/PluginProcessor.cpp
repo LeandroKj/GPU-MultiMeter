@@ -144,6 +144,7 @@ void MultiMeterAudioProcessor::parameterChanged(const String& paramID, float new
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
 
+#ifndef LEA_DEBUG
     for (const auto& frag : FragmentSource::fragmentFilenames)
     {
         File file = FragmentSource::fragmentShadersDirectory.getChildFile(frag.first);
@@ -153,8 +154,8 @@ juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
             file.create();
             file.replaceWithText(frag.second);
         }
-
     }
+#endif
 
     return new MultiMeterAudioProcessor();
 }

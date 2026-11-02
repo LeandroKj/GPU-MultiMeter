@@ -1,5 +1,7 @@
 #pragma once
 
+#define LEA_DEBUG
+
 constexpr unsigned int LOG2_GPU_BUFFER_SIZE = 10u;
 
 constexpr unsigned int GPU_BUFFER_SIZE = 1u << LOG2_GPU_BUFFER_SIZE;
@@ -17,7 +19,6 @@ constexpr float FPS = 60.0f;
 
 /*
 Migliorie
-    Impianto dei file
     Meter FPS
     Release Time di RMS e Spettrogramma
     Component doppio spettrogramma bms - fftdisplayer

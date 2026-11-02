@@ -14,7 +14,7 @@ public:
 
 	const OpenGLContext& getContext();
 
-	void parentSizeChanged() override;
+	virtual void parentSizeChanged() override;
 
 	void startOpenGL();
 

@@ -32,8 +32,6 @@ static std::map<std::string, SSBODeclaration> ssboMap =
     { "fftaux",{ fftaux, "dvec2 fftAuxBuffer[2][2][GPU_BUFFER_SIZE]"}}
 };
 
-const std::string a = "";
-
 static void processLine(const std::string& line, std::stringstream& ss)
 {
     std::stringstream words(line);
@@ -60,6 +58,11 @@ static void processLine(const std::string& line, std::stringstream& ss)
     {
         ss << "#define W " + String(GRID_WIDTH) << std::endl;
         ss << "#define H " + String(GRID_HEIGHT) << std::endl;
+
+    }
+    else if (word == "basecolor")
+    {
+        ss << "uniform vec3 u_BaseColor = vec3(0, 173, 118) / vec3(255);" << std::endl;
 
     }
     else if (word == "PI")

@@ -30,6 +30,8 @@ private:
 
         void resized() override;
 
+        virtual void parentSizeChanged() override;
+
     private:
         bool prepare() override;
         void free() override;

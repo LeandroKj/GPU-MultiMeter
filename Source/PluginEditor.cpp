@@ -11,9 +11,6 @@ MultiMeterAudioProcessorEditor::MultiMeterAudioProcessorEditor(MultiMeterAudioPr
         && (GPU_BUFFER_SIZE & (GPU_BUFFER_SIZE - 1)) == 0
         );
 
-
-
-
     addAndMakeVisible(mainComponent);
     setSize(1000, 600);
 
@@ -91,6 +88,11 @@ void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::resized()
     showRDButton.setSize(100, 30);
 
     waveform.setBoundsRelative(0.0, 0.8f, 1.0f, 0.2f);
+}
+
+void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::parentSizeChanged()
+{
+    setBounds(2, 2, getParentWidth() - 5, getParentHeight() - 5);
 }
 
 void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::changeListenerCallback(ChangeBroadcaster* source)

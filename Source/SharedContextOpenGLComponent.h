@@ -41,7 +41,6 @@ private:
     void resized() override;
     void moved() override;
 
-    void updateViewPort();
     Rectangle<float> openGLViewPort;
     Atomic<bool> shouldUpdateViewPort = false;
 

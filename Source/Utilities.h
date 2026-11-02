@@ -15,21 +15,6 @@ constexpr double PI = 3.141592653589793115997963468544185161590576171875;
 
 constexpr float FPS = 60.0f;
 
-struct NormalizedCorners
-{
-    float L;
-    float R;
-    float U;
-    float D;
-
-    NormalizedCorners(float l = 0.0f, float u = 0.0f, float r = 0.0f, float d = 0.0f)
-        : L(l)
-        , U(u)
-        , R(r)
-        , D(d)
-    {}
-};
-
 /*
 Migliorie
     Impianto dei file

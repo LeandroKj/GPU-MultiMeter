@@ -15,6 +15,8 @@ public:
     void renderQuad();
     void freeGPUResources();
 
+    void paint(Graphics& g) override;
+
 protected:
     void drawNewFrame();
 
@@ -40,8 +42,8 @@ private:
     void moved() override;
 
     void updateViewPort();
-    Rectangle<int> physicalOpenGLViewPort;
-    Atomic<bool> shouldUpdateScale = false;
+    Rectangle<float> openGLViewPort;
+    Atomic<bool> shouldUpdateViewPort = false;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SharedContextOpenGLComponent);
 

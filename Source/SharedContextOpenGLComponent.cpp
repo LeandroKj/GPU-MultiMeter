@@ -7,7 +7,7 @@ SharedContextOpenGLComponent::SharedContextOpenGLComponent(const std::string& fr
     : code(ShaderPreprocessor::readAndParseShader(fragmentfilepath))
 {
     setName(fragmentfilepath);
-    setOpaque(false);
+    setOpaque(true);
 }
 
 void SharedContextOpenGLComponent::reallocateGPUResources()
@@ -49,6 +49,22 @@ void SharedContextOpenGLComponent::freeGPUResources()
     fragmentShader.reset();
 }
 
+void SharedContextOpenGLComponent::paint(Graphics& g)
+{
+    if (!initialised.get())
+    {
+        g.fillAll(Colours::grey);
+        g.setColour(Colours::black);
+        g.drawText("Errore di compilazione - " + getName(), getLocalBounds().toFloat(), Justification::centred);
+    }
+    else {
+        g.setColour(Colours::orange.withAlpha(0.5f));
+        g.fillRoundedRectangle(getLocalBounds().toFloat(), 7.0f);
+        g.setColour(Colours::black);
+        g.drawRoundedRectangle(getLocalBounds().toFloat(), 10.0f, 3);
+    }
+}
+
 OpenGLShaderProgram* SharedContextOpenGLComponent::setShader(const String& source)
 {
     if (auto context = OpenGLContext::getCurrentContext())
@@ -79,77 +95,39 @@ void SharedContextOpenGLComponent::drawErrorPage()
 {
     glBegin(GL_LINES);
     glColor3f(1.0f, 0.0f, 0.0f);
-    glVertex2f(-1.0f, -1.0f);
-    glVertex2f(1.0f, 1.0f);
-    glVertex2f(-1.0f, 1.0f);
-    glVertex2f(1.0f, -1.0f);
+    glVertex2f(openGLViewPort.getX(), openGLViewPort.getBottom());
+    glVertex2f(openGLViewPort.getRight(), openGLViewPort.getY());
+    glVertex2f(openGLViewPort.getX(), openGLViewPort.getY());
+    glVertex2f(openGLViewPort.getRight(), openGLViewPort.getBottom());
     glEnd();
 }
 
 void SharedContextOpenGLComponent::resized()
 {
-    updateViewPort();
-
+    shouldUpdateViewPort.set(true);
 }
 
 void SharedContextOpenGLComponent::moved()
 {
-    updateViewPort();
+    shouldUpdateViewPort.set(true);
 }
-
-void SharedContextOpenGLComponent::updateViewPort()
-{
-    Rectangle<int> bounds = getBounds();
-
-    physicalOpenGLViewPort = Rectangle<int>(bounds.getX(), getParentHeight() - bounds.getBottom(), getWidth(), getHeight());
-
-    shouldUpdateScale.set(true);
-}
-
-//void SharedContextOpenGLComponent::drawFps()
-//{
-//    auto snap = Time::getMillisecondCounter();
-//    fps = 1000.0f / (float)(snap - lastSnap);
-//    lastSnap = snap;
-//
-//    glBegin(GL_LINES);
-//
-//    for (float y = 0.0f; y < 1.0f; y += 0.1f)
-//    {
-//        glVertex2f(0.90f, y);
-//        glVertex2f(0.95f, y);
-//    }
-//
-//    glVertex2f(0.920f, (fps / 10000.0f));
-//    glVertex2f(0.920f, 0.0f);
-//    glVertex2f(0.925f, (fps / 1000.0f));
-//    glVertex2f(0.925f, 0.0f);
-//    glVertex2f(0.930f, (fps / 100.0f));
-//    glVertex2f(0.930f, 0.0f);
-//
-//    glVertex2f(0.915f, 480.0f / (float)GPU_BUFFER_SIZE);
-//    glVertex2f(0.935f, 480.0f / (float)GPU_BUFFER_SIZE);
-//
-//    glEnd();
-//}
 
 void SharedContextOpenGLComponent::drawNewFrame()
 {
     fragmentShader->use();
     
-    if (shouldUpdateScale.compareAndSetBool(false, true))
+    if (shouldUpdateViewPort.compareAndSetBool(false, true))
     {
-        physicalOpenGLViewPort *= OpenGLContext::getCurrentContext()->getRenderingScale();
+        openGLViewPort = getBoundsInParent().toFloat() * 2.0f;
+        openGLViewPort /= Point<float>(getParentWidth(), getParentHeight());
+        openGLViewPort -= Point<float>(1.0f, 1.0f);
+        openGLViewPort *= Point<float>(1.0f, -1.0f);
     }
 
-    glViewport(physicalOpenGLViewPort.getX(), physicalOpenGLViewPort.getY()
-            , physicalOpenGLViewPort.getWidth(), physicalOpenGLViewPort.getHeight());
-    //glViewport(scale * 125, 125, 250, 250);
-
     glBegin(GL_QUADS);
-    glTexCoord2f(0.0f, 0.0f); glVertex2f(-1.0f, -1.0f);
-    glTexCoord2f(0.0f, 1.0f); glVertex2f(-1.0f, 1.0f);
-    glTexCoord2f(1.0f, 1.0f); glVertex2f(1.0f, 1.0f);
-    glTexCoord2f(1.0f, 0.0f); glVertex2f(1.0f, -1.0f);
+    glTexCoord2f(0.0f, 0.0f); glVertex2f(openGLViewPort.getX(), openGLViewPort.getBottom());
+    glTexCoord2f(0.0f, 1.0f); glVertex2f(openGLViewPort.getX(), openGLViewPort.getY());
+    glTexCoord2f(1.0f, 1.0f); glVertex2f(openGLViewPort.getRight(), openGLViewPort.getY());
+    glTexCoord2f(1.0f, 0.0f); glVertex2f(openGLViewPort.getRight(), openGLViewPort.getBottom());
     glEnd();
 }

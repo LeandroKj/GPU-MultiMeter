@@ -52,7 +52,7 @@ void SharedOpenGLContextManager::newOpenGLContextCreated()
 	}
 
 	gl::glEnable(gl::GL_BLEND);
-	gl::glBlendFunc(gl::GL_SRC_ALPHA, gl::GL_ONE_MINUS_SRC_ALPHA);
+	gl::glBlendFunc(gl::GL_SRC_ALPHA, gl::GL_ONE_MINUS_DST_ALPHA);
 
 	//Components
 	glComponents.clear();
@@ -74,7 +74,7 @@ void SharedOpenGLContextManager::renderOpenGL()
 
 	if (!initialised.get()) { return; }
 
-	OpenGLHelpers::clear(Colours::orange);
+	OpenGLHelpers::clear(Colours::black);
 
 	for (auto c : glComponents)
 	{

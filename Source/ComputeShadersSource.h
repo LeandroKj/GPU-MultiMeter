@@ -203,6 +203,9 @@ namespace ComputeSource
 			uniform uint u_CorrAndSigmaBufferIndex;
 			uniform uint u_MagnitudesBufferIndex;
 
+			uniform bool u_ShouldSmooth = true;
+			uniform float u_Alpha = 0.9;
+
 			void main()
 			{
 				uint i = gl_GlobalInvocationID.x;
@@ -221,7 +224,16 @@ namespace ComputeSource
 				//float sigma = float(length(fft[0]) / GPU_BUFFER_SIZE);
 				buffers[u_CorrAndSigmaBufferIndex][1][i] = sigma;//0.5 + (sigma / PI);
 
-				fftAuxBuffer[1][0][i] = fft[0] * cos(sigma) +  fft[1] * sin(sigma);
+				if (u_ShouldSmooth)
+				{
+					fftAuxBuffer[1][0][i] = max(fft[0] * cos(sigma) +  fft[1] * sin(sigma), fftAuxBuffer[1][0][i] * u_Alpha);
+				}
+				else
+				{
+					fftAuxBuffer[1][0][i] = fft[0] * cos(sigma) +  fft[1] * sin(sigma);
+				}
+
+				//fftAuxBuffer[1][0][i] = fft[0] * cos(sigma) +  fft[1] * sin(sigma);
 
 			}
 
@@ -267,6 +279,8 @@ namespace ComputeSource
 			uniform uint u_AuxBufferIndex;
 			uniform uint u_RMSIndex;
 			uniform uint u_Stride;
+			uniform bool u_ShouldSmooth = true;
+			uniform float u_Alpha = 0.9;
 
 			void main()
 			{
@@ -290,7 +304,14 @@ namespace ComputeSource
 						barrier();
 					}
 
-					feats[u_RMSIndex][ch] = buffers[u_AuxBufferIndex][ch][0];
+					if (u_ShouldSmooth)
+					{
+						feats[u_RMSIndex][ch] = max(buffers[u_AuxBufferIndex][ch][0], feats[u_RMSIndex][ch] * u_Alpha);
+					}
+					else
+					{
+						feats[u_RMSIndex][ch] = buffers[u_AuxBufferIndex][ch][0];
+					}
 		
 				}
 			}

@@ -22,7 +22,7 @@ private:
     //Context owner
     class MultiMeterMainComponent
         : public SharedOpenGLContextManager
-        , private ChangeListener
+        , private ActionListener
     {
     public:
         MultiMeterMainComponent(SyncBuffer&);
@@ -41,8 +41,8 @@ private:
         SharedContextOpenGLComponent waveform;
         SharedContextOpenGLComponent fftDisplayer;
 
-        //ChangeListener
-        void changeListenerCallback(ChangeBroadcaster* source) override;
+        //ActionListener
+        void actionListenerCallback(const String& message) override;
         void processAudio();
 
         //OpenGL resources
@@ -54,6 +54,8 @@ private:
         Component rdControls;
         TextButton showRDButton;
         SafePointer<RDWindow> rdWindow;
+
+        void updateSampleRate();
 
     };
 

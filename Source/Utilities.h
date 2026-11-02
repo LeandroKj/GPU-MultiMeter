@@ -16,6 +16,7 @@ constexpr unsigned int GRID_HEIGHT =	25 * 32u;
 constexpr double PI = 3.141592653589793115997963468544185161590576171875;
 
 constexpr float FPS = 60.0f;
+constexpr float RT = 0.25f;
 
 /*
 Migliorie

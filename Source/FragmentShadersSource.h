@@ -7,6 +7,7 @@ namespace FragmentSource
 	const std::string RMS = R"(	
 			#pragma ssbo features
 			#pragma PI
+			#pragma basecolor
 
 			#define TWO_OVER_PI float(2.0 / PI)
 
@@ -17,9 +18,11 @@ namespace FragmentSource
 				uint ch = uint(st.x > 0.5);
 				vec2 rmsNormDB = 1.0 + 20.0 / 90.0 * (log(feats[0])/log(10));
 				float brightness = 1.0;//pow(TWO_OVER_PI * asin(feats[1][ch] * 0.5 / feats[0][ch]), 0.3);
-				float color = step(st.y, rmsNormDB[ch]) * brightness;
+				float intensity = step(st.y, rmsNormDB[ch]) * brightness;
 
-				gl_FragColor = vec4(0.0, color, 0.0, 1.0);//float(color > 0.0));
+				if (intensity <= 0.0) {discard;}
+
+				gl_FragColor = vec4(u_BaseColor * (1 - st.y), 1.0);
 				//gl_FragColor = vec4(st, 0.0, 1.0);
 
 			}
@@ -51,32 +54,29 @@ namespace FragmentSource
 	const std::string FFTDisplayer = R"(
 			#pragma buffersize
 			#pragma ssbo audio
+			#pragma basecolor
 
 			in vec2 st;
 
-			vec3 sty3 = vec3(st.y);
+			uniform vec3 basecolor = vec3(0, 173, 118) / vec3(255);
 
 			void main()
 			{
-				//uint x =  uint(floor(st.x * GPU_BUFFER_SIZE));
-			////    float fchan = 0.0;
 				uint ch = uint(st.y > 0.5);
 				float normF = pow(2, 4 + st.x * (14.29 - 4)) / 24000;
-			////    uint ch = uint(fchan);
 				float bin = normF * GPU_BUFFER_SIZE * 0.5;
 				uint bin1 = uint(floor(bin));
 				uint bin2 = uint(ceil(bin));
 				float fftMag = (bin2-bin) * buffers[1][0][bin1]  + (bin-bin1) * buffers[1][0][bin2];
 
-				vec3 mags = vec3(fftMag);//, fftMag - 0.005, fftMag - 0.010);
+				float intensity = step(st.y, fftMag);
 
-				vec3 color = smoothstep(mags - 0.01, mags, sty3);// - smoothstep(mags, 0.01 + mags, sty3);
+				if (intensity <= 0.0) {discard;}
 
-				gl_FragColor = vec4(color, 1.0);
+				gl_FragColor = vec4(u_BaseColor * (1 - st.y), 1.0);
 				//gl_FragColor = vec4(st, 0.0, 1.0);
 
 			}
-
 		)";
 
 
@@ -139,7 +139,7 @@ namespace FragmentSource
 	const std::string Waveform = R"(
 			#pragma buffersize
 			#pragma ssbo audio
-			#pragma ssbo twiddles
+			#pragma basecolor
 
 			float drawSample(float value, vec2 context)
 			{
@@ -152,17 +152,15 @@ namespace FragmentSource
 			{
 				uint x =  uint(floor(st.x * GPU_BUFFER_SIZE));
 				uint ch = uint(st.y > 0.5);
-				float value = (buffers[0][ch][x] * 0.25) + 0.25 + ch * 0.5;
-				float color = smoothstep(value - 0.006, value, st.y) - smoothstep(value, 0.006 + value, st.y);//drawSample(samples.x, vec2(st.x, (st.y - 0.5) * 2.0)) + drawSample(samples.y, st * vec2(1.0, 2.0));
+				float value = buffers[0][ch][x];
+				float placedOnScreen = (value * 0.25) + 0.25 + ch * 0.5;
+				float intensity = abs(st.y - placedOnScreen);//smoothstep(placedOnScreen - 0.01, placedOnScreen, st.y) - smoothstep(placedOnScreen, 0.01 + placedOnScreen, st.y);
 
-				//float twid = (float(twidds[x][1]) + 1) * 0.5;
-				//twid = smoothstep(twid - 0.006, twid, st.y) - smoothstep(twid, 0.006 + twid, st.y);
+				if (intensity > 0.01) {discard;}
 
-				gl_FragColor = vec4(vec3(color), 1.0);//float(color > 0.0));
-				//gl_FragColor = vec4(st, 0.0, 1.0);
+				gl_FragColor = vec4(u_BaseColor * (1 - abs(value)), 1.0);
 
 			}
-
 		)";
 
 	const File fragmentShadersDirectory = File::getSpecialLocation(File::SpecialLocationType::userDocumentsDirectory).getChildFile("Lim").getChildFile("GPU Metering Shaders");

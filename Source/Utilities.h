@@ -25,6 +25,7 @@ Migliorie
     Parametri RD: f, k, velocità della reazione
     SMUTARE L'AUDIO DEL PLUGIN PROCESSOR
     Parametro RT
+    Aggiungere tacche per capire i dB di rms e fft
     Applicare una curva di ponderazione all'fft in modo che rappresenti meglio la percezione umana
     Controllare che JUCE_NON_COPYABLE_WITH_LEAK_DETECTOR sia ovunque
     Chiamare tutti i file con i nomi corretti e riorganizzare i file magari(?)

@@ -3,10 +3,6 @@
 #include "ShaderPreprocessor.h"
 #include "ComputeShadersSource.h"
 
-OpenGLAudioProcessor::OpenGLAudioProcessor(SyncBuffer& buf)
-    : syncBuf(buf)
-{}
-
 bool OpenGLAudioProcessor::prepareToPlay(OpenGLContext& ctx)
 {
     if (!ctx.isActive())

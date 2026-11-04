@@ -20,7 +20,6 @@ MultiMeterAudioProcessorEditor::MultiMeterMainComponent::MultiMeterMainComponent
     : rmsComponent("RMS.frag")
     , waveform("Waveform.frag")
     , syncBuffer(buf)
-    , gpuAudioProcessor(buf)
     , showRDButton("Show RD sim")
     , fftDisplayer("FFTDisplayer.frag")
 {
@@ -61,8 +60,11 @@ bool MultiMeterAudioProcessorEditor::MultiMeterMainComponent::prepare()
     ok = ok && sharedMemory.addSSBO(2 * GPU_BUFFER_SIZE_BYTES, SSBOName::twiddles);
     ok = ok && sharedMemory.fillSSBO(SSBOName::twiddles, 0, 2 * GPU_BUFFER_SIZE_BYTES, gpuAudioProcessor.generateTwiddleFactors().data());
 
-    MessageManagerLock lk;
-    syncBuffer.addActionListener(this);
+    {
+        MessageManagerLock lk;
+        syncBuffer.addActionListener(this);
+        syncBuffer.setReceiver(this);
+    }
 
     updateSampleRate();
 
@@ -74,6 +76,7 @@ void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::free()
     {
         MessageManagerLock lk;
         syncBuffer.removeActionListener(this);
+        syncBuffer.setReceiver(nullptr);
     }
 
     gpuAudioProcessor.releaseResources();
@@ -99,24 +102,7 @@ void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::parentSizeChanged(
 
 void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::actionListenerCallback(const String& message)
 {
-    if (message == "readbuffer")
-    {
-        sharedContext.executeOnGLThread([this](OpenGLContext& ctx) {
-
-            InterProcessLock::ScopedLockType GLLock(lock);
-
-            if (auto audioData = syncBuffer.getNextBuffer())
-            {
-                if (sharedMemory.fillSSBO(SSBOName::audio, 0, GPU_BUFFER_SIZE_BYTES, audioData[0])
-                    && sharedMemory.fillSSBO(SSBOName::audio, GPU_BUFFER_SIZE_BYTES, GPU_BUFFER_SIZE_BYTES, audioData[1]))
-                {
-                    processAudio();
-                }
-            }
-
-            }, false);
-    }
-    else if (message == "samplerate") {
+    if (message == "samplerate") {
 
         updateSampleRate();
     }
@@ -128,31 +114,25 @@ void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::updateSampleRate()
     gpuAudioProcessor.setSmoothingAlpha(exp(-1.0f / (audioFps * RT)));
 }
 
-void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::processAudio()
+void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::availableAudioCallback()
 {
-    //Servono dei controlli per capire se gli indici superano le capacità degli SSBO
-    
-    //lr2ms
-    //gpuAudioProcessor.lr2ms(0, 1);
+    if (auto audioData = syncBuffer.getNextBuffer())
+    {
+        if (sharedMemory.fillSSBO(SSBOName::audio, 0, GPU_BUFFER_SIZE_BYTES, audioData[0])
+            && sharedMemory.fillSSBO(SSBOName::audio, GPU_BUFFER_SIZE_BYTES, GPU_BUFFER_SIZE_BYTES, audioData[1]))
+        {
+            //Servono dei controlli per capire se gli indici superano le capacità degli SSBO
 
-    //gpuAudioProcessor.fftComputer(0, 1, true);
-    gpuAudioProcessor.bmsComputer(0, 3, 1, 2);
-    gpuAudioProcessor.rmsComputer(0, 4, 0);
-    //gpuAudioProcessor.highPassFilter(1, 2, 2);
-    //gpuAudioProcessor.rmsComputer(2, 4, 1);
+            //lr2ms
+            //gpuAudioProcessor.lr2ms(0, 1);
+
+            //gpuAudioProcessor.fftComputer(0, 1, true);
+            gpuAudioProcessor.bmsComputer(0, 3, 1, 2);
+            gpuAudioProcessor.rmsComputer(0, 4, 0);
+            //gpuAudioProcessor.highPassFilter(1, 2, 2);
+            //gpuAudioProcessor.rmsComputer(2, 4, 1);
+        }
+    }
 }
-
-//Component::SafePointer<RDWindow> MultiMeterAudioProcessor::newRDWindow()
-//{
-//    //Questa operazione può essere tranquillamente eseguita dal processor perchè viene chiamata dal message thread, non dall'audio thread
-//    rdWindow.deleteAndZero();
-//    rdWindow = Component::SafePointer(new RDWindow(syncBuffer));
-//    return rdWindow;
-//}
-//
-//Component::SafePointer<RDWindow> MultiMeterAudioProcessor::getRDWindow()
-//{
-//    return rdWindow;
-//}
 
 

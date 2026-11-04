@@ -11,45 +11,48 @@ SyncBuffer::SyncBuffer()
 
 void SyncBuffer::prepareToPlay(int samplesPerBlock, double sr)
 {
+    const ScopedLock lock(syncBufferLock);
+
     sampleRate = sr;
 
 	syncBuffer[0].setSize(2, GPU_BUFFER_SIZE);
 	syncBuffer[1].setSize(2, GPU_BUFFER_SIZE);
 	memoryBuffer.setSize(2, samplesPerBlock);
-    memorySize = samplesPerBlock;
 
     sendActionMessage("samplerate");
 
+    active = true;
 }
 
 void SyncBuffer::releaseResources()
 {
+    const ScopedLock lock(syncBufferLock);
+
+    active = false;
+
 	syncBuffer[0].setSize(0, 0);
 	syncBuffer[1].setSize(0, 0);
 	memoryBuffer.setSize(0, 0);
-    memorySize = 0;
 }
 
 void SyncBuffer::copyAudio(const AudioBuffer<float>&buffer)
 {
-    if (memorySize <= 0) { return; }
+    if (!active) { return; }
 
     auto bufferData = buffer.getArrayOfReadPointers();
     auto numSamples = buffer.getNumSamples();
 
     //ATTENZIONE! FUNZIONA SOLO SE numSamples < 2 * GPU_BUFFER_SIZE
 
-    int wrCh = writeBufferIndex.get();
-
-    jassert(wrCh == 0 || wrCh == 1);
+    jassert(writeBufferIndex == 0 || writeBufferIndex == 1);
 
     int availableSamples = int(GPU_BUFFER_SIZE - writeHead);
     int leftoverSamples = numSamples - availableSamples;
 
     for (int stereoChannel = 0; stereoChannel < 2; stereoChannel++)
     {
-        syncBuffer[wrCh].copyFrom(stereoChannel, 0, memoryBuffer.getReadPointer(stereoChannel), jmin(memoryLeftover, GPU_BUFFER_SIZE));
-        syncBuffer[wrCh].copyFrom(stereoChannel, writeHead, bufferData[stereoChannel], jmin(numSamples, availableSamples));
+        syncBuffer[writeBufferIndex].copyFrom(stereoChannel, 0, memoryBuffer.getReadPointer(stereoChannel), jmin(memoryLeftover, GPU_BUFFER_SIZE));
+        syncBuffer[writeBufferIndex].copyFrom(stereoChannel, writeHead, bufferData[stereoChannel], jmin(numSamples, availableSamples));
     }
     
     writeHead += numSamples;
@@ -63,7 +66,7 @@ void SyncBuffer::copyAudio(const AudioBuffer<float>&buffer)
             memoryBuffer.copyFrom(stereoChannel, 0, buffer, stereoChannel, availableSamples, leftoverSamples);
         }
         memoryLeftover = leftoverSamples;
-        publishBuffer(wrCh);
+        publishBuffer(writeBufferIndex);
 
     }
 
@@ -71,15 +74,19 @@ void SyncBuffer::copyAudio(const AudioBuffer<float>&buffer)
 
 const float* const* SyncBuffer::getNextBuffer()
 {
+    const ScopedLock lock(syncBufferLock);
+
+    if (!active) { return nullptr; }
+
     rFrameCount++;
 
-    if (lastReadBufferIndex.get() != readBufferIndex.get())
+    if (lastReadBufferIndex != readBufferIndex)
     {
-        if (const float* const* audio = syncBuffer[readBufferIndex.get()].getArrayOfReadPointers();
+        if (const float* const* audio = syncBuffer[readBufferIndex].getArrayOfReadPointers();
             audio && audio[0] && audio[1]
             )
         {
-            lastReadBufferIndex.set(readBufferIndex.get());
+            lastReadBufferIndex = readBufferIndex;
             return audio;
         }
 
@@ -91,6 +98,11 @@ const float* const* SyncBuffer::getNextBuffer()
     return nullptr;
 }
 
+void SyncBuffer::setReceiver(SharedOpenGLContextManager* rec)
+{
+    receiver = rec;
+}
+
 double SyncBuffer::getSampleRate()
 {
     return sampleRate;
@@ -98,11 +110,16 @@ double SyncBuffer::getSampleRate()
 
 void SyncBuffer::publishBuffer(int channel)
 {
-    readBufferIndex.set(channel);
+    const ScopedLock lock(syncBufferLock);
 
-    writeBufferIndex.set(1 - channel);
+    readBufferIndex = channel;
+
+    writeBufferIndex = 1 - channel;
 
     wFrameCount++;
 
-    sendActionMessage("readbuffer");
+    if (receiver)
+    {
+        receiver->receiveAudio();
+    }
 }

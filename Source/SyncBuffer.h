@@ -1,12 +1,6 @@
 #pragma once
 
-struct SyncInfo
-{
-	void* chPtr[2] = { nullptr, nullptr };
-	int rdBuf = -1;
-	unsigned int wCount = 0;
-	unsigned int rCount = 0;
-};
+#include "SharedOpenGLContextManager.h"
 
 class SyncBuffer
 	: public ActionBroadcaster
@@ -23,21 +17,28 @@ public:
 
 	const float* const* getNextBuffer();
 
+	void setReceiver(SharedOpenGLContextManager* rec);
+
 	double getSampleRate();
 
 private:
+
+	SharedOpenGLContextManager* receiver = nullptr;
 
 	void publishBuffer(int channel);
 
 	AudioBuffer<float> syncBuffer[2];
 	AudioBuffer<float> memoryBuffer;
-	Atomic<int> writeBufferIndex = 0;
-	Atomic<int> readBufferIndex = -1;
-	Atomic<int> lastReadBufferIndex = -1;
+	int writeBufferIndex = 0;
+	int readBufferIndex = -1;
+	int lastReadBufferIndex = -1;
 
 	unsigned int writeHead = 0;
 	unsigned int memoryLeftover = 0;
-	unsigned int memorySize = 0;
+
+	bool active = false;
+
+	CriticalSection syncBufferLock;
 
 	unsigned int wFrameCount = 0;
 	unsigned int rFrameCount = 0;

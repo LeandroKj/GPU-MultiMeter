@@ -2,7 +2,7 @@
 
 #include <JuceHeader.h>
 #include "SyncBuffer.h"
-#include "RDComponent.h"
+#include "GLThread.h"
 #include "RDWindow.h"
 #include "SharedOpenGLContextManager.h"
 #include "GPUAudioEngine.h"
@@ -43,7 +43,8 @@ private:
 
         //ActionListener
         void actionListenerCallback(const String& message) override;
-        void processAudio();
+
+        void availableAudioCallback() override;
 
         //OpenGL resources
         OpenGLAudioProcessor gpuAudioProcessor;

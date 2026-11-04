@@ -11,27 +11,25 @@ class SharedOpenGLContextManager
 {
 
 public:
-
 	const OpenGLContext& getContext();
 
 	virtual void parentSizeChanged() override;
 
 	void startOpenGL();
 
-protected:
+	void receiveAudio();
 
-	SharedOpenGLContextManager(const OpenGLContext* ctx = nullptr, const GPUMemory* mem = nullptr);
+protected:
+	SharedOpenGLContextManager(const OpenGLContext* additionalContext = nullptr, const GPUMemory* mem = nullptr);
 	virtual ~SharedOpenGLContextManager();
 
 	virtual bool prepare() { return true; }
+	virtual void availableAudioCallback() {};
 	virtual void free() {}
 
 	void shutdownBeforeDeleting();
 
-
 	OpenGLContext sharedContext;
-
-	InterProcessLock lock;
 
 	virtual void paint(Graphics& g) override {};
 
@@ -46,6 +44,7 @@ private:
 	Array<SharedContextOpenGLComponent*> glComponents;
 
 	Atomic<bool> initialised = false;
+	Atomic<bool> shouldProcessAudio = false;
 
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SharedOpenGLContextManager);
 };

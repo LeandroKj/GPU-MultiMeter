@@ -1,11 +1,10 @@
 #include "SharedOpenGLContextManager.h"
 
-SharedOpenGLContextManager::SharedOpenGLContextManager(const OpenGLContext* ctx, const GPUMemory* mem)
-	: lock("dsp-render-lock")
-	, sharedMemory(mem)
+SharedOpenGLContextManager::SharedOpenGLContextManager(const OpenGLContext* additionalContext, const GPUMemory* mem)
+	: sharedMemory(mem)
 {
-	if (ctx) {
-		sharedContext.setNativeSharedContext(ctx->getRawContext());
+	if (additionalContext) {
+		sharedContext.setNativeSharedContext(additionalContext->getRawContext());
 	}
 
 	setOpaque(true);
@@ -32,6 +31,17 @@ void SharedOpenGLContextManager::startOpenGL()
 	sharedContext.attachTo(*this);
 }
 
+void SharedOpenGLContextManager::receiveAudio()
+{
+
+	if (initialised.get()) {
+
+		shouldProcessAudio.set(true);
+
+	}
+
+}
+
 void SharedOpenGLContextManager::parentSizeChanged()
 {
 	setBoundsRelative(0.0f, 0.0f, 1.0f, 1.0f);
@@ -44,8 +54,6 @@ void SharedOpenGLContextManager::shutdownBeforeDeleting()
 
 void SharedOpenGLContextManager::newOpenGLContextCreated()
 {
-	InterProcessLock::ScopedLockType GLLock(lock);
-
 	if (sharedMemory)
 	{
 		sharedMemory->rebindSSBOBases();
@@ -70,9 +78,12 @@ void SharedOpenGLContextManager::newOpenGLContextCreated()
 
 void SharedOpenGLContextManager::renderOpenGL()
 {
-	InterProcessLock::ScopedLockType GLLock(lock);
-
 	if (!initialised.get()) { return; }
+
+	if (shouldProcessAudio.compareAndSetBool(false, true))
+	{
+		availableAudioCallback();
+	}
 
 	OpenGLHelpers::clear(Colours::aqua);
 
@@ -85,7 +96,6 @@ void SharedOpenGLContextManager::renderOpenGL()
 
 void SharedOpenGLContextManager::openGLContextClosing()
 {
-	InterProcessLock::ScopedLockType GLLock(lock);
 
 	initialised.set(false);
 

@@ -3,14 +3,14 @@
 
 #include "Utilities.h"
 #include "ComputeShaderProgram.h"
-#include "SyncBuffer.h"
 
 constexpr unsigned int GPU_NUM_WORKGROUPS = GPU_BUFFER_SIZE / GPU_WARP;
 
 class OpenGLAudioProcessor
 {
 public:
-    OpenGLAudioProcessor(SyncBuffer& buf);
+
+    OpenGLAudioProcessor() = default;
 
     bool prepareToPlay(OpenGLContext& ctx);
     static std::vector<double> generateTwiddleFactors();
@@ -58,8 +58,6 @@ private:
     };
 
     void addUnit(DSPUnit unit, const std::string& source);
-
-    SyncBuffer& syncBuf;
 
     OpenGLContext* context = nullptr;
     Atomic<bool> initialised = false;

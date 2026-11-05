@@ -85,10 +85,7 @@ void SharedOpenGLContextManager::openGLContextClosing()
 
 	for (auto c : glComponents)
 	{
-		if (c->getProperties()["owned"])
-		{
-			c->reallocateGPUResources();
-		}
+		c->freeGPUResources();
 	}
 
 	free();

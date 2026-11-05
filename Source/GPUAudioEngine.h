@@ -12,7 +12,7 @@ public:
 
     OpenGLAudioProcessor() = default;
 
-    bool prepareToPlay(OpenGLContext& ctx);
+    bool prepareToPlay();
     static std::vector<double> generateTwiddleFactors();
     void releaseResources();
 

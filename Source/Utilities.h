@@ -30,6 +30,5 @@ Migliorie
     Controllare che JUCE_NON_COPYABLE_WITH_LEAK_DETECTOR sia ovunque
     Chiamare tutti i file con i nomi corretti e riorganizzare i file magari(?)
     Mettere const in tutte le funzioni che lo permettono
-    Il nome del lock in SharedOpenGLContextManager dovrebbe essere diverso per ogni istanza del plugin, trova il modo di renderlo univoco altrimenti le diverse istanze del plugin si bloccano a vicenda
     Togliere tutti i commenti inutili
 */

@@ -74,8 +74,6 @@ void SyncBuffer::copyAudio(const AudioBuffer<float>&buffer)
 
 const float* const* SyncBuffer::getNextBuffer()
 {
-    const ScopedLock lock(syncBufferLock);
-
     if (!active) { return nullptr; }
 
     rFrameCount++;
@@ -98,9 +96,19 @@ const float* const* SyncBuffer::getNextBuffer()
     return nullptr;
 }
 
-void SyncBuffer::setReceiver(SharedOpenGLContextManager* rec)
+void SyncBuffer::executeOnNextBuffer(OpenGLContext& contextToExecuteOn, std::function<void(const float* const*)> func)
 {
-    receiver = rec;
+    contextToExecuteOn.executeOnGLThread([func, this](OpenGLContext& ctx) { 
+
+        const ScopedLock lock(syncBufferLock);
+
+        if (auto ptr = getNextBuffer())
+        {
+            func(ptr); 
+        }
+
+    }, false);
+
 }
 
 double SyncBuffer::getSampleRate()
@@ -118,8 +126,5 @@ void SyncBuffer::publishBuffer(int channel)
 
     wFrameCount++;
 
-    if (receiver)
-    {
-        receiver->receiveAudio();
-    }
+    sendActionMessage("audioavailable");
 }

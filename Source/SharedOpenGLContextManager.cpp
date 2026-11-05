@@ -31,17 +31,6 @@ void SharedOpenGLContextManager::startOpenGL()
 	sharedContext.attachTo(*this);
 }
 
-void SharedOpenGLContextManager::receiveAudio()
-{
-
-	if (initialised.get()) {
-
-		shouldProcessAudio.set(true);
-
-	}
-
-}
-
 void SharedOpenGLContextManager::parentSizeChanged()
 {
 	setBoundsRelative(0.0f, 0.0f, 1.0f, 1.0f);
@@ -80,11 +69,6 @@ void SharedOpenGLContextManager::renderOpenGL()
 {
 	if (!initialised.get()) { return; }
 
-	if (shouldProcessAudio.compareAndSetBool(false, true))
-	{
-		availableAudioCallback();
-	}
-
 	OpenGLHelpers::clear(Colours::aqua);
 
 	for (auto c : glComponents)
@@ -101,10 +85,7 @@ void SharedOpenGLContextManager::openGLContextClosing()
 
 	for (auto c : glComponents)
 	{
-		if (c->getProperties()["owned"])
-		{
-			c->reallocateGPUResources();
-		}
+		c->freeGPUResources();
 	}
 
 	free();

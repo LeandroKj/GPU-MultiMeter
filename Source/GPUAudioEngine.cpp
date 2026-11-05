@@ -3,14 +3,12 @@
 #include "ShaderPreprocessor.h"
 #include "ComputeShadersSource.h"
 
-bool OpenGLAudioProcessor::prepareToPlay(OpenGLContext& ctx)
+bool OpenGLAudioProcessor::prepareToPlay()
 {
-    if (!ctx.isActive())
+    if (!OpenGLContext::getCurrentContext())
     {
         return false;
     }
-
-    context = &ctx;
 
     shaders.clear();
     try

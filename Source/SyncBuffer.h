@@ -15,7 +15,8 @@ public:
 
 	void releaseResources();
 
-	const float* const* getNextBuffer();
+
+	void executeOnNextBuffer(OpenGLContext& contextToExecuteOn, std::function<void(const float* const*)> func);
 
 	double getSampleRate();
 
@@ -24,6 +25,7 @@ private:
 	SharedOpenGLContextManager* receiver = nullptr;
 
 	void publishBuffer(int channel);
+	const float* const* getNextBuffer();
 
 	AudioBuffer<float> syncBuffer[2];
 	AudioBuffer<float> memoryBuffer;

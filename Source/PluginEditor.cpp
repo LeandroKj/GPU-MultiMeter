@@ -106,26 +106,23 @@ void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::actionListenerCall
     }
     else if (message == "audioavailable")
     {
-        sharedContext.executeOnGLThread([this](OpenGLContext& ctx)
+        syncBuffer.executeOnNextBuffer(sharedContext, [this](const float* const* audioData)
             {
-                if (auto audioData = syncBuffer.getNextBuffer())
+                if (sharedMemory.fillSSBO(SSBOName::audio, 0, GPU_BUFFER_SIZE_BYTES, audioData[0])
+                    && sharedMemory.fillSSBO(SSBOName::audio, GPU_BUFFER_SIZE_BYTES, GPU_BUFFER_SIZE_BYTES, audioData[1]))
                 {
-                    if (sharedMemory.fillSSBO(SSBOName::audio, 0, GPU_BUFFER_SIZE_BYTES, audioData[0])
-                        && sharedMemory.fillSSBO(SSBOName::audio, GPU_BUFFER_SIZE_BYTES, GPU_BUFFER_SIZE_BYTES, audioData[1]))
-                    {
-                        //Servono dei controlli per capire se gli indici superano le capacità degli SSBO
+                    //Servono dei controlli per capire se gli indici superano le capacità degli SSBO
 
-                        //lr2ms
-                        //gpuAudioProcessor.lr2ms(0, 1);
+                    //lr2ms
+                    //gpuAudioProcessor.lr2ms(0, 1);
 
-                        //gpuAudioProcessor.fftComputer(0, 1, true);
-                        gpuAudioProcessor.bmsComputer(0, 3, 1, 2);
-                        gpuAudioProcessor.rmsComputer(0, 4, 0);
-                        //gpuAudioProcessor.highPassFilter(1, 2, 2);
-                        //gpuAudioProcessor.rmsComputer(2, 4, 1);
-                    }
+                    //gpuAudioProcessor.fftComputer(0, 1, true);
+                    gpuAudioProcessor.bmsComputer(0, 3, 1, 2);
+                    gpuAudioProcessor.rmsComputer(0, 4, 0);
+                    //gpuAudioProcessor.highPassFilter(1, 2, 2);
+                    //gpuAudioProcessor.rmsComputer(2, 4, 1);
                 }
-            }, false);
+        });
     }
 }
 

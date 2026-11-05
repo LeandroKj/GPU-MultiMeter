@@ -63,7 +63,6 @@ bool MultiMeterAudioProcessorEditor::MultiMeterMainComponent::prepare()
     {
         MessageManagerLock lk;
         syncBuffer.addActionListener(this);
-        syncBuffer.setReceiver(this);
     }
 
     updateSampleRate();
@@ -76,7 +75,6 @@ void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::free()
     {
         MessageManagerLock lk;
         syncBuffer.removeActionListener(this);
-        syncBuffer.setReceiver(nullptr);
     }
 
     gpuAudioProcessor.releaseResources();
@@ -106,33 +104,35 @@ void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::actionListenerCall
 
         updateSampleRate();
     }
+    else if (message == "audioavailable")
+    {
+        sharedContext.executeOnGLThread([this](OpenGLContext& ctx)
+            {
+                if (auto audioData = syncBuffer.getNextBuffer())
+                {
+                    if (sharedMemory.fillSSBO(SSBOName::audio, 0, GPU_BUFFER_SIZE_BYTES, audioData[0])
+                        && sharedMemory.fillSSBO(SSBOName::audio, GPU_BUFFER_SIZE_BYTES, GPU_BUFFER_SIZE_BYTES, audioData[1]))
+                    {
+                        //Servono dei controlli per capire se gli indici superano le capacità degli SSBO
+
+                        //lr2ms
+                        //gpuAudioProcessor.lr2ms(0, 1);
+
+                        //gpuAudioProcessor.fftComputer(0, 1, true);
+                        gpuAudioProcessor.bmsComputer(0, 3, 1, 2);
+                        gpuAudioProcessor.rmsComputer(0, 4, 0);
+                        //gpuAudioProcessor.highPassFilter(1, 2, 2);
+                        //gpuAudioProcessor.rmsComputer(2, 4, 1);
+                    }
+                }
+            }, false);
+    }
 }
 
 void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::updateSampleRate()
 {
     float audioFps = (float)(syncBuffer.getSampleRate() / (double)(GPU_BUFFER_SIZE));
     gpuAudioProcessor.setSmoothingAlpha(exp(-1.0f / (audioFps * RT)));
-}
-
-void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::availableAudioCallback()
-{
-    if (auto audioData = syncBuffer.getNextBuffer())
-    {
-        if (sharedMemory.fillSSBO(SSBOName::audio, 0, GPU_BUFFER_SIZE_BYTES, audioData[0])
-            && sharedMemory.fillSSBO(SSBOName::audio, GPU_BUFFER_SIZE_BYTES, GPU_BUFFER_SIZE_BYTES, audioData[1]))
-        {
-            //Servono dei controlli per capire se gli indici superano le capacità degli SSBO
-
-            //lr2ms
-            //gpuAudioProcessor.lr2ms(0, 1);
-
-            //gpuAudioProcessor.fftComputer(0, 1, true);
-            gpuAudioProcessor.bmsComputer(0, 3, 1, 2);
-            gpuAudioProcessor.rmsComputer(0, 4, 0);
-            //gpuAudioProcessor.highPassFilter(1, 2, 2);
-            //gpuAudioProcessor.rmsComputer(2, 4, 1);
-        }
-    }
 }
 
 

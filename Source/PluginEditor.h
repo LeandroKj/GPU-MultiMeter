@@ -43,8 +43,6 @@ private:
         //ActionListener
         void actionListenerCallback(const String& message) override;
 
-        void availableAudioCallback() override;
-
         //OpenGL resources
         OpenGLAudioProcessor gpuAudioProcessor;
         GPUMemory sharedMemory;

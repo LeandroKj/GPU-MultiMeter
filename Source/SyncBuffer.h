@@ -17,8 +17,6 @@ public:
 
 	const float* const* getNextBuffer();
 
-	void setReceiver(SharedOpenGLContextManager* rec);
-
 	double getSampleRate();
 
 private:

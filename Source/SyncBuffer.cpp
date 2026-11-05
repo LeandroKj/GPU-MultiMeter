@@ -98,11 +98,6 @@ const float* const* SyncBuffer::getNextBuffer()
     return nullptr;
 }
 
-void SyncBuffer::setReceiver(SharedOpenGLContextManager* rec)
-{
-    receiver = rec;
-}
-
 double SyncBuffer::getSampleRate()
 {
     return sampleRate;
@@ -118,8 +113,5 @@ void SyncBuffer::publishBuffer(int channel)
 
     wFrameCount++;
 
-    if (receiver)
-    {
-        receiver->receiveAudio();
-    }
+    sendActionMessage("audioavailable");
 }

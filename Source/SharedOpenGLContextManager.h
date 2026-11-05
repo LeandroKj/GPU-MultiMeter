@@ -17,14 +17,11 @@ public:
 
 	void startOpenGL();
 
-	void receiveAudio();
-
 protected:
 	SharedOpenGLContextManager(const OpenGLContext* additionalContext = nullptr, const GPUMemory* mem = nullptr);
 	virtual ~SharedOpenGLContextManager();
 
 	virtual bool prepare() { return true; }
-	virtual void availableAudioCallback() {};
 	virtual void free() {}
 
 	void shutdownBeforeDeleting();

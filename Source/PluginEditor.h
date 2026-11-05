@@ -2,7 +2,6 @@
 
 #include <JuceHeader.h>
 #include "SyncBuffer.h"
-#include "GLThread.h"
 #include "RDWindow.h"
 #include "SharedOpenGLContextManager.h"
 #include "GPUAudioEngine.h"

@@ -50,7 +50,7 @@ bool MultiMeterAudioProcessorEditor::MultiMeterMainComponent::prepare()
 {
     bool ok = true;
 
-    ok = ok && gpuAudioProcessor.prepareToPlay(*OpenGLContext::getCurrentContext());
+    ok = ok && gpuAudioProcessor.prepareToPlay();
 
     //SSBO=====================================
     ok = ok && sharedMemory.addSSBO(5, SSBOFormat::gpubuffer | SSBOFormat::stereo, SSBOName::audio);

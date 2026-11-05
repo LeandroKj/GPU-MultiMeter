@@ -23,8 +23,6 @@
         <FILE id="si2Wp9" name="RDWindow.h" compile="0" resource="0" file="Source/RDWindow.h"/>
         <FILE id="CDe5r9" name="ShaderPreprocessor.h" compile="0" resource="0"
               file="Source/ShaderPreprocessor.h"/>
-        <FILE id="jvzDlC" name="GLThread.cpp" compile="1" resource="0" file="Source/GLThread.cpp"/>
-        <FILE id="HMUjcY" name="GLThread.h" compile="0" resource="0" file="Source/GLThread.h"/>
         <FILE id="IqdB3p" name="RDSimulation.cpp" compile="1" resource="0"
               file="Source/RDSimulation.cpp"/>
         <FILE id="GjBCs4" name="RDSimulation.h" compile="0" resource="0" file="Source/RDSimulation.h"/>

@@ -37,6 +37,9 @@ MultiMeterAudioProcessorEditor::MultiMeterMainComponent::MultiMeterMainComponent
     addAndMakeVisible(rdControls);
     rdControls.addAndMakeVisible(showRDButton);
 
+    addAndMakeVisible(infoSection);
+    infoSection.addAndMakeVisible(fpsLabel);
+
     startOpenGL();
 }
 
@@ -63,6 +66,7 @@ bool MultiMeterAudioProcessorEditor::MultiMeterMainComponent::prepare()
     {
         MessageManagerLock lk;
         syncBuffer.addActionListener(this);
+        startTimer(500);
     }
 
     updateSampleRate();
@@ -75,6 +79,7 @@ void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::free()
     {
         MessageManagerLock lk;
         syncBuffer.removeActionListener(this);
+        stopTimer();
     }
 
     gpuAudioProcessor.releaseResources();
@@ -83,14 +88,18 @@ void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::free()
 
 void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::resized()
 {
-    rmsComponent.setBoundsRelative(0.8f, 0.0f, 0.2f, 0.8f);
-    fftDisplayer.setBoundsRelative(0.0f, 0.0f, 0.6f, 0.8f);
+    rmsComponent.setBoundsRelative(0.8f, 0.2f, 0.2f, 0.8f);
+    fftDisplayer.setBoundsRelative(0.2f, 0.2f, 0.6f, 0.8f);
 
-    rdControls.setBoundsRelative(0.6, 0.0f, 0.2f, 0.8f);
+    rdControls.setBoundsRelative(0.0f, 0.0f, 0.2f, 0.8f);
     showRDButton.setCentreRelative(0.5f, 0.5f);
     showRDButton.setSize(100, 30);
 
-    waveform.setBoundsRelative(0.0, 0.8f, 1.0f, 0.2f);
+    waveform.setBoundsRelative(0.2f, 0.0f, 0.8f, 0.2f);
+
+    infoSection.setBoundsRelative(0.0f, 0.0f, 0.2f, 0.2f);
+    fpsLabel.setCentreRelative(0.5f, 0.5f);
+    fpsLabel.setSize(100, 30);
 }
 
 void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::parentSizeChanged()
@@ -124,6 +133,11 @@ void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::actionListenerCall
                 }
         });
     }
+}
+
+void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::timerCallback()
+{
+    fpsLabel.setText("FPS: " + String(getGLFps(), 2), NotificationType::dontSendNotification);
 }
 
 void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::updateSampleRate()

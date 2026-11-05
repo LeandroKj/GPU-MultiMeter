@@ -30,6 +30,8 @@ protected:
 
 	virtual void paint(Graphics& g) override {};
 
+	double getGLFps() noexcept;
+
 private:
 	//OpenGLRenderer
 	void newOpenGLContextCreated()	override final;
@@ -42,6 +44,10 @@ private:
 
 	Atomic<bool> initialised = false;
 	Atomic<bool> shouldProcessAudio = false;
+
+	unsigned int frameCount = 0;
+	double fps = 1.0f;
+	unsigned int millicounter = Time::getMillisecondCounter();
 
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SharedOpenGLContextManager);
 };

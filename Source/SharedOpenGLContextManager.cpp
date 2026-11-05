@@ -41,6 +41,15 @@ void SharedOpenGLContextManager::shutdownBeforeDeleting()
 	sharedContext.detach();
 }
 
+double SharedOpenGLContextManager::getGLFps() noexcept
+{
+	unsigned int ms = Time::getMillisecondCounter();
+	fps = 1000.0 * (double)frameCount / (double)(ms - millicounter);
+	frameCount = 0;
+	millicounter = ms;
+	return fps;
+}
+
 void SharedOpenGLContextManager::newOpenGLContextCreated()
 {
 	if (sharedMemory)
@@ -75,6 +84,8 @@ void SharedOpenGLContextManager::renderOpenGL()
 	{
 		c->renderQuad();
 	}
+
+	frameCount++;
 
 }
 

@@ -22,6 +22,7 @@ private:
     class MultiMeterMainComponent
         : public SharedOpenGLContextManager
         , private ActionListener
+        , private Timer
     {
     public:
         MultiMeterMainComponent(SyncBuffer&);
@@ -43,6 +44,9 @@ private:
         //ActionListener
         void actionListenerCallback(const String& message) override;
 
+        //Timer
+        void timerCallback() override;
+
         //OpenGL resources
         OpenGLAudioProcessor gpuAudioProcessor;
         GPUMemory sharedMemory;
@@ -52,6 +56,9 @@ private:
         Component rdControls;
         TextButton showRDButton;
         SafePointer<RDWindow> rdWindow;
+
+        Component infoSection;
+        Label fpsLabel;
 
         void updateSampleRate();
 

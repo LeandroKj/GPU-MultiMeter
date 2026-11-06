@@ -5,17 +5,16 @@
 class SharedOpenGLContextManager;
 
 class SharedContextOpenGLComponent
-    : public Component
+    : public GroupComponent
 {
 public:
     SharedContextOpenGLComponent(const std::string& fragmentfilepath);
-    virtual ~SharedContextOpenGLComponent() {};
 
     void reallocateGPUResources();
     void renderQuad();
     void freeGPUResources();
 
-    void paint(Graphics& g) override;
+    void paintOverChildren(Graphics& g) override;
 
 protected:
     void drawNewFrame();

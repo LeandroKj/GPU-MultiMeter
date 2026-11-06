@@ -62,7 +62,10 @@ static void processLine(const std::string& line, std::stringstream& ss)
     }
     else if (word == "basecolor")
     {
-        ss << "uniform vec3 u_BaseColor = vec3(0, 173, 118) / vec3(255);" << std::endl;
+        String color =      String(BASECOLOR.getFloatRed())
+                    + "," + String(BASECOLOR.getFloatGreen()) 
+                    + "," + String(BASECOLOR.getFloatBlue());
+        ss << "uniform vec3 u_BaseColor = vec3(" << color << ");" << std::endl;
 
     }
     else if (word == "PI")

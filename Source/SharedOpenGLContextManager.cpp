@@ -78,7 +78,7 @@ void SharedOpenGLContextManager::renderOpenGL()
 {
 	if (!initialised.get()) { return; }
 
-	OpenGLHelpers::clear(Colours::aqua);
+	OpenGLHelpers::clear(BACKGROUNDCOLOR);
 
 	for (auto c : glComponents)
 	{

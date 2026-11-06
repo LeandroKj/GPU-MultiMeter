@@ -1,8 +1,6 @@
 #include "SharedContextOpenGLComponent.h"
 #include "ShaderPreprocessor.h"
 
-using namespace juce::gl;
-
 SharedContextOpenGLComponent::SharedContextOpenGLComponent(const std::string& fragmentfilepath)
     : code(ShaderPreprocessor::readAndParseShader(fragmentfilepath))
 {
@@ -49,17 +47,13 @@ void SharedContextOpenGLComponent::freeGPUResources()
     fragmentShader.reset();
 }
 
-void SharedContextOpenGLComponent::paint(Graphics& g)
+void SharedContextOpenGLComponent::paintOverChildren(Graphics& g)
 {
     if (!initialised.get())
     {
         g.fillAll(Colours::grey);
         g.setColour(Colours::black);
-        g.drawText("Errore di compilazione - " + getName(), getLocalBounds().toFloat(), Justification::centred);
-    }
-    else {
-        g.setColour(getLookAndFeel().findColour(juce::ResizableWindow::backgroundColourId));
-        g.drawRoundedRectangle(getLocalBounds().expanded(2, 2).toFloat(), 10.0f, 10);
+        g.drawText("Errore di compilazione shader - " + getName(), getLocalBounds().toFloat(), Justification::centred);
     }
 }
 
@@ -91,13 +85,13 @@ OpenGLShaderProgram* SharedContextOpenGLComponent::getShader() const
 
 void SharedContextOpenGLComponent::drawErrorPage()
 {
-    glBegin(GL_LINES);
-    glColor3f(1.0f, 0.0f, 0.0f);
-    glVertex2f(openGLViewPort.getX(), openGLViewPort.getBottom());
-    glVertex2f(openGLViewPort.getRight(), openGLViewPort.getY());
-    glVertex2f(openGLViewPort.getX(), openGLViewPort.getY());
-    glVertex2f(openGLViewPort.getRight(), openGLViewPort.getBottom());
-    glEnd();
+    gl::glBegin(gl::GL_LINES);
+    gl::glColor3f(1.0f, 0.0f, 0.0f);
+    gl::glVertex2f(openGLViewPort.getX(), openGLViewPort.getBottom());
+    gl::glVertex2f(openGLViewPort.getRight(), openGLViewPort.getY());
+    gl::glVertex2f(openGLViewPort.getX(), openGLViewPort.getY());
+    gl::glVertex2f(openGLViewPort.getRight(), openGLViewPort.getBottom());
+    gl::glEnd();
 }
 
 void SharedContextOpenGLComponent::resized()
@@ -122,10 +116,10 @@ void SharedContextOpenGLComponent::drawNewFrame()
         openGLViewPort *= Point<float>(1.0f, -1.0f);
     }
 
-    glBegin(GL_QUADS);
-    glTexCoord2f(0.0f, 0.0f); glVertex2f(openGLViewPort.getX(), openGLViewPort.getBottom());
-    glTexCoord2f(0.0f, 1.0f); glVertex2f(openGLViewPort.getX(), openGLViewPort.getY());
-    glTexCoord2f(1.0f, 1.0f); glVertex2f(openGLViewPort.getRight(), openGLViewPort.getY());
-    glTexCoord2f(1.0f, 0.0f); glVertex2f(openGLViewPort.getRight(), openGLViewPort.getBottom());
-    glEnd();
+    gl::glBegin(gl::GL_QUADS);
+    gl::glTexCoord2f(0.0f, 0.0f); gl::glVertex2f(openGLViewPort.getX(), openGLViewPort.getBottom());
+    gl::glTexCoord2f(0.0f, 1.0f); gl::glVertex2f(openGLViewPort.getX(), openGLViewPort.getY());
+    gl::glTexCoord2f(1.0f, 1.0f); gl::glVertex2f(openGLViewPort.getRight(), openGLViewPort.getY());
+    gl::glTexCoord2f(1.0f, 0.0f); gl::glVertex2f(openGLViewPort.getRight(), openGLViewPort.getBottom());
+    gl::glEnd();
 }

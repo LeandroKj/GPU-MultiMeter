@@ -29,6 +29,8 @@ private:
     virtual void render()       override;
     virtual void shutdown()     override;
 
+    void paint(Graphics&) override {};
+
     void timerCallback() override;
 
     RDSimulator rdSimulator;

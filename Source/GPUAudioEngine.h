@@ -34,7 +34,7 @@ public:
 
 private:
 
-    static enum GainApplierType : unsigned int
+    enum GainApplierType : unsigned int
     {
         simpleFloat =           1u << 0,
         feature =               1u << 1,
@@ -43,7 +43,7 @@ private:
         sumSecondSource =       1u << 4
     };
 
-    static enum DSPUnit
+    enum DSPUnit
     {
         partialPeakFinderUnit,
         gainApplierUnit,

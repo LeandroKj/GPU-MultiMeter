@@ -13,6 +13,7 @@ class MultiMeterAudioProcessorEditor
 {
 public:
     MultiMeterAudioProcessorEditor(MultiMeterAudioProcessor&);
+    ~MultiMeterAudioProcessorEditor();
 
     //==============================================================================
 
@@ -53,16 +54,33 @@ private:
 
         SyncBuffer& syncBuffer;
 
-        Component rdControls;
+        GroupComponent rdControls;
         TextButton showRDButton;
         SafePointer<RDWindow> rdWindow;
 
-        Component infoSection;
+        GroupComponent infoSection;
         Label fpsLabel;
 
         void updateSampleRate();
 
     };
+
+    class MultiMeterLookAndFeel
+        : public LookAndFeel_V4
+    {
+    public:
+
+        MultiMeterLookAndFeel();
+
+        void drawGroupComponentOutline(Graphics& g,
+            int	w,
+            int	h,
+            const String& text,
+            const Justification&,
+            GroupComponent&) override;
+    };
+
+    std::unique_ptr<MultiMeterLookAndFeel> lookandfeel;
 
     MultiMeterMainComponent mainComponent;
 

@@ -5,6 +5,7 @@
 #include "RDWindow.h"
 #include "SharedOpenGLContextManager.h"
 #include "GPUAudioEngine.h"
+#include "FFTComponent.h"
 
 //==============================================================================
 
@@ -48,17 +49,18 @@ private:
 
         //Groups
         MultiMeterGroupComponent dbMeters;
+            FFTGroup fftGroup;
+            SharedContextOpenGLComponent rmsComponent;
+
         MultiMeterGroupComponent waveGroup;
+            SharedContextOpenGLComponent waveform;
+
         MultiMeterGroupComponent rdControls;
             TextButton showRDButton;
             SafePointer<RDWindow> rdWindow;
+
         MultiMeterGroupComponent infoSection;
             Label fpsLabel;
-
-        //GL components
-        SharedContextOpenGLComponent rmsComponent;
-        SharedContextOpenGLComponent waveform;
-        SharedContextOpenGLComponent fftDisplayer;
 
         //ActionListener
         void actionListenerCallback(const String& message) override;
@@ -82,6 +84,12 @@ private:
     public:
 
         MultiMeterLookAndFeel();
+
+        void drawButtonBackground(Graphics& g,
+            Button& button,
+            const Colour& backgroundColour,
+            bool	shouldDrawButtonAsHighlighted,
+            bool	shouldDrawButtonAsDown);
 
     };
 

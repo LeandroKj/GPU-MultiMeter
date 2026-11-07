@@ -10,14 +10,16 @@ SharedContextOpenGLComponent::SharedContextOpenGLComponent(const std::string& fr
 
 void SharedContextOpenGLComponent::reallocateGPUResources()
 {
-
-    freeGPUResources();
-
-    if (fragmentShaderToUse = setShader(code))
+    if (auto context = OpenGLContext::getCurrentContext())
     {
-        fragmentShaderToUse->use();
-        initialised.set(initialise(*fragmentShaderToUse));
-        return;
+        freeGPUResources();
+
+        if (fragmentShaderToUse = setShader(code))
+        {
+            fragmentShaderToUse->use();
+            initialised.set(initialise(*fragmentShaderToUse));
+            return;
+        }
     }
 
     jassertfalse;
@@ -60,28 +62,31 @@ void SharedContextOpenGLComponent::setGlOwner(Component* owner)
 
 OpenGLShaderProgram* SharedContextOpenGLComponent::setShader(const String& source)
 {
-    if (auto context = OpenGLContext::getCurrentContext())
-    {
-        ownedFragmentShader.reset(new OpenGLShaderProgram(*context));
-        bool ok = true;
 
-        //Qui sarebbe meglio trovare un modo di avere l'oggetto vertex shader già caricato in memoria come Shader Object
-        //Per fare ciò bisognerebbe creare un wrapper apposta per le fragment shader senza usare quello di juce
-        ok = ok && ownedFragmentShader->addVertexShader(ShaderPreprocessor::getVertexSource());
-        ok = ok && ownedFragmentShader->addFragmentShader(source);
-        ok = ok && ownedFragmentShader->link();
+    ownedFragmentShader.reset(new OpenGLShaderProgram(*OpenGLContext::getCurrentContext()));
+    bool ok = true;
 
-        if (ok) {
-            return ownedFragmentShader.get();
-        }
+    //Qui sarebbe meglio trovare un modo di avere l'oggetto vertex shader già caricato in memoria come Shader Object
+    //Per fare ciò bisognerebbe creare un wrapper apposta per le fragment shader senza usare quello di juce
+    ok = ok && ownedFragmentShader->addVertexShader(ShaderPreprocessor::getVertexSource());
+    ok = ok && ownedFragmentShader->addFragmentShader(source);
+    ok = ok && ownedFragmentShader->link();
+
+    if (ok) {
+        return ownedFragmentShader.get();
     }
 
     return nullptr;
 }
 
-void SharedContextOpenGLComponent::setShader(OpenGLShaderProgram& shad)
+void SharedContextOpenGLComponent::setShader(OpenGLShaderProgram* shad)
 {
-    fragmentShaderToUse = &shad;
+    fragmentShaderToUse = shad;
+}
+
+void SharedContextOpenGLComponent::setDefaultShader()
+{
+    setShader(ownedFragmentShader.get());
 }
 
 void SharedContextOpenGLComponent::resized()
@@ -96,6 +101,8 @@ void SharedContextOpenGLComponent::moved()
 
 void SharedContextOpenGLComponent::drawNewFrame()
 {
+    if (!fragmentShaderToUse) { return; }
+
     fragmentShaderToUse->use();
 
     if (Component* parent = getParentComponent();

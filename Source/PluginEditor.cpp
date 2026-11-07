@@ -29,8 +29,19 @@ MultiMeterAudioProcessorEditor::MultiMeterMainComponent::MultiMeterMainComponent
     , waveform("Waveform.frag")
     , syncBuffer(buf)
     , showRDButton("Start RD sim")
-    , fftDisplayer("FFTDisplayer.frag")
+
 {
+    //Waveform
+    addAndMakeVisible(waveGroup);
+    waveGroup.addAndMakeVisible(waveform);
+
+    //Meters
+    addAndMakeVisible(dbMeters);
+    dbMeters.addAndMakeVisible(rmsComponent);
+    dbMeters.addAndMakeVisible(fftGroup);
+
+
+    //RD
     showRDButton.onClick = [this] {
 
         rdWindow.deleteAndZero();
@@ -38,16 +49,10 @@ MultiMeterAudioProcessorEditor::MultiMeterMainComponent::MultiMeterMainComponent
 
     };
 
-    addAndMakeVisible(waveGroup);
-    waveGroup.addAndMakeVisible(waveform);
-
-    addAndMakeVisible(dbMeters);
-    dbMeters.addAndMakeVisible(rmsComponent);
-    dbMeters.addAndMakeVisible(fftDisplayer);
-
     addAndMakeVisible(rdControls);
     rdControls.addAndMakeVisible(showRDButton);
 
+    //Info
     addAndMakeVisible(infoSection);
     infoSection.addAndMakeVisible(fpsLabel);
 
@@ -102,11 +107,11 @@ void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::resized()
 {
     dbMeters.setBoundsRelative(0.2f, 0.2f, 0.8f, 0.8f);
     rmsComponent.setBoundsRelative(0.75f, 0.0f, 0.25f, 1.0f);
-    fftDisplayer.setBoundsRelative(0.0f, 0.0f, 0.75f, 1.0f);
+    fftGroup.setBoundsRelative(0.0f, 0.0f, 0.75f, 1.0f);
 
     rdControls.setBoundsRelative(0.0f, 0.2f, 0.2f, 0.8f);
     showRDButton.setCentreRelative(0.5f, 0.5f);
-    showRDButton.setSize(100, 30);
+    showRDButton.setSize(130, 30);
 
     waveGroup.setBoundsRelative(0.2f, 0.0f, 0.8f, 0.2f);
     waveform.setBoundsRelative(0.0f, 0.0f, 1.0f, 1.0f);
@@ -165,7 +170,17 @@ MultiMeterAudioProcessorEditor::MultiMeterLookAndFeel::MultiMeterLookAndFeel()
     setColour(Label::ColourIds::textColourId, Colours::black);
     setColour(TextButton::ColourIds::textColourOnId, Colours::black);
     setColour(TextButton::ColourIds::textColourOffId, Colours::black);
-    setColour(TextButton::ColourIds::buttonColourId, BASECOLOR);
+    setColour(TextButton::ColourIds::buttonOnColourId, BASECOLOR);
+    setColour(TextButton::ColourIds::buttonColourId, BASECOLOR.brighter(0.5f));
+}
+
+void MultiMeterAudioProcessorEditor::MultiMeterLookAndFeel::drawButtonBackground(Graphics& g, Button& button, const Colour& backgroundColour, bool shouldDrawButtonAsHighlighted, bool shouldDrawButtonAsDown)
+{
+    g.setColour(findColour(button.getToggleState() ? TextButton::ColourIds::buttonOnColourId : TextButton::ColourIds::buttonColourId));
+    g.fillRoundedRectangle(button.getLocalBounds().toFloat(), 6.0f);
+
+    g.setColour(findColour(juce::ResizableWindow::backgroundColourId));
+    g.drawRoundedRectangle(button.getLocalBounds().toFloat(), 6.0f, 2.0f);
 }
 
 void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::MultiMeterGroupComponent::paintOverChildren(Graphics& g)

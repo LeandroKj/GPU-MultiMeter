@@ -24,7 +24,8 @@ protected:
     virtual void render() { drawNewFrame(); };
     virtual void shutdown() {};
 
-    void setShader(OpenGLShaderProgram& shad);
+    void setShader(OpenGLShaderProgram* shad);
+    void setDefaultShader();
 
 private:
     OpenGLShaderProgram* setShader(const String& source);

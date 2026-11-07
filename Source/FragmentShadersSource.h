@@ -158,6 +158,31 @@ namespace FragmentSource
 			}
 		)";
 
+
+	const std::string Spectrogram = R"(
+			#pragma buffersize
+			#pragma ssbo audio
+			#pragma basecolor
+
+			in vec2 st;
+
+			void main()
+			{
+				//uint x =  uint(floor(st.x * GPU_BUFFER_SIZE));
+				//uint ch = uint(st.y > 0.5);
+				//float value = buffers[0][ch][x];
+				//float placedOnScreen = (value * 0.25) + 0.25 + ch * 0.5;
+				//float intensity = abs(st.y - placedOnScreen);//smoothstep(placedOnScreen - 0.01, placedOnScreen, st.y) - smoothstep(placedOnScreen, 0.01 + placedOnScreen, st.y);
+
+				//if (intensity > 0.01) {discard;}
+
+				//gl_FragColor = vec4(u_BaseColor * (1 - abs(value)), 1.0);
+
+				gl_FragColor = vec4(st, 0.0, 1.0);
+
+			}
+		)";
+
 	const File fragmentShadersDirectory = File::getSpecialLocation(File::SpecialLocationType::userDocumentsDirectory).getChildFile("Lim").getChildFile("GPU Metering Shaders");
 
 	const std::map<const std::string, const std::string&> fragmentFilenames =
@@ -166,6 +191,7 @@ namespace FragmentSource
 		{ "Grid.frag",			Grid },
 		{ "Waveform.frag",		Waveform },
 		{ "Debug.frag",			Debug },
-		{ "FFTDisplayer.frag",	FFTDisplayer }
+		{ "FFTDisplayer.frag",	FFTDisplayer },
+		{ "Spectrogram.frag",	Spectrogram }
 	};
 }

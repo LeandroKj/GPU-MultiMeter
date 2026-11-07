@@ -38,6 +38,8 @@ private:
 	void renderOpenGL()				override final;
 	void openGLContextClosing()		override final;
 
+	void getGlComponents(Component& comp);
+
 	const GPUMemory* sharedMemory = nullptr;
 
 	Array<SharedContextOpenGLComponent*> glComponents;

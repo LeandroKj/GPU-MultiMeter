@@ -5,7 +5,7 @@
 class SharedOpenGLContextManager;
 
 class SharedContextOpenGLComponent
-    : public GroupComponent
+    : public Component
 {
 public:
     SharedContextOpenGLComponent(const std::string& fragmentfilepath);
@@ -14,7 +14,8 @@ public:
     void renderQuad();
     void freeGPUResources();
 
-    void paintOverChildren(Graphics& g) override;
+    void paint(Graphics& g) override;
+    void setGlOwner(Component* owner);
 
 protected:
     void drawNewFrame();
@@ -38,6 +39,7 @@ private:
 
     Rectangle<float> openGLViewPort;
     Atomic<bool> shouldUpdateViewPort = false;
+    Component* glOwner = nullptr;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SharedContextOpenGLComponent);
 

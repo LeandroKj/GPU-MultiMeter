@@ -38,9 +38,12 @@ MultiMeterAudioProcessorEditor::MultiMeterMainComponent::MultiMeterMainComponent
 
     };
 
-    addAndMakeVisible(rmsComponent);
-    addAndMakeVisible(waveform);
-    addAndMakeVisible(fftDisplayer);
+    addAndMakeVisible(waveGroup);
+    waveGroup.addAndMakeVisible(waveform);
+
+    addAndMakeVisible(dbMeters);
+    dbMeters.addAndMakeVisible(rmsComponent);
+    dbMeters.addAndMakeVisible(fftDisplayer);
 
     addAndMakeVisible(rdControls);
     rdControls.addAndMakeVisible(showRDButton);
@@ -97,14 +100,16 @@ void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::free()
 
 void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::resized()
 {
-    rmsComponent.setBoundsRelative(0.8f, 0.2f, 0.2f, 0.8f);
-    fftDisplayer.setBoundsRelative(0.2f, 0.2f, 0.6f, 0.8f);
+    dbMeters.setBoundsRelative(0.2f, 0.2f, 0.8f, 0.8f);
+    rmsComponent.setBoundsRelative(0.75f, 0.0f, 0.25f, 1.0f);
+    fftDisplayer.setBoundsRelative(0.0f, 0.0f, 0.75f, 1.0f);
 
     rdControls.setBoundsRelative(0.0f, 0.2f, 0.2f, 0.8f);
     showRDButton.setCentreRelative(0.5f, 0.5f);
     showRDButton.setSize(100, 30);
 
-    waveform.setBoundsRelative(0.2f, 0.0f, 0.8f, 0.2f);
+    waveGroup.setBoundsRelative(0.2f, 0.0f, 0.8f, 0.2f);
+    waveform.setBoundsRelative(0.0f, 0.0f, 1.0f, 1.0f);
 
     infoSection.setBoundsRelative(0.0f, 0.0f, 0.2f, 0.2f);
     fpsLabel.setCentreRelative(0.5f, 0.5f);
@@ -163,10 +168,8 @@ MultiMeterAudioProcessorEditor::MultiMeterLookAndFeel::MultiMeterLookAndFeel()
     setColour(TextButton::ColourIds::buttonColourId, BASECOLOR);
 }
 
-void MultiMeterAudioProcessorEditor::MultiMeterLookAndFeel::drawGroupComponentOutline(Graphics& g, int w, int h, const String& text, const Justification&, GroupComponent& comp)
+void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::MultiMeterGroupComponent::paintOverChildren(Graphics& g)
 {
     g.setColour(findColour(juce::ResizableWindow::backgroundColourId));
-    g.drawRoundedRectangle(comp.getLocalBounds().expanded(2, 2).toFloat(), 10.0f, 10);
+    g.drawRoundedRectangle(getLocalBounds().expanded(2, 2).toFloat(), 10.0f, 10);
 }
-
-

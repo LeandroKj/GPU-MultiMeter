@@ -43,7 +43,7 @@ void SharedContextOpenGLComponent::freeGPUResources()
     ownedFragmentShader.reset();
 }
 
-void SharedContextOpenGLComponent::paintOverChildren(Graphics& g)
+void SharedContextOpenGLComponent::paint(Graphics& g)
 {
     if (!initialised.get())
     {
@@ -51,6 +51,11 @@ void SharedContextOpenGLComponent::paintOverChildren(Graphics& g)
         g.setColour(Colours::black);
         g.drawText("Errore di compilazione shader - " + getName(), getLocalBounds().toFloat(), Justification::centred);
     }
+}
+
+void SharedContextOpenGLComponent::setGlOwner(Component* owner)
+{
+    glOwner = owner;
 }
 
 OpenGLShaderProgram* SharedContextOpenGLComponent::setShader(const String& source)
@@ -93,10 +98,11 @@ void SharedContextOpenGLComponent::drawNewFrame()
 {
     fragmentShaderToUse->use();
 
-    if (shouldUpdateViewPort.compareAndSetBool(false, true))
+    if (Component* parent = getParentComponent();
+        glOwner && shouldUpdateViewPort.compareAndSetBool(false, true))
     {
-        openGLViewPort = getBoundsInParent().toFloat() * 2.0f;
-        openGLViewPort /= Point<float>(getParentWidth(), getParentHeight());
+        openGLViewPort = glOwner->getLocalArea(parent, getBounds().toFloat()) * 2.0f;
+        openGLViewPort /= Point<float>(glOwner->getWidth(), glOwner->getHeight());
         openGLViewPort -= Point<float>(1.0f, 1.0f);
         openGLViewPort *= Point<float>(1.0f, -1.0f);
     }

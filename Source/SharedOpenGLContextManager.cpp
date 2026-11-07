@@ -60,15 +60,14 @@ void SharedOpenGLContextManager::newOpenGLContextCreated()
 	gl::glEnable(gl::GL_BLEND);
 	gl::glBlendFunc(gl::GL_SRC_ALPHA, gl::GL_ONE_MINUS_SRC_ALPHA);
 
-	//Components
+	//glComponents
 	glComponents.clear();
-	for (auto c : getChildren())
+	getGlComponents(*this);
+
+	for (auto glcomp : glComponents)
 	{
-		if (auto glcomp = dynamic_cast<SharedContextOpenGLComponent*>(c))
-		{
-			glComponents.add(glcomp);
-			glcomp->reallocateGPUResources();
-		}
+		glcomp->reallocateGPUResources();
+		glcomp->setGlOwner(this);
 	}
 
 	initialised.set(prepare());
@@ -101,4 +100,20 @@ void SharedOpenGLContextManager::openGLContextClosing()
 
 	free();
 
+}
+
+void SharedOpenGLContextManager::getGlComponents(Component& comp)
+{
+	if (auto glcomp = dynamic_cast<SharedContextOpenGLComponent*>(&comp))
+	{
+		glComponents.add(glcomp);
+	}
+
+	for (auto c : comp.getChildren())
+	{
+		if (c)
+		{
+			getGlComponents(*c);
+		}
+	}
 }

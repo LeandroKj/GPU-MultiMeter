@@ -37,6 +37,24 @@ private:
         bool prepare() override;
         void free() override;
 
+
+        //Il problema con l'utilizzo di un lookandfeel è che non esiste un "paintGroupOutlineOverChildren" da overridare
+        class MultiMeterGroupComponent
+            : public Component
+        {
+        public:
+            void paintOverChildren(Graphics& g);
+        };
+
+        //Groups
+        MultiMeterGroupComponent dbMeters;
+        MultiMeterGroupComponent waveGroup;
+        MultiMeterGroupComponent rdControls;
+            TextButton showRDButton;
+            SafePointer<RDWindow> rdWindow;
+        MultiMeterGroupComponent infoSection;
+            Label fpsLabel;
+
         //GL components
         SharedContextOpenGLComponent rmsComponent;
         SharedContextOpenGLComponent waveform;
@@ -54,13 +72,6 @@ private:
 
         SyncBuffer& syncBuffer;
 
-        GroupComponent rdControls;
-        TextButton showRDButton;
-        SafePointer<RDWindow> rdWindow;
-
-        GroupComponent infoSection;
-        Label fpsLabel;
-
         void updateSampleRate();
 
     };
@@ -72,12 +83,6 @@ private:
 
         MultiMeterLookAndFeel();
 
-        void drawGroupComponentOutline(Graphics& g,
-            int	w,
-            int	h,
-            const String& text,
-            const Justification&,
-            GroupComponent&) override;
     };
 
     std::unique_ptr<MultiMeterLookAndFeel> lookandfeel;

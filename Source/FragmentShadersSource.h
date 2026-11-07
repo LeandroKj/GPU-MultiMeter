@@ -141,11 +141,6 @@ namespace FragmentSource
 			#pragma ssbo audio
 			#pragma basecolor
 
-			float drawSample(float value, vec2 context)
-			{
-				return (smoothstep(value - 0.0001, value, context.y) - smoothstep(value, 0.0001 + value, context.y));
-			}
-
 			in vec2 st;
 
 			void main()

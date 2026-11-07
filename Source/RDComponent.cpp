@@ -22,7 +22,7 @@ bool RDComponent::initialise(OpenGLShaderProgram& shader)
     bool ok = true;
 
     //Grid
-    shader.setUniform("tex", 0);
+    shader.setUniform("gridData", 0);
     ok = ok && rdSimulator.initialize(GRID_WIDTH, GRID_HEIGHT);
 
     //Timer

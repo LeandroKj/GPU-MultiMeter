@@ -32,7 +32,7 @@ namespace FragmentSource
 	const std::string Grid = R"(
 			#pragma grid
 
-			uniform sampler3D tex;
+			uniform sampler3D gridData;
 
 			uniform uint u_PingPong;
 
@@ -40,7 +40,7 @@ namespace FragmentSource
 
 			void main()
 			{
-				vec4 chem = texture(tex, vec3(st, 0));
+				vec4 chem = texture(gridData, vec3(st, 0));
 
 				float color = chem.x / (chem.y + chem.x);
 

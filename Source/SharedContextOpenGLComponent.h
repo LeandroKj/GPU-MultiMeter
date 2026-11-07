@@ -23,17 +23,13 @@ protected:
     virtual void render() { drawNewFrame(); };
     virtual void shutdown() {};
 
-    OpenGLShaderProgram* getShader() const;
+    void setShader(OpenGLShaderProgram& shad);
 
 private:
     OpenGLShaderProgram* setShader(const String& source);
-    std::unique_ptr<OpenGLShaderProgram> fragmentShader = nullptr;
+    std::unique_ptr<OpenGLShaderProgram> ownedFragmentShader = nullptr;
+    OpenGLShaderProgram* fragmentShaderToUse;
     String code;
-
-    void drawErrorPage();
-
-    //float fps = 1.0f;
-    //uint32 lastSnap = 0;
 
     Atomic<bool> initialised = false;
 

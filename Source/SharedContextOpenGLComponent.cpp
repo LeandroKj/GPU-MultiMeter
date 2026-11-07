@@ -13,10 +13,10 @@ void SharedContextOpenGLComponent::reallocateGPUResources()
 
     freeGPUResources();
 
-    if (auto sh = setShader(code))
+    if (fragmentShaderToUse = setShader(code))
     {
-        sh->use();
-        initialised.set(initialise(*sh));
+        fragmentShaderToUse->use();
+        initialised.set(initialise(*fragmentShaderToUse));
         return;
     }
 
@@ -26,14 +26,10 @@ void SharedContextOpenGLComponent::reallocateGPUResources()
 
 void SharedContextOpenGLComponent::renderQuad()
 {
-    if (!initialised.get())
+    if (initialised.get())
     {
-        drawErrorPage();
-        return;
+        render();
     }
-
-    render();
-
 }
 
 void SharedContextOpenGLComponent::freeGPUResources()
@@ -44,7 +40,7 @@ void SharedContextOpenGLComponent::freeGPUResources()
     //Derived-specific
     shutdown();
 
-    fragmentShader.reset();
+    ownedFragmentShader.reset();
 }
 
 void SharedContextOpenGLComponent::paintOverChildren(Graphics& g)
@@ -61,37 +57,26 @@ OpenGLShaderProgram* SharedContextOpenGLComponent::setShader(const String& sourc
 {
     if (auto context = OpenGLContext::getCurrentContext())
     {
-        fragmentShader.reset(new OpenGLShaderProgram(*context));
+        ownedFragmentShader.reset(new OpenGLShaderProgram(*context));
         bool ok = true;
 
         //Qui sarebbe meglio trovare un modo di avere l'oggetto vertex shader già caricato in memoria come Shader Object
         //Per fare ciò bisognerebbe creare un wrapper apposta per le fragment shader senza usare quello di juce
-        ok = ok && fragmentShader->addVertexShader(ShaderPreprocessor::getVertexSource());
-        ok = ok && fragmentShader->addFragmentShader(source);
-        ok = ok && fragmentShader->link();
+        ok = ok && ownedFragmentShader->addVertexShader(ShaderPreprocessor::getVertexSource());
+        ok = ok && ownedFragmentShader->addFragmentShader(source);
+        ok = ok && ownedFragmentShader->link();
 
         if (ok) {
-            return fragmentShader.get();
+            return ownedFragmentShader.get();
         }
     }
 
     return nullptr;
 }
 
-OpenGLShaderProgram* SharedContextOpenGLComponent::getShader() const
+void SharedContextOpenGLComponent::setShader(OpenGLShaderProgram& shad)
 {
-    return fragmentShader.get();
-}
-
-void SharedContextOpenGLComponent::drawErrorPage()
-{
-    gl::glBegin(gl::GL_LINES);
-    gl::glColor3f(1.0f, 0.0f, 0.0f);
-    gl::glVertex2f(openGLViewPort.getX(), openGLViewPort.getBottom());
-    gl::glVertex2f(openGLViewPort.getRight(), openGLViewPort.getY());
-    gl::glVertex2f(openGLViewPort.getX(), openGLViewPort.getY());
-    gl::glVertex2f(openGLViewPort.getRight(), openGLViewPort.getBottom());
-    gl::glEnd();
+    fragmentShaderToUse = &shad;
 }
 
 void SharedContextOpenGLComponent::resized()
@@ -106,8 +91,8 @@ void SharedContextOpenGLComponent::moved()
 
 void SharedContextOpenGLComponent::drawNewFrame()
 {
-    fragmentShader->use();
-    
+    fragmentShaderToUse->use();
+
     if (shouldUpdateViewPort.compareAndSetBool(false, true))
     {
         openGLViewPort = getBoundsInParent().toFloat() * 2.0f;

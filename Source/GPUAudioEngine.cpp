@@ -13,15 +13,16 @@ bool OpenGLAudioProcessor::prepareToPlay()
     shaders.clear();
     try
     {
-        addUnit(partialPeakFinderUnit,          ComputeSource::PartialPeakFinder          );
-        addUnit(gainApplierUnit,                ComputeSource::GainApplier                );
-        addUnit(highPassFilterUnit,             ComputeSource::HighPassFilter             );
-        addUnit(butterfliesUnit,                ComputeSource::ButterfliesComputer        );
-        addUnit(fftPreparationUnit,             ComputeSource::FFTPreparation             );
-        addUnit(bmsComputerUnit,                ComputeSource::BMSComputer                );
-        addUnit(complexMagnitudeComputerUnit,   ComputeSource::ComplexMagnitudeComputer   );
-        addUnit(bufferSummerUnit,               ComputeSource::BufferSummerStep           );
-        addUnit(lr2msUnit,                      ComputeSource::MidSide                    );
+        addUnit(partialPeakFinderUnit,          ComputeSource::PartialPeakFinder            );
+        addUnit(gainApplierUnit,                ComputeSource::GainApplier                  );
+        addUnit(highPassFilterUnit,             ComputeSource::HighPassFilter               );
+        addUnit(butterfliesUnit,                ComputeSource::ButterfliesComputer          );
+        addUnit(fftPreparationUnit,             ComputeSource::FFTPreparation               );
+        addUnit(bmsComputerUnit,                ComputeSource::BMSComputer                  );
+        addUnit(complexMagnitudeComputerUnit,   ComputeSource::ComplexMagnitudeComputer     );
+        addUnit(bufferSummerUnit,               ComputeSource::BufferSummerStep             );
+        addUnit(lr2msUnit,                      ComputeSource::MidSide                      );
+        addUnit(bufferSmootherUnit,             ComputeSource::BufferSmoother               );
     }
     catch (...)
     {
@@ -184,6 +185,14 @@ void OpenGLAudioProcessor::bmsComputer(const unsigned int srcBufferIndex, const 
 
     computeComplexMagnitude(1, mixedMagnitudesBufferIndex, true, true);
 
+}
+
+void OpenGLAudioProcessor::bufferSmoother(const unsigned int srcBufferIndex, const unsigned int destBufferIndex)
+{
+    bind(bufferSmootherUnit);
+    setUniform("u_SrcBufferIndex", srcBufferIndex);
+    setUniform("u_DestBufferIndex", destBufferIndex);
+    compute(GPU_NUM_WORKGROUPS, 2);
 }
 
 void OpenGLAudioProcessor::setUniform(const std::string& name, float f0)

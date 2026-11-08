@@ -3,6 +3,7 @@
 #include <JuceHeader.h>
 
 #include "SharedContextOpenGLComponent.h"
+#include "ComputeShaderProgram.h"
 
 static class FFTComponent
     : public SharedContextOpenGLComponent
@@ -19,9 +20,12 @@ private:
     virtual void render()       override;
     virtual void shutdown()     override;
 
-    OpenGLTexture texture;
-    std::unique_ptr<OpenGLShaderProgram> spectrogamShader;
+    GLuint spectro;
+    std::unique_ptr<OpenGLShaderProgram> spectrogramShader;
+    std::unique_ptr<ComputeShaderProgram> spectrogramUpdater;
     unsigned int writeHead = 0;
+
+    Atomic<bool> spectrogramShown = false;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(FFTComponent);
 };

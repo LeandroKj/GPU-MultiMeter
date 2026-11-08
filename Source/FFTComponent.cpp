@@ -2,6 +2,7 @@
 
 #include "Utilities.h"
 #include "ShaderPreprocessor.h"
+#include "ComputeShadersSource.h"
 
 using namespace juce::gl;
 
@@ -54,39 +55,72 @@ void FFTComponent::setFFTView(bool shouldShowSpectrogram)
 {
 	if (shouldShowSpectrogram)
 	{
-		setShader(spectrogamShader.get());
+		setShader(spectrogramShader.get());
 	}
 	else {
 		setDefaultShader();
 	}
+
+	spectrogramShown.set(shouldShowSpectrogram);
 }
 
 bool FFTComponent::initialise(OpenGLShaderProgram&)
 {
-	texture.loadImage(Image(Image::PixelFormat::ARGB, GPU_BUFFER_SIZE, MAX_FFT_HISTORY_STORED_BUFFERS, true));
-	glMemoryBarrier(GL_ALL_BARRIER_BITS);
+	glCreateTextures(GL_TEXTURE_2D, 1, &spectro);
+	glTextureStorage2D(spectro, 1, GL_RGBA32F, GPU_BUFFER_SIZE, MAX_FFT_HISTORY_STORED_BUFFERS);
+	glTextureParameteri(spectro, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	glTextureParameteri(spectro, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	glTextureParameteri(spectro, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	glTextureParameteri(spectro, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
-	glBindImageTexture(1, texture.getTextureID(), 0, GL_TRUE, 0, GL_READ_WRITE, GL_RGBA32F);
-	glBindTextureUnit(1, texture.getTextureID());
+	glBindImageTexture(1, spectro, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA32F);
+	glBindTextureUnit(1, spectro);
 
 	bool ok = true;
-	spectrogamShader.reset(new OpenGLShaderProgram(*OpenGLContext::getCurrentContext()));
-	ok = ok && spectrogamShader->addVertexShader(ShaderPreprocessor::getVertexSource());
-	ok = ok && spectrogamShader->addFragmentShader(ShaderPreprocessor::readAndParseShader("Spectrogram.frag"));
-	ok = ok && spectrogamShader->link();
+	spectrogramShader.reset(new OpenGLShaderProgram(*OpenGLContext::getCurrentContext()));
+	ok = ok && spectrogramShader->addVertexShader(ShaderPreprocessor::getVertexSource());
+	ok = ok && spectrogramShader->addFragmentShader(ShaderPreprocessor::readAndParseShader("Spectrogram.frag"));
+	ok = ok && spectrogramShader->link();
 
-	spectrogamShader->setUniform("spectrodata", 1);
+	spectrogramShader->use();
+	spectrogramShader->setUniform("spectrodata", 1);
+
+	try
+	{
+		spectrogramUpdater = std::make_unique<ComputeShaderProgram>(ShaderPreprocessor::parseShader(ComputeSource::SpectrogramTextureUpdater));
+		spectrogramUpdater->bind();
+		spectrogramUpdater->setUniform1ui("u_MagnitudesBufferIndex", 1);
+		spectrogramUpdater->setUniform1ui("u_CorrAndSigmaBufferIndex", 2);
+	}
+	catch (...)
+	{
+		ok = false;
+	}
 
 	return ok;
 }
 
 void FFTComponent::render()
 {
+	if (spectrogramShown.get())
+	{
+		spectrogramShader->use();
+		spectrogramShader->setUniform("u_WriteHead", (int)writeHead);
+
+		spectrogramUpdater->bind();
+		spectrogramUpdater->setUniform1ui("u_WriteHead", writeHead);
+		spectrogramUpdater->dispatchComputation(GPU_NUM_WORKGROUPS, 1, 1);
+
+		writeHead = (writeHead + 1) % MAX_FFT_HISTORY_STORED_BUFFERS;
+
+	}
+
 	drawNewFrame();
 }
 
 void FFTComponent::shutdown()
 {
-	texture.release();
-	spectrogamShader.reset();
+	glDeleteTextures(1, &spectro);
+	spectrogramShader.reset();
+	spectrogramUpdater.reset();
 }

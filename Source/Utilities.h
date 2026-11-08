@@ -11,6 +11,7 @@ constexpr unsigned int GPU_BUFFER_SIZE = 1u << LOG2_GPU_BUFFER_SIZE;
 constexpr unsigned int GPU_BUFFER_SIZE_BYTES = sizeof(float) * GPU_BUFFER_SIZE;
 
 constexpr unsigned int GPU_WARP = 32u;
+constexpr unsigned int GPU_NUM_WORKGROUPS = GPU_BUFFER_SIZE / GPU_WARP;
 
 constexpr unsigned int GRID_WIDTH =		25 * 32u;
 constexpr unsigned int GRID_HEIGHT =	25 * 32u;

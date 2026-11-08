@@ -203,9 +203,6 @@ namespace ComputeSource
 			uniform uint u_CorrAndSigmaBufferIndex;
 			uniform uint u_MagnitudesBufferIndex;
 
-			uniform bool u_ShouldSmooth = true;
-			uniform float u_Alpha = 0.9;
-
 			void main()
 			{
 				uint i = gl_GlobalInvocationID.x;
@@ -224,14 +221,7 @@ namespace ComputeSource
 				//float sigma = float(length(fft[0]) / GPU_BUFFER_SIZE);
 				buffers[u_CorrAndSigmaBufferIndex][1][i] = sigma;//0.5 + (sigma / PI);
 
-				if (u_ShouldSmooth)
-				{
-					fftAuxBuffer[1][0][i] = max(fft[0] * cos(sigma) +  fft[1] * sin(sigma), fftAuxBuffer[1][0][i] * u_Alpha);
-				}
-				else
-				{
-					fftAuxBuffer[1][0][i] = fft[0] * cos(sigma) +  fft[1] * sin(sigma);
-				}
+				fftAuxBuffer[1][0][i] = fft[0] * cos(sigma) +  fft[1] * sin(sigma);
 
 				//fftAuxBuffer[1][0][i] = fft[0] * cos(sigma) +  fft[1] * sin(sigma);
 
@@ -264,6 +254,29 @@ namespace ComputeSource
 				{
 					buffers[u_DestBufferIndex][ch][i] = 1 + (20.0 * u_RecpDBFloor * log(2 * buffers[u_DestBufferIndex][ch][i] / float(GPU_BUFFER_SIZE)) / log(10.0));
 				}
+
+			}
+		)";
+
+
+	const std::string BufferSmoother =	R"(
+			#pragma buffersize
+			#pragma worksize GPU_WARP
+
+			#pragma ssbo audio write
+
+			uniform uint u_SrcBufferIndex;
+			uniform uint u_DestBufferIndex;
+			uniform float u_Alpha = 0.9;
+
+			void main()
+			{
+
+				//return;
+				uint i = gl_GlobalInvocationID.x;
+				uint ch = gl_GlobalInvocationID.y;
+				buffers[u_DestBufferIndex][ch][i] = max(buffers[u_SrcBufferIndex][ch][i], buffers[u_DestBufferIndex][ch][i] * u_Alpha);
+
 
 			}
 		)";
@@ -423,6 +436,31 @@ namespace ComputeSource
 
 				imageStore(grid, ivec3(coord , 0), chem);
 				imageStore(grid, ivec3(coord, 1), vec4(0.0));
+			}
+		)";
+
+
+	const std::string SpectrogramTextureUpdater = R"(
+			#pragma buffersize
+			#pragma worksize GPU_WARP
+			#pragma ssbo audio
+
+			layout(binding = 1, rgba32f) uniform image2D spectrogram;
+
+			uniform uint u_CorrAndSigmaBufferIndex;
+			uniform uint u_MagnitudesBufferIndex;
+			uniform uint u_WriteHead;
+
+			void main()
+			{
+				ivec2 coord = ivec2(gl_GlobalInvocationID.x, u_WriteHead);
+
+				imageStore(spectrogram, coord, vec4(
+														buffers[u_MagnitudesBufferIndex][0][coord.x]
+														, buffers[u_CorrAndSigmaBufferIndex][0][coord.x]
+														, buffers[u_CorrAndSigmaBufferIndex][1][coord.x]
+														, 1//0
+														));
 			}
 		)";
 }

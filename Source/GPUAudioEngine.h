@@ -4,8 +4,6 @@
 #include "Utilities.h"
 #include "ComputeShaderProgram.h"
 
-constexpr unsigned int GPU_NUM_WORKGROUPS = GPU_BUFFER_SIZE / GPU_WARP;
-
 class OpenGLAudioProcessor
 {
 public:
@@ -30,6 +28,7 @@ public:
     void rmsComputer(const unsigned int srcBufferIndex, const unsigned int auxBufferIndex, const unsigned int rmsIndex);
     void fftComputer(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, bool normalize = false);
     void bmsComputer(const unsigned int srcBufferIndex, const unsigned int separatedMagnitudesBufferIndex, const unsigned int mixedMagnitudesBufferIndex, const unsigned int corrAndSigmaBufferIndex);
+    void bufferSmoother(const unsigned int srcBufferIndex, const unsigned int destBufferIndex);
 
 
 private:
@@ -54,6 +53,7 @@ private:
         bufferSummerUnit,
         bmsComputerUnit,
         lr2msUnit,
+        bufferSmootherUnit,
         nullUnit
     };
 

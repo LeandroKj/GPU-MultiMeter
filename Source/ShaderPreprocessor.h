@@ -54,6 +54,10 @@ static void processLine(const std::string& line, std::stringstream& ss)
         ss << "#define GPU_BUFFER_SIZE " + String(GPU_BUFFER_SIZE) << std::endl;
         ss << "#define GPU_WARP " + String(GPU_WARP) << std::endl;
     }
+    else if (word == "ffthistory")
+    {
+        ss << "#define MAX_FFT_HISTORY_STORED_BUFFERS " + String(MAX_FFT_HISTORY_STORED_BUFFERS) << std::endl;
+    }
     else if (word == "grid")
     {
         ss << "#define W " + String(GRID_WIDTH) << std::endl;

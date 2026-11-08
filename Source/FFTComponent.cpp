@@ -67,11 +67,11 @@ void FFTComponent::setFFTView(bool shouldShowSpectrogram)
 bool FFTComponent::initialise(OpenGLShaderProgram&)
 {
 	glCreateTextures(GL_TEXTURE_2D, 1, &spectro);
-	glTextureStorage2D(spectro, 1, GL_RGBA32F, GPU_BUFFER_SIZE, MAX_FFT_HISTORY_STORED_BUFFERS);
+	glTextureStorage2D(spectro, 1, GL_RGBA32F, GPU_BUFFER_SIZE / 2, MAX_FFT_HISTORY_STORED_BUFFERS);
 	glTextureParameteri(spectro, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 	glTextureParameteri(spectro, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 	glTextureParameteri(spectro, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-	glTextureParameteri(spectro, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+	glTextureParameteri(spectro, GL_TEXTURE_WRAP_T, GL_REPEAT);
 
 	glBindImageTexture(1, spectro, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA32F);
 	glBindTextureUnit(1, spectro);
@@ -109,7 +109,7 @@ void FFTComponent::render()
 
 		spectrogramUpdater->bind();
 		spectrogramUpdater->setUniform1ui("u_WriteHead", writeHead);
-		spectrogramUpdater->dispatchComputation(GPU_NUM_WORKGROUPS, 1, 1);
+		spectrogramUpdater->dispatchComputation(GPU_NUM_WORKGROUPS / 2, 1, 1);
 
 		writeHead = (writeHead + 1) % MAX_FFT_HISTORY_STORED_BUFFERS;
 

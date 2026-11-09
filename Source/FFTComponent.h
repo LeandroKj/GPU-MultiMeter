@@ -42,8 +42,8 @@ public:
 
 private:
 
-    void buttonClicked(Button* butt) {};
-    void buttonStateChanged(Button* butt);
+    void buttonClicked(Button* butt) override {};
+    void buttonStateChanged(Button* butt) override;
 
     FFTComponent fftDisplayer;
 

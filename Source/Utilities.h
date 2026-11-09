@@ -42,9 +42,11 @@ Migliorie
 
 Problemi per miglioramenti futuri
     Slegarsi dal framework di juce per quanto riguarda OpenGL
-        perchè la gestione nativa della sincronizzazione tra message thread e glthread impedisce
-        il passaggio di audio alla VRAM quando il message thread è impegnato (ovvero per qualsiasi cosa tipo spostare l'editor,
-        ridimensionarlo, aprire una finestra, qualsiasi cosa).
+        1. Perchè la gestione nativa della sincronizzazione tra message thread e glthread impedisce
+            il passaggio di audio alla VRAM quando il message thread è impegnato (ovvero per qualsiasi cosa tipo spostare l'editor,
+            ridimensionarlo, aprire una finestra, qualsiasi cosa).
+        2. Perchè questo permetterebbe di avere un render loop che gira costantemente (potenzialmente centinaia di fps)
+            invece di limitarsi ai 60 fps forniti da juce. Questo permetterebbe di avere GPU_BUFFER_SIZE di 512 o addirittura 128 campioni (da rebufferare per la fft)
     Usare OpenCL o qualche altra API GPGPU per slegare il DSP dalla presenza di una finestra sullo schermo
 
 */

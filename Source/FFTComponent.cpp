@@ -105,7 +105,7 @@ void FFTComponent::render()
 	if (spectrogramShown.get())
 	{
 		spectrogramShader->use();
-		spectrogramShader->setUniform("u_WriteHead", (int)writeHead);
+		spectrogramShader->setUniform("u_NormalizedWriteHead", (float)writeHead * INV_MAX_FFT_HISTORY_STORED_BUFFERS);
 
 		spectrogramUpdater->bind();
 		spectrogramUpdater->setUniform1ui("u_WriteHead", writeHead);

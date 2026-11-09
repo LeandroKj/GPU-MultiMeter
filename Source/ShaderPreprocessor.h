@@ -75,6 +75,7 @@ static void processLine(const std::string& line, std::stringstream& ss)
     else if (word == "PI")
     {
         ss << "#define PI " << String(PI) << std::endl;
+        ss << "#define INV_PI " << String(1.0 / PI) << std::endl;
     }
     else if (word == "worksize")
     {

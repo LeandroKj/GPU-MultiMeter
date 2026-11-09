@@ -444,23 +444,36 @@ namespace ComputeSource
 			#pragma buffersize
 			#pragma worksize GPU_WARP
 			#pragma ssbo audio
+			#pragma PI
 
 			layout(binding = 1, rgba32f) uniform image2D spectrogram;
 
 			uniform uint u_CorrAndSigmaBufferIndex;
 			uniform uint u_MagnitudesBufferIndex;
 			uniform uint u_WriteHead;
+			uniform float u_Gamma = 1.0;
 
 			void main()
 			{
-				ivec2 coord = ivec2(gl_GlobalInvocationID.x, u_WriteHead);
+				uint i = gl_GlobalInvocationID.x;
+				ivec2 coord = ivec2(int(i), u_WriteHead);
+				
+				//Algoritmo hsv -> rgb da wikipedia
+				float h = 6.0 * (buffers[u_CorrAndSigmaBufferIndex][1][i] * INV_PI + 0.5);
+				float s = pow(abs(buffers[u_CorrAndSigmaBufferIndex][0][i]), u_Gamma);
+				float v = buffers[u_MagnitudesBufferIndex][0][i];
+				float c = s * v;
+				float x = c * (1 - abs(mod(h, 2) - 1));
 
-				imageStore(spectrogram, coord, vec4(
-														buffers[u_MagnitudesBufferIndex][0][coord.x]
-														, buffers[u_CorrAndSigmaBufferIndex][0][coord.x]
-														, buffers[u_CorrAndSigmaBufferIndex][1][coord.x]
-														, 1//0
-														));
+				vec3 rgb;
+				
+				rgb[(uint(h) + 2) % 3]			= 0;
+				rgb[uint((h + 1.0) * 0.5) % 3]	= c;
+				rgb[2 - (uint(h) + 1) % 3]		= x;
+				
+				rgb += v - c;
+
+				imageStore(spectrogram, coord, vec4(rgb, 1.0));
 			}
 		)";
 }

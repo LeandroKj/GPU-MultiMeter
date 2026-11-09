@@ -17,6 +17,7 @@ constexpr unsigned int GRID_WIDTH =		25 * 32u;
 constexpr unsigned int GRID_HEIGHT =	25 * 32u;
 
 constexpr unsigned int MAX_FFT_HISTORY_STORED_BUFFERS = 1u << 9u;
+constexpr float INV_MAX_FFT_HISTORY_STORED_BUFFERS = 1.0f / (float)MAX_FFT_HISTORY_STORED_BUFFERS;
 
 constexpr double PI = 3.141592653589793115997963468544185161590576171875;
 
@@ -28,7 +29,6 @@ const Colour BACKGROUNDCOLOR = Colours::aqua;
 
 /*
 Migliorie
-    Component doppio spettrogramma bms - fftdisplayer
     Parametri RD: f, k, velocità della reazione
     SMUTARE L'AUDIO DEL PLUGIN PROCESSOR
     Parametro RT
@@ -38,4 +38,13 @@ Migliorie
     Chiamare tutti i file con i nomi corretti e riorganizzare i file magari(?)
     Mettere const in tutte le funzioni che lo permettono
     Togliere tutti i commenti inutili
+    Implementare una risposta al cambio di sampling rate anche nelle fragment che usano normF
+
+Problemi per miglioramenti futuri
+    Slegarsi dal framework di juce per quanto riguarda OpenGL
+        perchè la gestione nativa della sincronizzazione tra message thread e glthread impedisce
+        il passaggio di audio alla VRAM quando il message thread è impegnato (ovvero per qualsiasi cosa tipo spostare l'editor,
+        ridimensionarlo, aprire una finestra, qualsiasi cosa).
+    Usare OpenCL o qualche altra API GPGPU per slegare il DSP dalla presenza di una finestra sullo schermo
+
 */

@@ -186,7 +186,7 @@ namespace ComputeSource
 				double signal = double(buffers[u_SrcBufferIndex][ch][i]);
 				double window =  0.5 * (1.0 - cos(2.0 * PI * float(i) / GPU_BUFFER_SIZE));
 				double windowed = signal * window;
-				fftAuxBuffer[0][ch][bitReverse(i)] = dvec2(signal, 0);
+				fftAuxBuffer[0][ch][bitReverse(i)] = dvec2(windowed, 0);
 			}
 
 		)";

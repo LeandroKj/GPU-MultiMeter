@@ -146,7 +146,7 @@ void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::actionListenerCall
 
                     //gpuAudioProcessor.fftComputer(0, 1, true);
                     gpuAudioProcessor.bmsComputer(0, 3, 1, 2);
-                    //gpuAudioProcessor.rmsComputer(0, 4, 0);
+                    gpuAudioProcessor.rmsComputer(0, 4, 0);
                     //gpuAudioProcessor.highPassFilter(1, 2, 2);
                     //gpuAudioProcessor.rmsComputer(2, 4, 1);
                 }

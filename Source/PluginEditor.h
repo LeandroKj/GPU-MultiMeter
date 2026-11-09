@@ -47,10 +47,28 @@ private:
             void paintOverChildren(Graphics& g);
         };
 
+        class DBTicks
+            : public Component
+        {
+        public:
+            void setCeiling(int ceil);
+            void setInterval(int inter);
+            void setFloor(int floor);
+
+            void paint(Graphics& g) override;
+
+        private:
+            float dBceiling = 6;
+            float dBinterval = 6;
+            float dBfloor = -90;
+            float range = 96;
+        };
+
         //Groups
         MultiMeterGroupComponent dbMeters;
             FFTGroup fftGroup;
             SharedContextOpenGLComponent rmsComponent;
+            DBTicks ticks;
 
         MultiMeterGroupComponent waveGroup;
             SharedContextOpenGLComponent waveform;

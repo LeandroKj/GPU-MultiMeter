@@ -239,7 +239,8 @@ namespace ComputeSource
 			uniform uint u_SrcBufferIndex;
 			uniform uint u_DestBufferIndex;
 			uniform bool u_NormalizedToDB;
-			uniform float u_RecpDBFloor =  1.0 / 60.0;
+			uniform float u_DBFloor;
+			uniform float u_DBCeil;
 
 			void main()
 			{
@@ -251,7 +252,7 @@ namespace ComputeSource
 	
 				if (u_NormalizedToDB)
 				{
-					buffers[u_DestBufferIndex][ch][i] = 1 + (20.0 * u_RecpDBFloor * log(2 * buffers[u_DestBufferIndex][ch][i] / float(GPU_BUFFER_SIZE)) / log(10.0));
+					buffers[u_DestBufferIndex][ch][i] = 1 + (20.0 * log(2 * buffers[u_DestBufferIndex][ch][i] / float(GPU_BUFFER_SIZE)) / log(10.0) - u_DBCeil) / (u_DBFloor + u_DBCeil);
 				}
 
 			}

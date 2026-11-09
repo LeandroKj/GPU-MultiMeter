@@ -39,6 +39,7 @@ MultiMeterAudioProcessorEditor::MultiMeterMainComponent::MultiMeterMainComponent
     addAndMakeVisible(dbMeters);
     dbMeters.addAndMakeVisible(rmsComponent);
     dbMeters.addAndMakeVisible(fftGroup);
+    dbMeters.addAndMakeVisible(ticks);
 
 
     //RD
@@ -108,6 +109,9 @@ void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::resized()
     dbMeters.setBoundsRelative(0.2f, 0.2f, 0.8f, 0.8f);
     rmsComponent.setBoundsRelative(0.75f, 0.0f, 0.25f, 1.0f);
     fftGroup.setBoundsRelative(0.0f, 0.0f, 0.75f, 1.0f);
+    ticks.setSize(30, ticks.getParentHeight());
+    ticks.setCentrePosition(fftGroup.getWidth(), ticks.getParentHeight() / 2);
+    ticks.setBounds(ticks.getBounds().withTrimmedTop(40));
 
     rdControls.setBoundsRelative(0.0f, 0.2f, 0.2f, 0.8f);
     showRDButton.setCentreRelative(0.5f, 0.5f);
@@ -171,7 +175,7 @@ MultiMeterAudioProcessorEditor::MultiMeterLookAndFeel::MultiMeterLookAndFeel()
     setColour(TextButton::ColourIds::textColourOnId, Colours::black);
     setColour(TextButton::ColourIds::textColourOffId, Colours::black);
     setColour(TextButton::ColourIds::buttonOnColourId, BASECOLOR);
-    setColour(TextButton::ColourIds::buttonColourId, BASECOLOR.brighter(0.5f));
+    setColour(TextButton::ColourIds::buttonColourId, BASECOLOR.brighter(0.7f));
 }
 
 void MultiMeterAudioProcessorEditor::MultiMeterLookAndFeel::drawButtonBackground(Graphics& g, Button& button, const Colour& backgroundColour, bool shouldDrawButtonAsHighlighted, bool shouldDrawButtonAsDown)
@@ -187,4 +191,43 @@ void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::MultiMeterGroupCom
 {
     g.setColour(findColour(juce::ResizableWindow::backgroundColourId));
     g.drawRoundedRectangle(getLocalBounds().expanded(2, 2).toFloat(), 10.0f, 10);
+}
+
+void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::DBTicks::setCeiling(int ceil)
+{
+    dBceiling = ceil;
+    range = dBceiling - dBfloor;
+}
+
+void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::DBTicks::setInterval(int interval)
+{
+    dBinterval = interval;
+}
+
+void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::DBTicks::setFloor(int floor)
+{
+    dBfloor = floor;
+    range = dBceiling - dBfloor;
+}
+
+void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::DBTicks::paint(Graphics & g)
+{
+    g.setColour(Colours::white);
+
+    RectangleList<float> rectList;
+
+    rectList.addWithoutMerging(Rectangle<float>(0, 0, 5, getHeight()).withCentre(getLocalBounds().getCentre().toFloat()));
+
+    Rectangle<float> line = Rectangle<float>(0, 0, getWidth(), 4);
+
+    Point<float> coord = Point<float>(getWidth() * 0.5f, 0.0f);
+
+    for (Rectangle<float> line(0.0f, 0.0f, getWidth(), 4);
+        line.getCentreY() < getHeight();
+        line.translate(0.0f, getHeight() * dBinterval / range))
+    {
+        rectList.addWithoutMerging(line);
+    }
+
+    g.fillRectList(rectList);
 }

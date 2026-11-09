@@ -214,16 +214,15 @@ namespace ComputeSource
 				vec2 magnitudes = vec2(buffers[u_MagnitudesBufferIndex][0][i], buffers[u_MagnitudesBufferIndex][1][i]);
 
 				float innerProduct = float(fft[0].x * fft[1].x + fft[0].y * fft[1].y);
-
+				
+				//correlation
 				buffers[u_CorrAndSigmaBufferIndex][0][i] = innerProduct / (magnitudes.x * magnitudes.y);
 
+				//sigma
 				float sigma = 0.5 * atan(2 * innerProduct , (pow(magnitudes.x,2) - pow(magnitudes.y,2)));
-				//float sigma = float(length(fft[0]) / GPU_BUFFER_SIZE);
-				buffers[u_CorrAndSigmaBufferIndex][1][i] = sigma;//0.5 + (sigma / PI);
+				buffers[u_CorrAndSigmaBufferIndex][1][i] = sigma;
 
 				fftAuxBuffer[1][0][i] = fft[0] * cos(sigma) +  fft[1] * sin(sigma);
-
-				//fftAuxBuffer[1][0][i] = fft[0] * cos(sigma) +  fft[1] * sin(sigma);
 
 			}
 

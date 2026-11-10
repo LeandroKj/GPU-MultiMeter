@@ -90,7 +90,7 @@ bool FFTComponent::initialise(OpenGLShaderProgram&)
 	{
 		spectrogramUpdater = std::make_unique<ComputeShaderProgram>(ShaderPreprocessor::parseShader(ComputeSource::SpectrogramTextureUpdater));
 		spectrogramUpdater->bind();
-		spectrogramUpdater->setUniform1ui("u_MagnitudesBufferIndex", 1);
+		spectrogramUpdater->setUniform1ui("u_MagnitudesBufferIndex", 4);
 		spectrogramUpdater->setUniform1ui("u_CorrAndSigmaBufferIndex", 2);
 	}
 	catch (...)

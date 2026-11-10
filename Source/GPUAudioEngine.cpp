@@ -23,6 +23,7 @@ bool OpenGLAudioProcessor::prepareToPlay()
         addUnit(bufferSummerUnit,               ComputeSource::BufferSummerStep             );
         addUnit(lr2msUnit,                      ComputeSource::MidSide                      );
         addUnit(bufferSmootherUnit,             ComputeSource::BufferSmoother               );
+        addUnit(dbNormaliserUnit,               ComputeSource::DBNormaliser                 );
     }
     catch (...)
     {
@@ -101,6 +102,14 @@ void OpenGLAudioProcessor::buffersMultiplier(const unsigned int src1BufferIndex,
     compute(GPU_NUM_WORKGROUPS, 2);
 }
 
+void OpenGLAudioProcessor::toNormalizedDB(const unsigned int srcBufferIndex, const unsigned int destBufferIndex)
+{
+    bind(dbNormaliserUnit);
+    setUniform("u_SrcBufferIndex", srcBufferIndex);
+    setUniform("u_DestBufferIndex", destBufferIndex);
+    compute(GPU_NUM_WORKGROUPS, 2);
+}
+
 void OpenGLAudioProcessor::magnitudeComputer(const unsigned int srcBufferIndex, const unsigned int auxBufferIndex, const unsigned int magnitudeIndex, const unsigned int inverseMagnitudeIndex)
 {
     gainApplier(srcBufferIndex, auxBufferIndex, 1.0f);
@@ -157,20 +166,19 @@ void OpenGLAudioProcessor::computeFFT(const unsigned int srcBufferIndex)
 
 }
 
-void OpenGLAudioProcessor::computeComplexMagnitude(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, bool mono, bool normalizedToDB)
+void OpenGLAudioProcessor::computeComplexMagnitude(const unsigned int srcFFTBufferIndex, const unsigned int destBufferIndex)
 {
     bind(complexMagnitudeComputerUnit);
-    setUniform("u_SrcBufferIndex", srcBufferIndex);
+    setUniform("u_SrcFFTBufferIndex", srcFFTBufferIndex);
     setUniform("u_DestBufferIndex", destBufferIndex);
-    setUniform("u_NormalizedToDB", (unsigned int)normalizedToDB);
-    compute(GPU_NUM_WORKGROUPS, mono ? 1 : 2);
+    compute(GPU_NUM_WORKGROUPS, 2);
 }
 
-void OpenGLAudioProcessor::fftComputer(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, bool normalize)
+void OpenGLAudioProcessor::fftComputer(const unsigned int srcBufferIndex, const unsigned int destBufferIndex)
 {
     computeFFT(srcBufferIndex);
 
-    computeComplexMagnitude(0, destBufferIndex, false, normalize);
+    computeComplexMagnitude(0, destBufferIndex);
 
 }
 
@@ -183,15 +191,16 @@ void OpenGLAudioProcessor::bmsComputer(const unsigned int srcBufferIndex, const 
     setUniform("u_MagnitudesBufferIndex", separatedMagnitudesBufferIndex);
     compute(GPU_NUM_WORKGROUPS);
 
-    computeComplexMagnitude(1, mixedMagnitudesBufferIndex, true, true);
+    computeComplexMagnitude(1, mixedMagnitudesBufferIndex);
 
 }
 
-void OpenGLAudioProcessor::bufferSmoother(const unsigned int srcBufferIndex, const unsigned int destBufferIndex)
+void OpenGLAudioProcessor::bufferSmoother(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, bool isAlreadyDB)
 {
     bind(bufferSmootherUnit);
     setUniform("u_SrcBufferIndex", srcBufferIndex);
     setUniform("u_DestBufferIndex", destBufferIndex);
+    setUniform("u_Linear", (unsigned int)isAlreadyDB);
     compute(GPU_NUM_WORKGROUPS, 2);
 }
 
@@ -249,6 +258,20 @@ ComputeShaderProgram* OpenGLAudioProcessor::getUnit(DSPUnit shaderName)
     return nullptr;
 }
 
+void OpenGLAudioProcessor::updateSmoothingValues()
+{
+    bind(dbNormaliserUnit);
+    setUniform("u_DBFloor", dbFloor);
+    setUniform("u_DBCeil", dbCeiling);
+
+    bind(bufferSummerUnit);
+    setUniform("u_Alpha", smoothingAlpha);
+
+    bind(bufferSmootherUnit);
+    setUniform("u_Alpha", smoothingAlpha);
+    setUniform("u_Delta", 20.0f * log10(smoothingAlpha) / (dbCeiling - dbFloor));
+}
+
 void OpenGLAudioProcessor::releaseResources()
 {
     //Deve stare all'inizio
@@ -259,8 +282,15 @@ void OpenGLAudioProcessor::releaseResources()
 
 void OpenGLAudioProcessor::setSmoothingAlpha(float alpha)
 {
-    bind(bufferSummerUnit);
-    setUniform("u_Alpha", alpha);
-    bind(bmsComputerUnit);
-    setUniform("u_Alpha", alpha);
+    smoothingAlpha = alpha;
+    updateSmoothingValues();
+}
+
+void OpenGLAudioProcessor::setDBRange(float floor, float ceiling)
+{
+    jassert(ceiling > floor);
+    dbCeiling = ceiling;
+    dbFloor = floor;
+    updateSmoothingValues();
+
 }

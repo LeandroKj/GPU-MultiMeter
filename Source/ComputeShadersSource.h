@@ -236,24 +236,15 @@ namespace ComputeSource
 			#pragma ssbo audio write
 			#pragma ssbo fftaux
 
-			uniform uint u_SrcBufferIndex;
+			uniform uint u_SrcFFTBufferIndex;
 			uniform uint u_DestBufferIndex;
-			uniform bool u_NormalizedToDB;
-			uniform float u_DBFloor;
-			uniform float u_DBCeil;
 
 			void main()
 			{
 
-				//return;
 				uint i = gl_GlobalInvocationID.x;
 				uint ch = gl_GlobalInvocationID.y;
-				buffers[u_DestBufferIndex][ch][i] = float(length(fftAuxBuffer[u_SrcBufferIndex][ch][i]));
-	
-				if (u_NormalizedToDB)
-				{
-					buffers[u_DestBufferIndex][ch][i] = 1 + (20.0 * log(2 * buffers[u_DestBufferIndex][ch][i] / float(GPU_BUFFER_SIZE)) / log(10.0) - u_DBCeil) / (u_DBFloor + u_DBCeil);
-				}
+				buffers[u_DestBufferIndex][ch][i] = float(length(fftAuxBuffer[u_SrcFFTBufferIndex][ch][i]));
 
 			}
 		)";
@@ -267,16 +258,45 @@ namespace ComputeSource
 
 			uniform uint u_SrcBufferIndex;
 			uniform uint u_DestBufferIndex;
+			uniform bool u_Linear = false;
 			uniform float u_Alpha = 0.9;
+			uniform float u_Delta = 0.001;
 
 			void main()
 			{
 
-				//return;
 				uint i = gl_GlobalInvocationID.x;
 				uint ch = gl_GlobalInvocationID.y;
-				buffers[u_DestBufferIndex][ch][i] = max(buffers[u_SrcBufferIndex][ch][i], buffers[u_DestBufferIndex][ch][i] * u_Alpha);
+				
+				float oldValue = u_Linear ? buffers[u_DestBufferIndex][ch][i] + u_Delta : buffers[u_DestBufferIndex][ch][i] * u_Alpha;
 
+				buffers[u_DestBufferIndex][ch][i] = max(buffers[u_SrcBufferIndex][ch][i], oldValue);
+
+
+			}
+		)";
+
+
+	const std::string DBNormaliser = R"(
+			#pragma buffersize
+			#pragma worksize GPU_WARP
+
+			#pragma ssbo audio write
+
+			uniform uint u_SrcBufferIndex;
+			uniform uint u_DestBufferIndex;
+
+			uniform float u_DBFloor;
+			uniform float u_DBCeil;
+
+			void main()
+			{
+
+				uint i = gl_GlobalInvocationID.x;
+				uint ch = gl_GlobalInvocationID.y;
+
+				float db = 20.0 * log(buffers[u_SrcBufferIndex][ch][i]  / float(GPU_BUFFER_SIZE)) / log(10.0);
+				buffers[u_DestBufferIndex][ch][i] = 1 + (db - u_DBCeil) / (u_DBCeil - u_DBFloor);
 
 			}
 		)";
@@ -366,6 +386,9 @@ namespace ComputeSource
 			uniform float u_TimeStep = 1.0;
 			uniform uint u_PingPong;
 
+			uniform uint u_CorrAndSigmaBufferIndex;
+			uniform uint u_MagnitudesBufferIndex;
+
 			uniform vec2 diffRates = vec2(1.0, 0.5) * .15;
 
 			uniform mat3 weights = mat3(
@@ -402,9 +425,9 @@ namespace ComputeSource
 				//uint bin = uint(float(GPU_BUFFER_SIZE) * 2 * length(stFromCenter));
 				uint bin = uint(clamp(float(GPU_BUFFER_SIZE) * pow(2, 4 + 2 * length(stFromCenter) * (14.29 - 4)) / 24000.0, 0, (GPU_BUFFER_SIZE / 2) - 1));
 
-				float sigma = float(abs(atan(stFromCenter.y, stFromCenter.x)  -  (PI - 2 * buffers[2][1][bin])) < 0.025);
+				float sigma = float(abs(atan(stFromCenter.y, stFromCenter.x)  -  (PI - 2 * buffers[u_CorrAndSigmaBufferIndex][1][bin])) < 0.025);
 
-				float fftMag = float(buffers[1][0][bin] > 0.5);
+				float fftMag = float(buffers[u_MagnitudesBufferIndex][0][bin] > 0.5);
 	
 				float draw = sigma * fftMag;
 
@@ -474,6 +497,7 @@ namespace ComputeSource
 				rgb += v - c;
 
 				imageStore(spectrogram, coord, vec4(rgb, 1.0));
+				//imageStore(spectrogram, coord, vec4(vec3(h / 6.0), 1.0));
 			}
 		)";
 }

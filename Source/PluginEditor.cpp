@@ -72,6 +72,7 @@ bool MultiMeterAudioProcessorEditor::MultiMeterMainComponent::prepare()
     bool ok = true;
 
     ok = ok && gpuAudioProcessor.prepareToPlay();
+    gpuAudioProcessor.setDBRange(-90.0f, 6.0f);
 
     //SSBO=====================================
     ok = ok && sharedMemory.addSSBO(10, SSBOFormat::gpubuffer | SSBOFormat::stereo, SSBOName::audio);
@@ -150,7 +151,9 @@ void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::actionListenerCall
 
                     //gpuAudioProcessor.fftComputer(0, 1, true);
                     gpuAudioProcessor.bmsComputer(0, 3, 1, 2);
-                    gpuAudioProcessor.rmsComputer(0, 4, 0);
+                    gpuAudioProcessor.toNormalizedDB(1, 4);
+                    gpuAudioProcessor.bufferSmoother(4, 5, true);
+                    gpuAudioProcessor.rmsComputer(0, 6, 0);
                     //gpuAudioProcessor.highPassFilter(1, 2, 2);
                     //gpuAudioProcessor.rmsComputer(2, 4, 1);
                 }

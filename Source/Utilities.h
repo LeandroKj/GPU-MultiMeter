@@ -29,6 +29,9 @@ const Colour BACKGROUNDCOLOR = Colours::aqua;
 
 /*
 Migliorie
+
+    COPIARE I FRAGMENT SHADER NEL FILE INTERNO PRIMA DI MANDARE A QUALCUNO I FILE!!!!!!!!!!!!!!!!!
+
     Parametri RD: f, k, velocità della reazione
     SMUTARE L'AUDIO DEL PLUGIN PROCESSOR
     Parametro RT

@@ -9,6 +9,10 @@ bool RDSimulator::initialize(unsigned int w, unsigned int h)
 	try
 	{
 		gridUpdater = std::make_unique<ComputeShaderProgram>(ShaderPreprocessor::parseShader(ComputeSource::GridUpdater));
+		gridUpdater->bind();
+		gridUpdater->setUniform1ui("u_MagnitudesBufferIndex", 4);
+		gridUpdater->setUniform1ui("u_CorrAndSigmaBufferIndex", 2);
+
 		gridInitializer = std::make_unique<ComputeShaderProgram>(ShaderPreprocessor::parseShader(ComputeSource::GridInitializer));
 		generateGrid(w, h);
 	}

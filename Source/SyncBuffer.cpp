@@ -104,7 +104,10 @@ void SyncBuffer::executeOnNextBuffer(OpenGLContext& contextToExecuteOn, std::fun
 
         if (auto ptr = getNextBuffer())
         {
-            func(ptr); 
+            if (ptr[0] && ptr[1])
+            {
+                func(ptr);
+            }
         }
 
     }, false);

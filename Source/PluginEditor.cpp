@@ -108,22 +108,22 @@ void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::free()
 void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::resized()
 {
     dbMeters.setBoundsRelative(0.2f, 0.2f, 0.8f, 0.8f);
-    rmsComponent.setBoundsRelative(0.75f, 0.0f, 0.25f, 1.0f);
-    fftGroup.setBoundsRelative(0.0f, 0.0f, 0.75f, 1.0f);
-    ticks.setSize(30, ticks.getParentHeight());
-    ticks.setCentrePosition(fftGroup.getWidth(), ticks.getParentHeight() / 2);
-    ticks.setBounds(ticks.getBounds().withTrimmedTop(40));
+        fftGroup.setBoundsRelative(0.0f, 0.0f, 0.725f, 1.0f);
+        ticks.setBoundsRelative(0.725f, 0.0f, 0.05f, 1.0f);
+        ticks.setBounds(ticks.getBounds().withTrimmedTop(45));
+        rmsComponent.setBoundsRelative(0.775f, 0.0f, 0.225f, 1.0f);
+        rmsComponent.setBounds(ticks.getBounds().withRight(rmsComponent.getParentWidth()).withLeft(ticks.getRight()));
 
     rdControls.setBoundsRelative(0.0f, 0.2f, 0.2f, 0.8f);
-    showRDButton.setCentreRelative(0.5f, 0.5f);
-    showRDButton.setSize(130, 30);
+        showRDButton.setCentreRelative(0.5f, 0.5f);
+        showRDButton.setSize(130, 30);
 
     waveGroup.setBoundsRelative(0.2f, 0.0f, 0.8f, 0.2f);
-    waveform.setBoundsRelative(0.0f, 0.0f, 1.0f, 1.0f);
+        waveform.setBoundsRelative(0.0f, 0.0f, 1.0f, 1.0f);
 
     infoSection.setBoundsRelative(0.0f, 0.0f, 0.2f, 0.2f);
-    fpsLabel.setCentreRelative(0.5f, 0.5f);
-    fpsLabel.setSize(100, 30);
+        fpsLabel.setCentreRelative(0.5f, 0.5f);
+        fpsLabel.setSize(100, 30);
 }
 
 void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::parentSizeChanged()
@@ -215,22 +215,25 @@ void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::DBTicks::setFloor(
 
 void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::DBTicks::paint(Graphics & g)
 {
-    g.setColour(Colours::white);
 
     RectangleList<float> rectList;
 
-    rectList.addWithoutMerging(Rectangle<float>(0, 0, 5, getHeight()).withCentre(getLocalBounds().getCentre().toFloat()));
+    rectList.addWithoutMerging(Rectangle<float>(3, 0, 5, getHeight()));//.withCentre(getLocalBounds().getCentre().toFloat()));
 
-    Rectangle<float> line = Rectangle<float>(0, 0, getWidth(), 4);
+    g.setColour(Colours::black);
 
-    Point<float> coord = Point<float>(getWidth() * 0.5f, 0.0f);
+    float relativeBaseLine = g.getCurrentFont().getAscent();
+    int dB = dBceiling;
 
-    for (Rectangle<float> line(0.0f, 0.0f, getWidth(), 4);
+    for (Rectangle<float> line(0.0f, 0.0f, getWidth(), 2);
         line.getCentreY() < getHeight();
         line.translate(0.0f, getHeight() * dBinterval / range))
     {
+        g.drawSingleLineText(String(dB), 10, line.getBottom() + relativeBaseLine, Justification::left);
+        dB -= dBinterval;
         rectList.addWithoutMerging(line);
     }
 
+    g.setColour(Colours::white);
     g.fillRectList(rectList);
 }

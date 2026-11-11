@@ -33,7 +33,7 @@ FFTGroup::~FFTGroup()
 void FFTGroup::resized()
 {
 	fftDisplayer.setBoundsRelative(0.0f, 0.0f, 1.0f, 1.0f);
-	fftDisplayer.setBounds(getLocalBounds().reduced(2).withTrimmedTop(40));
+	fftDisplayer.setBounds(getLocalBounds().reduced(2).withTrimmedTop(45));
 	simplefftButton.setTopLeftPosition(10, 10);
 	simplefftButton.setSize(120, 30);
 	spectrogramButton.setTopLeftPosition(130, 10);

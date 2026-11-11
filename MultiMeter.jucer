@@ -59,6 +59,7 @@
         <FILE id="XbSVcy" name="SyncBuffer.h" compile="0" resource="0" file="Source/SyncBuffer.h"/>
       </GROUP>
     </GROUP>
+    <FILE id="kYU4iD" name="TODO.txt" compile="1" resource="0" file="Source/TODO.txt"/>
   </MAINGROUP>
   <MODULES>
     <MODULE id="juce_audio_basics" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>

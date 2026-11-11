@@ -26,30 +26,3 @@ constexpr float RT = 0.25f;
 
 const Colour BASECOLOR = Colour::fromRGBA(0, 173, 118, 255);
 const Colour BACKGROUNDCOLOR = Colours::aqua;
-
-/*
-Migliorie
-
-    COPIARE I FRAGMENT SHADER NEL FILE INTERNO PRIMA DI MANDARE A QUALCUNO I FILE!!!!!!!!!!!!!!!!!
-
-    Parametri RD: f, k, velocità della reazione
-    SMUTARE L'AUDIO DEL PLUGIN PROCESSOR
-    Parametro RT
-    Fare ordine su quali buffer index sono cosa con delle macro in modo da non fare confusione su quale buffer contiene quale stadio
-    Applicare una curva di ponderazione all'fft in modo che rappresenti meglio la percezione umana
-    Controllare che JUCE_NON_COPYABLE_WITH_LEAK_DETECTOR sia ovunque
-    Chiamare tutti i file con i nomi corretti e riorganizzare i file magari(?)
-    Mettere const in tutte le funzioni che lo permettono
-    Togliere tutti i commenti inutili
-    Implementare una risposta al cambio di sampling rate anche nelle fragment che usano normF
-
-Problemi per miglioramenti futuri
-    Slegarsi dal framework di juce per quanto riguarda OpenGL
-        1. Perchè la gestione nativa della sincronizzazione tra message thread e glthread impedisce
-            il passaggio di audio alla VRAM quando il message thread è impegnato (ovvero per qualsiasi cosa tipo spostare l'editor,
-            ridimensionarlo, aprire una finestra, qualsiasi cosa).
-        2. Perchè questo permetterebbe di avere un render loop che gira costantemente (potenzialmente centinaia di fps)
-            invece di limitarsi ai 60 fps forniti da juce. Questo permetterebbe di avere GPU_BUFFER_SIZE di 512 o addirittura 128 campioni (da rebufferare per la fft)
-    Usare OpenCL o qualche altra API GPGPU per slegare il DSP dalla presenza di una finestra sullo schermo
-
-*/

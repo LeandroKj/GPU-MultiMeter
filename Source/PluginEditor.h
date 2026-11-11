@@ -51,17 +51,15 @@ private:
             : public Component
         {
         public:
-            void setCeiling(int ceil);
-            void setInterval(int inter);
-            void setFloor(int floor);
+
+            void setRange(int ceil, int interval, int floor);
 
             void paint(Graphics& g) override;
 
         private:
-            float dBceiling = 6;
-            float dBinterval = 6;
-            float dBfloor = -90;
-            float range = 96;
+            int dBceiling = 6;
+            int dBinterval = 6;
+            float range = 100;
         };
 
         //Groups

@@ -73,6 +73,7 @@ bool MultiMeterAudioProcessorEditor::MultiMeterMainComponent::prepare()
 
     ok = ok && gpuAudioProcessor.prepareToPlay();
     gpuAudioProcessor.setDBRange(-90.0f, 6.0f);
+    ticks.setRange(6, 6, -90);
 
     //SSBO=====================================
     ok = ok && sharedMemory.addSSBO(10, SSBOFormat::gpubuffer | SSBOFormat::stereo, SSBOName::audio);
@@ -115,8 +116,8 @@ void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::resized()
         rmsComponent.setBounds(ticks.getBounds().withRight(rmsComponent.getParentWidth()).withLeft(ticks.getRight()));
 
     rdControls.setBoundsRelative(0.0f, 0.2f, 0.2f, 0.8f);
-        showRDButton.setCentreRelative(0.5f, 0.5f);
         showRDButton.setSize(130, 30);
+        showRDButton.setCentreRelative(0.5f, 0.5f);
 
     waveGroup.setBoundsRelative(0.2f, 0.0f, 0.8f, 0.2f);
         waveform.setBoundsRelative(0.0f, 0.0f, 1.0f, 1.0f);
@@ -196,38 +197,38 @@ void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::MultiMeterGroupCom
     g.drawRoundedRectangle(getLocalBounds().expanded(2, 2).toFloat(), 10.0f, 10);
 }
 
-void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::DBTicks::setCeiling(int ceil)
+void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::DBTicks::setRange(int ceil, int interval, int floor)
 {
     dBceiling = ceil;
-    range = dBceiling - dBfloor;
-}
-
-void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::DBTicks::setInterval(int interval)
-{
+    range = dBceiling - floor;
     dBinterval = interval;
-}
 
-void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::DBTicks::setFloor(int floor)
-{
-    dBfloor = floor;
-    range = dBceiling - dBfloor;
 }
 
 void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::DBTicks::paint(Graphics & g)
 {
+    g.setFont(9.0f);
+    float relativeBaseLine = g.getCurrentFont().getAscent();
 
     RectangleList<float> rectList;
 
-    rectList.addWithoutMerging(Rectangle<float>(3, 0, 5, getHeight()));//.withCentre(getLocalBounds().getCentre().toFloat()));
+    //Linea verticale
+    rectList.addWithoutMerging(Rectangle<float>(3, 0, 5, getHeight()));
+
+    //Tacca speciale del ceiling
+    rectList.addWithoutMerging(Rectangle<float>(0.0f, 0.0f, getWidth(), 2));
+    g.drawSingleLineText(String(dBceiling), 10, 2 + relativeBaseLine, Justification::left);
 
     g.setColour(Colours::black);
 
-    float relativeBaseLine = g.getCurrentFont().getAscent();
-    int dB = dBceiling;
+    int overshoot = dBceiling % dBinterval;
+    int dB = dBceiling - overshoot;
+    float onedBHeight = (float)getHeight() / range;
+    float ticksDistance = dBinterval * onedBHeight;
 
-    for (Rectangle<float> line(0.0f, 0.0f, getWidth(), 2);
+    for (Rectangle<float> line(0.0f, overshoot * onedBHeight, getWidth(), 2);
         line.getCentreY() < getHeight();
-        line.translate(0.0f, getHeight() * dBinterval / range))
+        line.translate(0.0f, ticksDistance))
     {
         g.drawSingleLineText(String(dB), 10, line.getBottom() + relativeBaseLine, Justification::left);
         dB -= dBinterval;

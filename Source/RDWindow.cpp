@@ -34,8 +34,7 @@ RDWindow::RDWindow(GPUContext gpu)
 	content.addAndMakeVisible(contextOwner);
 
 	setResizable(true, true);
-
-	setSize(800, 800);
+	setBounds(Desktop::getInstance().getDisplays().getMainDisplay().userArea * 0.4f);
 
 	setVisible(true);
 

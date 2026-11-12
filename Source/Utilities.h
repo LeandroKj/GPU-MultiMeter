@@ -22,7 +22,6 @@ constexpr float INV_MAX_FFT_HISTORY_STORED_BUFFERS = 1.0f / (float)MAX_FFT_HISTO
 constexpr double PI = 3.141592653589793115997963468544185161590576171875;
 
 constexpr float FPS = 60.0f;
-constexpr float RT = 0.25f;
 
 const Colour BASECOLOR = Colour::fromRGBA(0, 173, 118, 255);
 const Colour BACKGROUNDCOLOR = Colours::aqua;

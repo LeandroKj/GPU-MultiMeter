@@ -2,9 +2,9 @@
 #include "PluginEditor.h"
 
 //==============================================================================
-MultiMeterAudioProcessorEditor::MultiMeterAudioProcessorEditor(MultiMeterAudioProcessor& p)
+MultiMeterAudioProcessorEditor::MultiMeterAudioProcessorEditor(MultiMeterAudioProcessor& p, AudioProcessorValueTreeState& apvts)
     : AudioProcessorEditor(&p)
-    , mainComponent(p.getSyncBuffer())
+    , mainComponent(p.getSyncBuffer(), apvts)
 {
 
     static_assert(GPU_BUFFER_SIZE >= 128
@@ -24,13 +24,15 @@ MultiMeterAudioProcessorEditor::~MultiMeterAudioProcessorEditor()
     mainComponent.setLookAndFeel(nullptr);
 }
 
-MultiMeterAudioProcessorEditor::MultiMeterMainComponent::MultiMeterMainComponent(SyncBuffer& buf)
+MultiMeterAudioProcessorEditor::MultiMeterMainComponent::MultiMeterMainComponent(SyncBuffer& buf, AudioProcessorValueTreeState& apvts)
     : rmsComponent("RMS.frag")
     , waveform("Waveform.frag")
     , syncBuffer(buf)
     , showRDButton("Start RD sim")
-
+    , valueTree(apvts)
 {
+    Parameters::addListenerToAllParameters(valueTree, this);
+
     //Waveform
     addAndMakeVisible(waveGroup);
     waveGroup.addAndMakeVisible(waveform);
@@ -40,7 +42,11 @@ MultiMeterAudioProcessorEditor::MultiMeterMainComponent::MultiMeterMainComponent
     dbMeters.addAndMakeVisible(rmsComponent);
     dbMeters.addAndMakeVisible(fftGroup);
     dbMeters.addAndMakeVisible(ticks);
-
+        ticks.setRange(6, 6, -90);
+    dbMeters.addAndMakeVisible(RTSlider);
+        RTSlider.setTextBoxStyle(Slider::TextEntryBoxPosition::NoTextBox, true, 0, 0);
+        rtAttachment.reset(new SliderAttachment(valueTree, "RT", RTSlider));
+        RTSlider.setSliderStyle(Slider::SliderStyle::RotaryHorizontalVerticalDrag);
 
     //RD
     showRDButton.onClick = [this] {
@@ -73,7 +79,6 @@ bool MultiMeterAudioProcessorEditor::MultiMeterMainComponent::prepare()
 
     ok = ok && gpuAudioProcessor.prepareToPlay();
     gpuAudioProcessor.setDBRange(-90.0f, 6.0f);
-    ticks.setRange(6, 6, -90);
 
     //SSBO=====================================
     ok = ok && sharedMemory.addSSBO(10, SSBOFormat::gpubuffer | SSBOFormat::stereo, SSBOName::audio);
@@ -114,6 +119,8 @@ void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::resized()
         ticks.setBounds(ticks.getBounds().withTrimmedTop(45));
         rmsComponent.setBoundsRelative(0.775f, 0.0f, 0.225f, 1.0f);
         rmsComponent.setBounds(ticks.getBounds().withRight(rmsComponent.getParentWidth()).withLeft(ticks.getRight()));
+        RTSlider.setSize(50, 50);
+        RTSlider.setCentrePosition(ticks.getBounds().getCentre().withY(20));
 
     rdControls.setBoundsRelative(0.0f, 0.2f, 0.2f, 0.8f);
         showRDButton.setSize(130, 30);
@@ -169,8 +176,20 @@ void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::timerCallback()
 
 void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::updateSampleRate()
 {
-    float audioFps = (float)(syncBuffer.getSampleRate() / (double)(GPU_BUFFER_SIZE));
-    gpuAudioProcessor.setSmoothingAlpha(exp(-1.0f / (audioFps * RT)));
+    float alpha = exp(-1.0f / ((float)(syncBuffer.getSampleRate() / (double)(GPU_BUFFER_SIZE)) * releaseTime));
+
+    sharedContext.executeOnGLThread([this, alpha](OpenGLContext&) {
+        gpuAudioProcessor.setSmoothingAlpha(alpha);
+    }, false);
+}
+
+void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::parameterChanged(const String& paramID, float newValue)
+{
+    if (paramID == "RT")
+    {
+        releaseTime = newValue;
+        updateSampleRate();
+    }
 }
 
 MultiMeterAudioProcessorEditor::MultiMeterLookAndFeel::MultiMeterLookAndFeel()

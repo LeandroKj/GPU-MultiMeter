@@ -7,8 +7,6 @@
 MultiMeterAudioProcessor::MultiMeterAudioProcessor()
     : parameters(*this, nullptr, "MultiMeter", Parameters::createrParameterLayout())
 {
-    Parameters::addListenerToAllParameters(parameters, this);
-
 }
 
 MultiMeterAudioProcessor::~MultiMeterAudioProcessor()
@@ -109,7 +107,7 @@ bool MultiMeterAudioProcessor::hasEditor() const
 
 juce::AudioProcessorEditor* MultiMeterAudioProcessor::createEditor()
 {
-    return new MultiMeterAudioProcessorEditor(*this);
+    return new MultiMeterAudioProcessorEditor(*this, parameters);
 }
 
 //==============================================================================
@@ -134,13 +132,6 @@ SyncBuffer& MultiMeterAudioProcessor::getSyncBuffer()
 }
 
 //===================================================================================
-
-void MultiMeterAudioProcessor::parameterChanged(const String& paramID, float newValue)
-{
-
-}
-
-//==============================================================================
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
 

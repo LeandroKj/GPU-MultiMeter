@@ -9,11 +9,13 @@
 
 //==============================================================================
 
+typedef AudioProcessorValueTreeState::SliderAttachment SliderAttachment;
+
 class MultiMeterAudioProcessorEditor
     : public juce::AudioProcessorEditor
 {
 public:
-    MultiMeterAudioProcessorEditor(MultiMeterAudioProcessor&);
+    MultiMeterAudioProcessorEditor(MultiMeterAudioProcessor&, AudioProcessorValueTreeState&);
     ~MultiMeterAudioProcessorEditor();
 
     //==============================================================================
@@ -25,9 +27,10 @@ private:
         : public SharedOpenGLContextManager
         , private ActionListener
         , private Timer
+        , public AudioProcessorValueTreeState::Listener
     {
     public:
-        MultiMeterMainComponent(SyncBuffer&);
+        MultiMeterMainComponent(SyncBuffer&, AudioProcessorValueTreeState&);
         ~MultiMeterMainComponent();
 
         void resized() override;
@@ -91,6 +94,14 @@ private:
         SyncBuffer& syncBuffer;
 
         void updateSampleRate();
+
+        AudioProcessorValueTreeState& valueTree;
+
+        float releaseTime = Parameters::defaultRT;
+
+        Slider RTSlider;
+        std::unique_ptr<SliderAttachment> rtAttachment;
+        void parameterChanged(const String& paramID, float newValue) override;
 
     };
 

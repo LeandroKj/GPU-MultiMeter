@@ -3,9 +3,9 @@
 
 namespace Parameters
 {
-    //Names
-    
-    //Defaults
+    static const String nameRT = "RT";
+
+    static const float defaultRT = 0.25f;
 
     static AudioProcessorValueTreeState::ParameterLayout createrParameterLayout()
     {
@@ -13,7 +13,7 @@ namespace Parameters
 
         int id = 1;
 
-        //Parameters
+        params.push_back(std::make_unique<AudioParameterFloat>(ParameterID(nameRT, id++), "Release Time (s)", 0.1f, 0.7f, defaultRT));
 
         return {params.begin(), params.end()};
 

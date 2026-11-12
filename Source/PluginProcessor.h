@@ -7,7 +7,8 @@
 #include "RDWindow.h"
 
 //==============================================================================
-class MultiMeterAudioProcessor  : public juce::AudioProcessor, public AudioProcessorValueTreeState::Listener
+class MultiMeterAudioProcessor
+    : public juce::AudioProcessor
 {
 public:
     //==============================================================================
@@ -54,8 +55,6 @@ public:
 private:
 
     AudioProcessorValueTreeState parameters;
-
-    void parameterChanged(const String& paramID, float newValue) override;
 
     SyncBuffer syncBuffer;
 

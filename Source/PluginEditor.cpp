@@ -155,13 +155,16 @@ void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::actionListenerCall
                     //Servono dei controlli per capire se gli indici superano le capacità degli SSBO
 
                     //lr2ms
-                    //gpuAudioProcessor.lr2ms(0, 1);
 
-                    //gpuAudioProcessor.fftComputer(0, 1, true);
+                    //BMS
                     gpuAudioProcessor.bmsComputer(0, 3, 1, 2);
                     gpuAudioProcessor.toNormalizedDB(1, 4);
                     gpuAudioProcessor.bufferSmoother(4, 5, true);
+
+                    //RMS & brightness
                     gpuAudioProcessor.rmsComputer(0, 6, 0);
+                    gpuAudioProcessor.lr2ms(0, 7);
+                    gpuAudioProcessor.rmsComputer(7, 6, 1);
                     //gpuAudioProcessor.highPassFilter(1, 2, 2);
                     //gpuAudioProcessor.rmsComputer(2, 4, 1);
                 }

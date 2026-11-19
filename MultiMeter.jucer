@@ -7,6 +7,10 @@
   <MAINGROUP id="ToBvl5" name="MultiMeter">
     <GROUP id="{305CE158-A27A-2766-EDDE-22EC3FEB85BC}" name="Source">
       <GROUP id="{0777CE9E-77F0-D8ED-8538-3EC0B8CFBC5B}" name="OpenGL">
+        <FILE id="kaTUWp" name="GPUAudioProcessor.cpp" compile="1" resource="0"
+              file="Source/GPUAudioProcessor.cpp"/>
+        <FILE id="IRtp0v" name="GPUAudioProcessor.h" compile="0" resource="0"
+              file="Source/GPUAudioProcessor.h"/>
         <FILE id="upItOo" name="FFTComponent.cpp" compile="1" resource="0"
               file="Source/FFTComponent.cpp"/>
         <FILE id="f6FzV7" name="FFTComponent.h" compile="0" resource="0" file="Source/FFTComponent.h"/>

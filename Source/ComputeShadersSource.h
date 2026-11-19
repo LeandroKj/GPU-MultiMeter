@@ -294,7 +294,7 @@ namespace ComputeSource
 
 				uint i = gl_GlobalInvocationID.x;
 				uint ch = gl_GlobalInvocationID.y;
-
+				
 				float db = 20.0 * log((1.0 + float(i != 0 && i!= GPU_BUFFER_SIZE - 1)) * buffers[u_SrcBufferIndex][ch][i]  / float(GPU_BUFFER_SIZE)) / log(10.0);
 				buffers[u_DestBufferIndex][ch][i] = 1 + (db - u_DBCeil) / (u_DBCeil - u_DBFloor);
 
@@ -376,20 +376,19 @@ namespace ComputeSource
 			#pragma grid
 			#pragma PI
 			#pragma worksize GPU_WARP
+			#pragma rdparamnames
 
 			#pragma ssbo audio
 
 			layout(binding = 0, rg32f) uniform image3D grid;
 
-			uniform float u_k = 0.03216;
-			uniform float u_f = 0.00300;
 			uniform float u_TimeStep = 1.0;
 			uniform uint u_PingPong;
 
 			uniform uint u_CorrAndSigmaBufferIndex;
 			uniform uint u_MagnitudesBufferIndex;
 
-			uniform vec2 diffRates = vec2(1.0, 0.5) * .15;
+			uniform vec2 diffRates = vec2(1.0, 0.5);
 
 			uniform mat3 weights = mat3(
 								0.05,	0.2,	0.05,
@@ -435,7 +434,7 @@ namespace ComputeSource
 
 				float ab2 = a_b[0] * a_b[1] * a_b[1];
 
-				vec2 chem = clamp(a_b + (diffRates * getLaplacians(coord) + vec2(- ab2, ab2) + vec2(u_f * (1.0 - a_b[0]), - (u_k + u_f) * a_b[1])) * u_TimeStep, vec2(0.0), vec2(1.0));
+				vec2 chem = clamp(a_b + (diffRates * RDSPEED * getLaplacians(coord) + vec2(- ab2, ab2) + vec2(RDF * (1.0 - a_b[0]), - (RDK + RDF) * a_b[1])) * u_TimeStep, vec2(0.0), vec2(1.0));
 
 				imageStore(grid, ivec3(coord.xy, 1 - u_PingPong), vec4(chem, 0, 0));
 			}

@@ -4,6 +4,7 @@
 
 #include "Utilities.h"
 #include "FragmentShadersSource.h"
+#include "PluginParameters.h"
 
 #include <fstream>
 #include <sstream>
@@ -62,6 +63,13 @@ static void processLine(const std::string& line, std::stringstream& ss)
     {
         ss << "#define W " + String(GRID_WIDTH) << std::endl;
         ss << "#define H " + String(GRID_HEIGHT) << std::endl;
+
+    }
+    else if (word == "rdparamnames")
+    {
+        ss << "uniform float " << Parameters::nameRDK << " = " << Parameters::defaultRDK << ";" << std::endl;
+        ss << "uniform float " << Parameters::nameRDF << " = " << Parameters::defaultRDF << ";" << std::endl;
+        ss << "uniform float " << Parameters::nameRDSpeed << " = " << Parameters::defaultRDSpeed << ";" << std::endl;
 
     }
     else if (word == "basecolor")

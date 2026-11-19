@@ -4,6 +4,14 @@
 #include "ShaderPreprocessor.h"
 #include "ComputeShadersSource.h"
 
+RDSimulator::RDSimulator(AudioProcessorValueTreeState& apvts)
+	: valueTree(apvts)
+{
+	updateJobs[Parameters::nameRDK] = UpdateJob{false, valueTree.getRawParameterValue(Parameters::nameRDK)->load() };
+	updateJobs[Parameters::nameRDF] = UpdateJob{false, valueTree.getRawParameterValue(Parameters::nameRDSpeed)->load() };
+	updateJobs[Parameters::nameRDSpeed] = UpdateJob{false, getDiffRateFromSpeedParameter(valueTree.getRawParameterValue(Parameters::nameRDSpeed)->load()) };
+}
+
 bool RDSimulator::initialize(unsigned int w, unsigned int h)
 {
 	try
@@ -15,11 +23,16 @@ bool RDSimulator::initialize(unsigned int w, unsigned int h)
 
 		gridInitializer = std::make_unique<ComputeShaderProgram>(ShaderPreprocessor::parseShader(ComputeSource::GridInitializer));
 		generateGrid(w, h);
+
 	}
 	catch (...)
 	{
 		return false;
 	}
+
+	valueTree.addParameterListener(Parameters::nameRDK, this);
+	valueTree.addParameterListener(Parameters::nameRDF, this);
+	valueTree.addParameterListener(Parameters::nameRDSpeed, this);
 
 	return true;
 }
@@ -30,7 +43,15 @@ void RDSimulator::updateGrid()
 
 	gridUpdater->bind();
 
-	for (int i = 0; i < 10; i++)
+	for (auto& [paramID, job] : updateJobs)
+	{
+		if (job.shouldUpdate.compareAndSetBool(false, true))
+		{
+			gridUpdater->setUniform1f(paramID, job.value);
+		}
+	}
+
+	for (int i = 0; i < numIterations; i++)
 	{
 		gridUpdater->setUniform1ui("u_PingPong", pingpong);
 		gridUpdater->dispatchComputation(GRID_WIDTH / GPU_WARP, GRID_HEIGHT,1);
@@ -41,10 +62,39 @@ void RDSimulator::updateGrid()
 
 void RDSimulator::releaseResources()
 {
+	Parameters::removeListenerToAllParameters(valueTree, this);
+
 	gridUpdater.reset();
 	gridInitializer.reset();
 	gl::glDeleteTextures(1, &gridTex);
 }
+
+void RDSimulator::parameterChanged(const String& paramID, float newValue)
+{
+	if (paramID == Parameters::nameRDSpeed)
+	{
+		numIterations = jmap(newValue, (float)Parameters::minRDIterationsPerTick, (float)Parameters::maxRDIterationsPerTick);
+		newValue = getDiffRateFromSpeedParameter(newValue);
+	}
+
+	if (auto job = updateJobs.find(paramID);
+		job != updateJobs.end())
+	{
+		job->second.value = newValue;
+		job->second.shouldUpdate.set(true);
+	}
+}
+
+unsigned int RDSimulator::getNumIterations(float speed)
+{
+	return jmap(jlimit(0.0f, 1.0f, speed), (float)Parameters::minRDIterationsPerTick, (float)Parameters::maxRDIterationsPerTick);
+}
+
+float RDSimulator::getDiffRateFromSpeedParameter(float speed)
+{
+	return 1.0f - speed;
+}
+
 
 void RDSimulator::generateGrid(unsigned int w, unsigned int h)
 {

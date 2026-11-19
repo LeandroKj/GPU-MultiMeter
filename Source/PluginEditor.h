@@ -70,6 +70,8 @@ private:
             FFTGroup fftGroup;
             SharedContextOpenGLComponent rmsComponent;
             DBTicks ticks;
+            Slider RTSlider;
+            std::unique_ptr<SliderAttachment> rtAttachment;
 
         MultiMeterGroupComponent waveGroup;
             SharedContextOpenGLComponent waveform;
@@ -77,6 +79,12 @@ private:
         MultiMeterGroupComponent rdControls;
             TextButton showRDButton;
             SafePointer<RDWindow> rdWindow;
+            Slider RDFSlider;
+            std::unique_ptr<SliderAttachment> rdfAttachment;
+            Slider RDKSlider;
+            std::unique_ptr<SliderAttachment> rdkAttachment;
+            Slider RDSpeedSlider;
+            std::unique_ptr<SliderAttachment> rdspeedAttachment;
 
         MultiMeterGroupComponent infoSection;
             Label fpsLabel;
@@ -99,8 +107,6 @@ private:
 
         float releaseTime = Parameters::defaultRT;
 
-        Slider RTSlider;
-        std::unique_ptr<SliderAttachment> rtAttachment;
         void parameterChanged(const String& paramID, float newValue) override;
 
     };
@@ -116,7 +122,9 @@ private:
             Button& button,
             const Colour& backgroundColour,
             bool	shouldDrawButtonAsHighlighted,
-            bool	shouldDrawButtonAsDown);
+            bool	shouldDrawButtonAsDown) override;
+
+        Slider::SliderLayout getSliderLayout(Slider& sl) override;
 
     };
 

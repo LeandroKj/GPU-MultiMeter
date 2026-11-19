@@ -8,7 +8,6 @@ FullScreenableWindow::FullScreenableWindow(const String& name)
 
 void FullScreenableWindow::closeButtonPressed()
 {
-	//rdComponent.openGLContextClosing();
 	delete this;
 }
 
@@ -27,9 +26,9 @@ bool FullScreenableWindow::keyPressed(const KeyPress& key, Component* originatin
 	return true;
 }
 
-RDWindow::RDWindow(GPUContext gpu)
-	: FullScreenableWindow("Audio reactive reaction-diffusion")
-	, contextOwner(gpu)
+RDWindow::RDWindow(GPUContext gpu, AudioProcessorValueTreeState& apvts)
+	: FullScreenableWindow("Audio reactive reaction-diffusion simulation")
+	, contextOwner(gpu, apvts)
 {
 	content.addAndMakeVisible(contextOwner);
 
@@ -40,8 +39,9 @@ RDWindow::RDWindow(GPUContext gpu)
 
 }
 
-RDWindow::RDMainComponent::RDMainComponent(GPUContext gpu)
+RDWindow::RDMainComponent::RDMainComponent(GPUContext gpu, AudioProcessorValueTreeState& apvts)
 	: SharedOpenGLContextManager(&gpu.ctx, &gpu.mem)
+	, rdComponent(apvts)
 {
 	addAndMakeVisible(rdComponent);
 

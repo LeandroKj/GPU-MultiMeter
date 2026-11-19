@@ -34,12 +34,12 @@ void ComputeShaderProgram::unbind() const
     glUseProgram(0);
 }
 
-void ComputeShaderProgram::setUniform1f(const std::string& name, float f0)
+void ComputeShaderProgram::setUniform1f(const String& name, float f0)
 {
     gl::glUniform1f(getUniformLocation(name), f0);
 }
 
-void ComputeShaderProgram::setUniform1ui(const std::string& name, unsigned int i0)
+void ComputeShaderProgram::setUniform1ui(const String& name, unsigned int i0)
 {
     gl::glUniform1ui(getUniformLocation(name), i0);
 }
@@ -56,11 +56,11 @@ unsigned int ComputeShaderProgram::compileShader(unsigned int type, const std::s
     return ( result == GL_TRUE ? id : 0);
 }
 
-int ComputeShaderProgram::getUniformLocation(const std::string & name)
+int ComputeShaderProgram::getUniformLocation(const String & name)
 {
     if (m_UniformLocationCache.find(name) != m_UniformLocationCache.end())
         return m_UniformLocationCache[name];
-    int location = glGetUniformLocation(m_RendererID, name.c_str());
+    int location = glGetUniformLocation(m_RendererID, name.toStdString().c_str());
     if (location == -1)
         DBG("[GL warning] Uniform " << name << " doesn't exist.\n");
     

@@ -44,17 +44,27 @@ MultiMeterAudioProcessorEditor::MultiMeterMainComponent::MultiMeterMainComponent
     dbMeters.addAndMakeVisible(ticks);
         ticks.setRange(6, 6, -90);
     dbMeters.addAndMakeVisible(RTSlider);
-        RTSlider.setTextBoxStyle(Slider::TextEntryBoxPosition::NoTextBox, true, 0, 0);
-        rtAttachment.reset(new SliderAttachment(valueTree, "RT", RTSlider));
         RTSlider.setSliderStyle(Slider::SliderStyle::RotaryHorizontalVerticalDrag);
+        rtAttachment.reset(new SliderAttachment(valueTree, Parameters::nameRT, RTSlider));
 
     //RD
     showRDButton.onClick = [this] {
 
         rdWindow.deleteAndZero();
-        rdWindow = SafePointer<RDWindow>(new RDWindow({ sharedContext, sharedMemory }));
+        rdWindow = SafePointer<RDWindow>(new RDWindow({ sharedContext, sharedMemory }, valueTree));
 
     };
+    rdControls.addAndMakeVisible(RDKSlider);
+        RDKSlider.setSliderStyle(Slider::SliderStyle::RotaryHorizontalVerticalDrag);
+        rdkAttachment.reset(new SliderAttachment(valueTree, Parameters::nameRDK, RDKSlider));
+
+    rdControls.addAndMakeVisible(RDFSlider);
+        RDFSlider.setSliderStyle(Slider::SliderStyle::RotaryHorizontalVerticalDrag);
+        rdfAttachment.reset(new SliderAttachment(valueTree, Parameters::nameRDF, RDFSlider));
+
+    rdControls.addAndMakeVisible(RDSpeedSlider);
+        RDSpeedSlider.setSliderStyle(Slider::SliderStyle::RotaryHorizontalVerticalDrag);
+        rdspeedAttachment.reset(new SliderAttachment(valueTree, Parameters::nameRDSpeed, RDSpeedSlider));
 
     addAndMakeVisible(rdControls);
     rdControls.addAndMakeVisible(showRDButton);
@@ -68,6 +78,8 @@ MultiMeterAudioProcessorEditor::MultiMeterMainComponent::MultiMeterMainComponent
 
 MultiMeterAudioProcessorEditor::MultiMeterMainComponent::~MultiMeterMainComponent()
 {
+    Parameters::removeListenerToAllParameters(valueTree, this);
+
     rdWindow.deleteAndZero();
 
     shutdownBeforeDeleting();
@@ -119,12 +131,18 @@ void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::resized()
         ticks.setBounds(ticks.getBounds().withTrimmedTop(45));
         rmsComponent.setBoundsRelative(0.775f, 0.0f, 0.225f, 1.0f);
         rmsComponent.setBounds(ticks.getBounds().withRight(rmsComponent.getParentWidth()).withLeft(ticks.getRight()));
-        RTSlider.setSize(50, 50);
+        RTSlider.setSize(100, 50);
         RTSlider.setCentrePosition(ticks.getBounds().getCentre().withY(20));
 
     rdControls.setBoundsRelative(0.0f, 0.2f, 0.2f, 0.8f);
         showRDButton.setSize(130, 30);
-        showRDButton.setCentreRelative(0.5f, 0.5f);
+        showRDButton.setCentreRelative(0.5f, 0.2f);
+        RDKSlider.setBoundsRelative(0.0f, 0.0f, 1.0f, 0.25f);
+        RDKSlider.setCentreRelative(0.5f, 0.4f);
+        RDFSlider.setBoundsRelative(0.0f, 0.0f, 1.0f, 0.25f);
+        RDFSlider.setCentreRelative(0.5f, 0.6f);
+        RDSpeedSlider.setBoundsRelative(0.0f, 0.0f, 1.0f, 0.25f);
+        RDSpeedSlider.setCentreRelative(0.5f, 0.8f);
 
     waveGroup.setBoundsRelative(0.2f, 0.0f, 0.8f, 0.2f);
         waveform.setBoundsRelative(0.0f, 0.0f, 1.0f, 1.0f);
@@ -188,7 +206,7 @@ void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::updateSampleRate()
 
 void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::parameterChanged(const String& paramID, float newValue)
 {
-    if (paramID == "RT")
+    if (paramID == Parameters::nameRT)
     {
         releaseTime = newValue;
         updateSampleRate();
@@ -197,9 +215,10 @@ void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::parameterChanged(c
 
 MultiMeterAudioProcessorEditor::MultiMeterLookAndFeel::MultiMeterLookAndFeel()
 {
-    setColour(Label::ColourIds::textColourId, Colours::black);
-    setColour(TextButton::ColourIds::textColourOnId, Colours::black);
-    setColour(TextButton::ColourIds::textColourOffId, Colours::black);
+    Colour textColor = Colours::black.contrasting(1.0f);
+    setColour(Label::ColourIds::textColourId, textColor);
+    setColour(TextButton::ColourIds::textColourOnId, textColor);
+    setColour(TextButton::ColourIds::textColourOffId, textColor);
     setColour(TextButton::ColourIds::buttonOnColourId, BASECOLOR);
     setColour(TextButton::ColourIds::buttonColourId, BASECOLOR.brighter(0.7f));
 }
@@ -211,6 +230,13 @@ void MultiMeterAudioProcessorEditor::MultiMeterLookAndFeel::drawButtonBackground
 
     g.setColour(findColour(juce::ResizableWindow::backgroundColourId));
     g.drawRoundedRectangle(button.getLocalBounds().toFloat(), 6.0f, 2.0f);
+}
+
+Slider::SliderLayout MultiMeterAudioProcessorEditor::MultiMeterLookAndFeel::getSliderLayout(Slider& sl)
+{
+    Rectangle<int> slider = sl.getLocalBounds() / Point<int>(2, 1);
+    Rectangle<int> text = slider.translated(slider.getWidth(), 0);
+    return {slider, text};
 }
 
 void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::MultiMeterGroupComponent::paintOverChildren(Graphics& g)

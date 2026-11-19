@@ -20,7 +20,7 @@ class RDComponent
 {
 
 public:
-    RDComponent();
+    RDComponent(AudioProcessorValueTreeState& apvts);
 
 private:
 

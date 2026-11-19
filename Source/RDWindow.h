@@ -36,7 +36,7 @@ class RDWindow final
 
 public:
 
-	RDWindow(GPUContext gpu);
+	RDWindow(GPUContext gpu, AudioProcessorValueTreeState& apvts);
 
 private:
 
@@ -45,7 +45,7 @@ private:
 		: public SharedOpenGLContextManager
 	{
 	public:
-		RDMainComponent(GPUContext gpu);
+		RDMainComponent(GPUContext gpu, AudioProcessorValueTreeState& apvts);
 		~RDMainComponent();
 
 		void resized() override;

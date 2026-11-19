@@ -2,13 +2,12 @@
 #include "RDComponent.h"
 
 #include "Utilities.h"
-#include "GPUAudioEngine.h"
-#include "GPUMemory.h"
 
 using namespace juce::gl;
 
-RDComponent::RDComponent()
+RDComponent::RDComponent(AudioProcessorValueTreeState& apvts)
     : SharedContextOpenGLComponent("Grid.frag")
+    , rdSimulator(apvts)
 {
     static_assert(
             (GRID_WIDTH / GPU_WARP > 0)

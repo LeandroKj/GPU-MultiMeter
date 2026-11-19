@@ -1,7 +1,5 @@
 #pragma once
 
-#include "SharedOpenGLContextManager.h"
-
 class SyncBuffer
 	: public ActionBroadcaster
 {
@@ -21,8 +19,6 @@ public:
 	double getSampleRate();
 
 private:
-
-	SharedOpenGLContextManager* receiver = nullptr;
 
 	void publishBuffer(int channel);
 	const float* const* getNextBuffer();

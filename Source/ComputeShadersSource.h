@@ -295,7 +295,7 @@ namespace ComputeSource
 				uint i = gl_GlobalInvocationID.x;
 				uint ch = gl_GlobalInvocationID.y;
 
-				float db = 20.0 * log(buffers[u_SrcBufferIndex][ch][i]  / float(GPU_BUFFER_SIZE)) / log(10.0);
+				float db = 20.0 * log((1.0 + float(i != 0 && i!= GPU_BUFFER_SIZE - 1)) * buffers[u_SrcBufferIndex][ch][i]  / float(GPU_BUFFER_SIZE)) / log(10.0);
 				buffers[u_DestBufferIndex][ch][i] = 1 + (db - u_DBCeil) / (u_DBCeil - u_DBFloor);
 
 			}

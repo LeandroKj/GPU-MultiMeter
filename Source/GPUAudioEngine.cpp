@@ -3,7 +3,7 @@
 #include "ShaderPreprocessor.h"
 #include "ComputeShadersSource.h"
 
-bool OpenGLAudioProcessor::prepareToPlay()
+bool OpenGLAudioEngine::prepareToPlay()
 {
     if (!OpenGLContext::getCurrentContext())
     {
@@ -36,14 +36,14 @@ bool OpenGLAudioProcessor::prepareToPlay()
 
 }
 
-void OpenGLAudioProcessor::addUnit(DSPUnit unit, const std::string& source)
+void OpenGLAudioEngine::addUnit(DSPUnit unit, const std::string& source)
 {
     jassert(!getUnit(unit));
     shaders[unit] = std::make_unique<ComputeShaderProgram>(ShaderPreprocessor::parseShader(source));
     
 }
 
-std::vector<double> OpenGLAudioProcessor::generateTwiddleFactors()
+std::vector<double> OpenGLAudioEngine::generateTwiddleFactors()
 {
     std::vector<double> twiddles(GPU_BUFFER_SIZE);
     double theta = (-2.0 * PI / GPU_BUFFER_SIZE);
@@ -56,7 +56,7 @@ std::vector<double> OpenGLAudioProcessor::generateTwiddleFactors()
     return twiddles;
 }
 
-void OpenGLAudioProcessor::highPassFilter(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const unsigned int lastSampleIndex)
+void OpenGLAudioEngine::highPassFilter(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const unsigned int lastSampleIndex)
 {
     jassert(srcBufferIndex != destBufferIndex);
 
@@ -67,7 +67,7 @@ void OpenGLAudioProcessor::highPassFilter(const unsigned int srcBufferIndex, con
     compute(GPU_NUM_WORKGROUPS, 2);
 }
 
-void OpenGLAudioProcessor::gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const float gain)
+void OpenGLAudioEngine::gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const float gain)
 {
     bindGain(srcBufferIndex, destBufferIndex);
     setUniform("u_Gain", gain);
@@ -75,7 +75,7 @@ void OpenGLAudioProcessor::gainApplier(const unsigned int srcBufferIndex, const 
     compute(GPU_NUM_WORKGROUPS, 2);
 }
 
-void OpenGLAudioProcessor::gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const unsigned int featureIndex)
+void OpenGLAudioEngine::gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const unsigned int featureIndex)
 {
     bindGain(srcBufferIndex, destBufferIndex);
     setUniform("u_FeatureIndex", featureIndex);
@@ -83,7 +83,7 @@ void OpenGLAudioProcessor::gainApplier(const unsigned int srcBufferIndex, const 
     compute(GPU_NUM_WORKGROUPS, 2);
 }
 
-void OpenGLAudioProcessor::lr2ms(const unsigned int srcBufferIndex, const unsigned int destBufferIndex)
+void OpenGLAudioEngine::lr2ms(const unsigned int srcBufferIndex, const unsigned int destBufferIndex)
 {
     jassert(srcBufferIndex != destBufferIndex);
 
@@ -94,7 +94,7 @@ void OpenGLAudioProcessor::lr2ms(const unsigned int srcBufferIndex, const unsign
 
 }
 
-void OpenGLAudioProcessor::buffersMultiplier(const unsigned int src1BufferIndex, const unsigned int src2BufferIndex, const unsigned int destBufferIndex, bool divide)
+void OpenGLAudioEngine::buffersMultiplier(const unsigned int src1BufferIndex, const unsigned int src2BufferIndex, const unsigned int destBufferIndex, bool divide)
 {
     bindGain(src1BufferIndex, destBufferIndex);
     setUniform("u_Src2BufferIndex", src2BufferIndex);
@@ -102,7 +102,7 @@ void OpenGLAudioProcessor::buffersMultiplier(const unsigned int src1BufferIndex,
     compute(GPU_NUM_WORKGROUPS, 2);
 }
 
-void OpenGLAudioProcessor::toNormalizedDB(const unsigned int srcBufferIndex, const unsigned int destBufferIndex)
+void OpenGLAudioEngine::toNormalizedDB(const unsigned int srcBufferIndex, const unsigned int destBufferIndex)
 {
     bind(dbNormaliserUnit);
     setUniform("u_SrcBufferIndex", srcBufferIndex);
@@ -110,7 +110,7 @@ void OpenGLAudioProcessor::toNormalizedDB(const unsigned int srcBufferIndex, con
     compute(GPU_NUM_WORKGROUPS, 2);
 }
 
-void OpenGLAudioProcessor::magnitudeComputer(const unsigned int srcBufferIndex, const unsigned int auxBufferIndex, const unsigned int magnitudeIndex, const unsigned int inverseMagnitudeIndex)
+void OpenGLAudioEngine::magnitudeComputer(const unsigned int srcBufferIndex, const unsigned int auxBufferIndex, const unsigned int magnitudeIndex, const unsigned int inverseMagnitudeIndex)
 {
     gainApplier(srcBufferIndex, auxBufferIndex, 1.0f);
 
@@ -126,7 +126,7 @@ void OpenGLAudioProcessor::magnitudeComputer(const unsigned int srcBufferIndex, 
 
 }
 
-void OpenGLAudioProcessor::rmsComputer(const unsigned int srcBufferIndex, const unsigned int auxBufferIndex, const unsigned int rmsIndex)
+void OpenGLAudioEngine::rmsComputer(const unsigned int srcBufferIndex, const unsigned int auxBufferIndex, const unsigned int rmsIndex)
 {
     bindGain(srcBufferIndex, auxBufferIndex);
     setUniform("u_Type", GainApplierType::perSample | GainApplierType::simpleFloat);
@@ -144,14 +144,14 @@ void OpenGLAudioProcessor::rmsComputer(const unsigned int srcBufferIndex, const 
 
 }
 
-void OpenGLAudioProcessor::bindGain(const unsigned int srcBufferIndex, const unsigned int destBufferIndex)
+void OpenGLAudioEngine::bindGain(const unsigned int srcBufferIndex, const unsigned int destBufferIndex)
 {
     bind(gainApplierUnit);
     setUniform("u_SrcBufferIndex", srcBufferIndex);
     setUniform("u_DestBufferIndex", destBufferIndex);
 }
 
-void OpenGLAudioProcessor::computeFFT(const unsigned int srcBufferIndex)
+void OpenGLAudioEngine::computeFFT(const unsigned int srcBufferIndex)
 {
     bind(fftPreparationUnit);
     setUniform("u_SrcBufferIndex", srcBufferIndex);
@@ -166,7 +166,7 @@ void OpenGLAudioProcessor::computeFFT(const unsigned int srcBufferIndex)
 
 }
 
-void OpenGLAudioProcessor::computeComplexMagnitude(const unsigned int srcFFTBufferIndex, const unsigned int destBufferIndex)
+void OpenGLAudioEngine::computeComplexMagnitude(const unsigned int srcFFTBufferIndex, const unsigned int destBufferIndex)
 {
     bind(complexMagnitudeComputerUnit);
     setUniform("u_SrcFFTBufferIndex", srcFFTBufferIndex);
@@ -174,7 +174,7 @@ void OpenGLAudioProcessor::computeComplexMagnitude(const unsigned int srcFFTBuff
     compute(GPU_NUM_WORKGROUPS, 2);
 }
 
-void OpenGLAudioProcessor::fftComputer(const unsigned int srcBufferIndex, const unsigned int destBufferIndex)
+void OpenGLAudioEngine::fftComputer(const unsigned int srcBufferIndex, const unsigned int destBufferIndex)
 {
     computeFFT(srcBufferIndex);
 
@@ -182,7 +182,7 @@ void OpenGLAudioProcessor::fftComputer(const unsigned int srcBufferIndex, const 
 
 }
 
-void OpenGLAudioProcessor::bmsComputer(const unsigned int srcBufferIndex, const unsigned int separatedMagnitudesBufferIndex, const unsigned int mixedMagnitudesBufferIndex, const unsigned int corrAndSigmaBufferIndex)
+void OpenGLAudioEngine::bmsComputer(const unsigned int srcBufferIndex, const unsigned int separatedMagnitudesBufferIndex, const unsigned int mixedMagnitudesBufferIndex, const unsigned int corrAndSigmaBufferIndex)
 {
     fftComputer(srcBufferIndex, separatedMagnitudesBufferIndex);
 
@@ -195,7 +195,7 @@ void OpenGLAudioProcessor::bmsComputer(const unsigned int srcBufferIndex, const 
 
 }
 
-void OpenGLAudioProcessor::bufferSmoother(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, bool isAlreadyDB)
+void OpenGLAudioEngine::bufferSmoother(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, bool isAlreadyDB)
 {
     bind(bufferSmootherUnit);
     setUniform("u_SrcBufferIndex", srcBufferIndex);
@@ -204,7 +204,7 @@ void OpenGLAudioProcessor::bufferSmoother(const unsigned int srcBufferIndex, con
     compute(GPU_NUM_WORKGROUPS, 2);
 }
 
-void OpenGLAudioProcessor::setUniform(const std::string& name, float f0)
+void OpenGLAudioEngine::setUniform(const std::string& name, float f0)
 {
     if (auto shader = getUnit(boundShader))
     {
@@ -212,7 +212,7 @@ void OpenGLAudioProcessor::setUniform(const std::string& name, float f0)
     }
 }
 
-void OpenGLAudioProcessor::setUniform(const std::string& name, unsigned int i0)
+void OpenGLAudioEngine::setUniform(const std::string& name, unsigned int i0)
 {
     if (auto shader = getUnit(boundShader))
     {
@@ -221,7 +221,7 @@ void OpenGLAudioProcessor::setUniform(const std::string& name, unsigned int i0)
 
 }
 
-void OpenGLAudioProcessor::bind(DSPUnit shaderName)
+void OpenGLAudioEngine::bind(DSPUnit shaderName)
 {
     if (shaderName == boundShader) { return; }
 
@@ -233,13 +233,13 @@ void OpenGLAudioProcessor::bind(DSPUnit shaderName)
 
 }
 
-void OpenGLAudioProcessor::compute(const unsigned int xGroupsize, const unsigned int yGroupsize, const unsigned int zGroupsize) const
+void OpenGLAudioEngine::compute(const unsigned int xGroupsize, const unsigned int yGroupsize, const unsigned int zGroupsize) const
 {
     if (!initialised.get()) { return; }
     ComputeShaderProgram::dispatchComputation(xGroupsize, yGroupsize, zGroupsize);
 }
 
-ComputeShaderProgram* OpenGLAudioProcessor::getUnit(DSPUnit shaderName)
+ComputeShaderProgram* OpenGLAudioEngine::getUnit(DSPUnit shaderName)
 {
     //Sarebbe fighissimo trasformare questa funzione in una sorta di executeOnUnitIfFound(DSPUnit shaderName, lambda{})
     // che esegue l'azione se la trova, altrimenti jassert(engine.initialized.get())
@@ -258,7 +258,7 @@ ComputeShaderProgram* OpenGLAudioProcessor::getUnit(DSPUnit shaderName)
     return nullptr;
 }
 
-void OpenGLAudioProcessor::updateSmoothingValues()
+void OpenGLAudioEngine::updateSmoothingValues()
 {
     bind(dbNormaliserUnit);
     setUniform("u_DBFloor", dbFloor);
@@ -272,7 +272,7 @@ void OpenGLAudioProcessor::updateSmoothingValues()
     setUniform("u_Delta", 20.0f * log10(smoothingAlpha) / (dbCeiling - dbFloor));
 }
 
-void OpenGLAudioProcessor::releaseResources()
+void OpenGLAudioEngine::releaseResources()
 {
     //Deve stare all'inizio
     initialised.set(false);
@@ -280,13 +280,13 @@ void OpenGLAudioProcessor::releaseResources()
     shaders.clear();
 }
 
-void OpenGLAudioProcessor::setSmoothingAlpha(float alpha)
+void OpenGLAudioEngine::setSmoothingAlpha(float alpha)
 {
     smoothingAlpha = alpha;
     updateSmoothingValues();
 }
 
-void OpenGLAudioProcessor::setDBRange(float floor, float ceiling)
+void OpenGLAudioEngine::setDBRange(float floor, float ceiling)
 {
     jassert(ceiling > floor);
     dbCeiling = ceiling;

@@ -4,11 +4,11 @@
 #include "Utilities.h"
 #include "ComputeShaderProgram.h"
 
-class OpenGLAudioProcessor
+class OpenGLAudioEngine
 {
 public:
 
-    OpenGLAudioProcessor() = default;
+    OpenGLAudioEngine() = default;
 
     bool prepareToPlay();
     static std::vector<double> generateTwiddleFactors();
@@ -90,5 +90,5 @@ private:
     float smoothingAlpha = 0.9;
     void updateSmoothingValues();
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(OpenGLAudioProcessor);
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(OpenGLAudioEngine);
 };

@@ -96,7 +96,7 @@ private:
         void timerCallback() override;
 
         //OpenGL resources
-        OpenGLAudioProcessor gpuAudioProcessor;
+        OpenGLAudioEngine gpuAudioProcessor;
         GPUMemory sharedMemory;
 
         SyncBuffer& syncBuffer;

@@ -1,7 +1,6 @@
 #pragma once
 #include <JuceHeader.h>
 
-#include "Utilities.h"
 #include "ComputeShaderProgram.h"
 
 class OpenGLAudioEngine
@@ -10,8 +9,7 @@ public:
 
     OpenGLAudioEngine() = default;
 
-    bool prepareToPlay();
-    static std::vector<double> generateTwiddleFactors();
+    bool prepareToPlay(unsigned int log2ofblocksize);
     void releaseResources();
 
     void setSmoothingAlpha(float alpha);
@@ -62,7 +60,6 @@ private:
 
     void addUnit(DSPUnit unit, const std::string& source);
 
-    OpenGLContext* context = nullptr;
     Atomic<bool> initialised = false;
 
     std::unordered_map<DSPUnit, std::unique_ptr<ComputeShaderProgram>> shaders;
@@ -89,6 +86,10 @@ private:
     float dbCeiling = -90.0f;
     float smoothingAlpha = 0.9;
     void updateSmoothingValues();
+
+    unsigned int numWorkGroups = 1;
+    unsigned int log2ofBufferSize = 0;
+    unsigned int blockSize = 1;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(OpenGLAudioEngine);
 };

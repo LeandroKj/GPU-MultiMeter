@@ -2,8 +2,6 @@
 
 #include <JuceHeader.h>
 
-#include <unordered_map>
-
 class ComputeShaderProgram
 {
 public:

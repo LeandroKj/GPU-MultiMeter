@@ -7,6 +7,8 @@
   <MAINGROUP id="ToBvl5" name="MultiMeter">
     <GROUP id="{305CE158-A27A-2766-EDDE-22EC3FEB85BC}" name="Source">
       <GROUP id="{0777CE9E-77F0-D8ED-8538-3EC0B8CFBC5B}" name="OpenGL">
+        <FILE id="AU5CMD" name="ShaderPreprocessor.cpp" compile="1" resource="0"
+              file="Source/ShaderPreprocessor.cpp"/>
         <FILE id="kaTUWp" name="GPUAudioProcessor.cpp" compile="1" resource="0"
               file="Source/GPUAudioProcessor.cpp"/>
         <FILE id="IRtp0v" name="GPUAudioProcessor.h" compile="0" resource="0"
@@ -39,7 +41,6 @@
               file="Source/GPUAudioEngine.cpp"/>
         <FILE id="HA7jNV" name="GPUAudioEngine.h" compile="0" resource="0"
               file="Source/GPUAudioEngine.h"/>
-        <FILE id="kLCKTj" name="Utilities.h" compile="0" resource="0" file="Source/Utilities.h"/>
         <FILE id="Dmzk4j" name="ComputeShaderProgram.cpp" compile="1" resource="0"
               file="Source/ComputeShaderProgram.cpp"/>
         <FILE id="USsMzO" name="ComputeShaderProgram.h" compile="0" resource="0"

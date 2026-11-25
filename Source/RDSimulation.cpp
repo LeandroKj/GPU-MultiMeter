@@ -1,8 +1,8 @@
 #include "RDSimulation.h"
 
-#include "Utilities.h"
 #include "ShaderPreprocessor.h"
 #include "ComputeShadersSource.h"
+#include "PluginParameters.h"
 
 RDSimulator::RDSimulator(AudioProcessorValueTreeState& apvts)
 	: valueTree(apvts)
@@ -14,15 +14,31 @@ RDSimulator::RDSimulator(AudioProcessorValueTreeState& apvts)
 
 bool RDSimulator::initialize(unsigned int w, unsigned int h)
 {
+	if (	!(w / ShaderPreprocessor::GPU_WARP > 0)
+		||	!(h % ShaderPreprocessor::GPU_WARP == 0))
+	{
+		jassertfalse; return false;
+	}
+
+	width = w;
+	height = h;
+
+	ShaderPreprocessor::getInstance()->addDirective("grid", ShaderPreprocessor::DirectiveType::define, "W", int(width));
+	ShaderPreprocessor::getInstance()->addDirective("grid", ShaderPreprocessor::DirectiveType::define, "H", int(height));
+
+	ShaderPreprocessor::getInstance()->addDirective("rdparamnames", ShaderPreprocessor::DirectiveType::uniformf, Parameters::nameRDK, int(height));
+	ShaderPreprocessor::getInstance()->addDirective("rdparamnames", ShaderPreprocessor::DirectiveType::uniformf, Parameters::nameRDF, int(height));
+	ShaderPreprocessor::getInstance()->addDirective("rdparamnames", ShaderPreprocessor::DirectiveType::uniformf, Parameters::nameRDSpeed, int(height));
+
 	try
 	{
-		gridUpdater = std::make_unique<ComputeShaderProgram>(ShaderPreprocessor::parseShader(ComputeSource::GridUpdater));
+		gridUpdater = std::make_unique<ComputeShaderProgram>(ShaderPreprocessor::getInstance()->parseShader(ComputeSource::GridUpdater));
 		gridUpdater->bind();
 		gridUpdater->setUniform1ui("u_MagnitudesBufferIndex", 4);
 		gridUpdater->setUniform1ui("u_CorrAndSigmaBufferIndex", 2);
 
-		gridInitializer = std::make_unique<ComputeShaderProgram>(ShaderPreprocessor::parseShader(ComputeSource::GridInitializer));
-		generateGrid(w, h);
+		gridInitializer = std::make_unique<ComputeShaderProgram>(ShaderPreprocessor::getInstance()->parseShader(ComputeSource::GridInitializer));
+		generateGrid();
 
 	}
 	catch (...)
@@ -54,7 +70,7 @@ void RDSimulator::updateGrid()
 	for (int i = 0; i < numIterations; i++)
 	{
 		gridUpdater->setUniform1ui("u_PingPong", pingpong);
-		gridUpdater->dispatchComputation(GRID_WIDTH / GPU_WARP, GRID_HEIGHT,1);
+		gridUpdater->dispatchComputation(width / ShaderPreprocessor::GPU_WARP, height,1);
 		pingpong = !pingpong;
 	}
 
@@ -96,13 +112,12 @@ float RDSimulator::getDiffRateFromSpeedParameter(float speed)
 }
 
 
-void RDSimulator::generateGrid(unsigned int w, unsigned int h)
+void RDSimulator::generateGrid()
 {
 	using namespace juce::gl;
 
-	//Serve una funzione di memoryManager per fare sta roba
 	glCreateTextures(GL_TEXTURE_3D, 1, & gridTex);
-	glTextureStorage3D(gridTex, 1, GL_RG32F, w, h, 2);
+	glTextureStorage3D(gridTex, 1, GL_RG32F, width, height, 2);
 	glTextureParameteri(gridTex, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 	glTextureParameteri(gridTex, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 	glTextureParameteri(gridTex, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -111,6 +126,6 @@ void RDSimulator::generateGrid(unsigned int w, unsigned int h)
 	glBindTextureUnit(0, gridTex);
 
 	gridInitializer->bind();
-	ComputeShaderProgram::dispatchComputation(GRID_WIDTH / GPU_WARP, GRID_HEIGHT,1);
+	ComputeShaderProgram::dispatchComputation(width / ShaderPreprocessor::GPU_WARP, height, 1);
 
 }

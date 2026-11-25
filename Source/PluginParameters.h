@@ -1,8 +1,20 @@
 #pragma once
 #include <JuceHeader.h>
 
+#include "ShaderPreprocessor.h"
+
 namespace Parameters
 {
+    constexpr unsigned int LOG2_GPU_BUFFER_SIZE = 10u;
+
+    constexpr unsigned int GRID_WIDTH = 25 * ShaderPreprocessor::GPU_WARP;
+    constexpr unsigned int GRID_HEIGHT = 25 * ShaderPreprocessor::GPU_WARP;
+
+    constexpr float FPS = 60.0f;
+
+    const Colour BACKGROUNDCOLOR = Colours::aqua;
+    const Colour BASECOLOR = Colour::fromRGBA(0, 173, 118, 255);
+
     static const String nameRT = "RT";
     static const String nameRDK = "RDK";
     static const String nameRDF = "RDF";

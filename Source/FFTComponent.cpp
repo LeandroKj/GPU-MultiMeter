@@ -1,6 +1,6 @@
 #include "FFTComponent.h"
 
-#include "Utilities.h"
+#include "PluginParameters.h"
 #include "ShaderPreprocessor.h"
 #include "ComputeShadersSource.h"
 
@@ -10,6 +10,7 @@ using namespace juce::gl;
 FFTGroup::FFTGroup()
 	: simplefftButton("FFT")
 	, spectrogramButton("Spectrogram")
+	, fftDisplayer(1u << Parameters::LOG2_GPU_BUFFER_SIZE)
 {
 	simplefftButton.setRadioGroupId(1);
 	simplefftButton.setClickingTogglesState(true);
@@ -48,9 +49,12 @@ void FFTGroup::buttonStateChanged(Button* butt)
 	}
 }
 
-FFTComponent::FFTComponent()
+FFTComponent::FFTComponent(unsigned int fftSize)
 	: SharedContextOpenGLComponent("FFTDisplayer.frag")
-{}
+	, fftBlockSize(fftSize)
+{
+	numSpectrogramWorkGroups = (fftBlockSize / ShaderPreprocessor::GPU_WARP) / 2;
+}
 
 void FFTComponent::setFFTView(bool shouldShowSpectrogram)
 {
@@ -68,7 +72,7 @@ void FFTComponent::setFFTView(bool shouldShowSpectrogram)
 bool FFTComponent::initialise(OpenGLShaderProgram&)
 {
 	glCreateTextures(GL_TEXTURE_2D, 1, &spectro);
-	glTextureStorage2D(spectro, 1, GL_RGBA32F, GPU_BUFFER_SIZE / 2, MAX_FFT_HISTORY_STORED_BUFFERS);
+	glTextureStorage2D(spectro, 1, GL_RGBA32F, fftBlockSize / 2, MAX_FFT_HISTORY_STORED_BUFFERS);
 	glTextureParameteri(spectro, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 	glTextureParameteri(spectro, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 	glTextureParameteri(spectro, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -77,10 +81,12 @@ bool FFTComponent::initialise(OpenGLShaderProgram&)
 	glBindImageTexture(1, spectro, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA32F);
 	glBindTextureUnit(1, spectro);
 
+	ShaderPreprocessor::getInstance()->addDirective("ffthistory", ShaderPreprocessor::DirectiveType::define, "MAX_FFT_HISTORY_STORED_BUFFERS", int(MAX_FFT_HISTORY_STORED_BUFFERS));
+
 	bool ok = true;
 	spectrogramShader.reset(new OpenGLShaderProgram(*OpenGLContext::getCurrentContext()));
 	ok = ok && spectrogramShader->addVertexShader(ShaderPreprocessor::getVertexSource());
-	ok = ok && spectrogramShader->addFragmentShader(ShaderPreprocessor::readAndParseShader("Spectrogram.frag"));
+	ok = ok && spectrogramShader->addFragmentShader(ShaderPreprocessor::getInstance()->readAndParseShader("Spectrogram.frag"));
 	ok = ok && spectrogramShader->link();
 
 	spectrogramShader->use();
@@ -88,7 +94,7 @@ bool FFTComponent::initialise(OpenGLShaderProgram&)
 
 	try
 	{
-		spectrogramUpdater = std::make_unique<ComputeShaderProgram>(ShaderPreprocessor::parseShader(ComputeSource::SpectrogramTextureUpdater));
+		spectrogramUpdater = std::make_unique<ComputeShaderProgram>(ShaderPreprocessor::getInstance()->parseShader(ComputeSource::SpectrogramTextureUpdater));
 		spectrogramUpdater->bind();
 		spectrogramUpdater->setUniform1ui("u_MagnitudesBufferIndex", 4);
 		spectrogramUpdater->setUniform1ui("u_CorrAndSigmaBufferIndex", 2);
@@ -110,7 +116,7 @@ void FFTComponent::render()
 
 		spectrogramUpdater->bind();
 		spectrogramUpdater->setUniform1ui("u_WriteHead", writeHead);
-		spectrogramUpdater->dispatchComputation(GPU_NUM_WORKGROUPS / 2, 1, 1);
+		spectrogramUpdater->dispatchComputation(numSpectrogramWorkGroups, 1, 1);
 
 		writeHead = (writeHead + 1) % MAX_FFT_HISTORY_STORED_BUFFERS;
 

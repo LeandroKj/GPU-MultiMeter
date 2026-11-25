@@ -1,20 +1,13 @@
-#pragma once
 #include "RDComponent.h"
 
-#include "Utilities.h"
+#include "PluginParameters.h"
 
 using namespace juce::gl;
 
 RDComponent::RDComponent(AudioProcessorValueTreeState& apvts)
     : SharedContextOpenGLComponent("Grid.frag")
     , rdSimulator(apvts)
-{
-    static_assert(
-            (GRID_WIDTH / GPU_WARP > 0)
-        &&  (GRID_WIDTH % 32 == 0)
-        );
-
-}
+{}
 
 bool RDComponent::initialise(OpenGLShaderProgram& shader)
 {
@@ -22,12 +15,12 @@ bool RDComponent::initialise(OpenGLShaderProgram& shader)
 
     //Grid
     shader.setUniform("gridData", 0);
-    ok = ok && rdSimulator.initialize(GRID_WIDTH, GRID_HEIGHT);
+    ok = ok && rdSimulator.initialize(Parameters::GRID_WIDTH, Parameters::GRID_HEIGHT);
 
     //Timer
     {
         const MessageManagerLock lk;
-        startTimerHz(FPS);
+        startTimerHz(Parameters::FPS);
     }
 
     return ok;

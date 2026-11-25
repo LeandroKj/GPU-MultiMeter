@@ -1,5 +1,7 @@
 #pragma once
 
+#include <JuceHeader.h>
+
 class SyncBuffer
 	: public ActionBroadcaster
 {
@@ -7,14 +9,16 @@ public:
 
 	SyncBuffer();
 
-	void prepareToPlay(int samplesPerBlock, double sr);
+	void prepareToPlay(unsigned int gpubuffersize, int samplesPerBlock, double sr);
+
+	void initGL(OpenGLContext& ctx);
+	void setGlFunction(std::function<void(const float* const*)> func);
 
 	void copyAudio(const AudioBuffer<float>& buffer);
 
+	void processNextBuffer();
+
 	void releaseResources();
-
-
-	void executeOnNextBuffer(OpenGLContext& contextToExecuteOn, std::function<void(const float* const*)> func);
 
 	double getSampleRate();
 
@@ -40,6 +44,10 @@ private:
 	unsigned int rFrameCount = 0;
 
 	double sampleRate = 44100.0;
+	unsigned int gpuBlockSize = 1;
+
+	OpenGLContext* context = nullptr;
+	std::function<void(const float* const*)> glFunction;
 
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SyncBuffer);
 };

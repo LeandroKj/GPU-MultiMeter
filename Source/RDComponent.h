@@ -5,8 +5,6 @@
 #include "SharedContextOpenGLComponent.h"
 #include "RDSimulation.h"
 
-#include "Utilities.h"
-
 enum StereoFeaturesIndex
 {
     rms,

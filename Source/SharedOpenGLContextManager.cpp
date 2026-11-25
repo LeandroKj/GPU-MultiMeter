@@ -1,5 +1,7 @@
 #include "SharedOpenGLContextManager.h"
 
+#include "PluginParameters.h"
+
 SharedOpenGLContextManager::SharedOpenGLContextManager(const OpenGLContext* additionalContext, const GPUMemory* mem)
 	: sharedMemory(mem)
 {
@@ -77,7 +79,7 @@ void SharedOpenGLContextManager::renderOpenGL()
 {
 	if (!initialised.get()) { return; }
 
-	OpenGLHelpers::clear(BACKGROUNDCOLOR);
+	OpenGLHelpers::clear(Parameters::BACKGROUNDCOLOR);
 
 	for (auto c : glComponents)
 	{

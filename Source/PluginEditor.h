@@ -1,11 +1,10 @@
 #pragma once
 
 #include <JuceHeader.h>
-#include "SyncBuffer.h"
 #include "RDWindow.h"
 #include "SharedOpenGLContextManager.h"
-#include "GPUAudioEngine.h"
 #include "FFTComponent.h"
+#include "GPUAudioProcessor.h"
 
 //==============================================================================
 
@@ -25,7 +24,6 @@ private:
     //Context owner
     class MultiMeterMainComponent
         : public SharedOpenGLContextManager
-        , private ActionListener
         , private Timer
         , public AudioProcessorValueTreeState::Listener
     {
@@ -89,23 +87,12 @@ private:
         MultiMeterGroupComponent infoSection;
             Label fpsLabel;
 
-        //ActionListener
-        void actionListenerCallback(const String& message) override;
-
         //Timer
         void timerCallback() override;
 
-        //OpenGL resources
-        OpenGLAudioEngine gpuAudioProcessor;
-        GPUMemory sharedMemory;
-
-        SyncBuffer& syncBuffer;
-
-        void updateSampleRate();
+        GPUAudioProcessor gpuAudioProcessor;
 
         AudioProcessorValueTreeState& valueTree;
-
-        float releaseTime = Parameters::defaultRT;
 
         void parameterChanged(const String& paramID, float newValue) override;
 

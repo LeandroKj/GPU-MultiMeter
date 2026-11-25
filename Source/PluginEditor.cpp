@@ -7,10 +7,6 @@ MultiMeterAudioProcessorEditor::MultiMeterAudioProcessorEditor(MultiMeterAudioPr
     , mainComponent(p.getSyncBuffer(), apvts)
 {
 
-    static_assert(GPU_BUFFER_SIZE >= 128
-        && (GPU_BUFFER_SIZE & (GPU_BUFFER_SIZE - 1)) == 0
-        );
-
     lookandfeel.reset(new MultiMeterLookAndFeel());
     mainComponent.setLookAndFeel(lookandfeel.get());
 
@@ -27,7 +23,7 @@ MultiMeterAudioProcessorEditor::~MultiMeterAudioProcessorEditor()
 MultiMeterAudioProcessorEditor::MultiMeterMainComponent::MultiMeterMainComponent(SyncBuffer& buf, AudioProcessorValueTreeState& apvts)
     : rmsComponent("RMS.frag")
     , waveform("Waveform.frag")
-    , syncBuffer(buf)
+    , gpuAudioProcessor(buf, sharedContext)
     , showRDButton("Start RD sim")
     , valueTree(apvts)
 {
@@ -51,7 +47,7 @@ MultiMeterAudioProcessorEditor::MultiMeterMainComponent::MultiMeterMainComponent
     showRDButton.onClick = [this] {
 
         rdWindow.deleteAndZero();
-        rdWindow = SafePointer<RDWindow>(new RDWindow({ sharedContext, sharedMemory }, valueTree));
+        rdWindow = SafePointer<RDWindow>(new RDWindow({ sharedContext, gpuAudioProcessor.getMemory()}, valueTree));
 
     };
     rdControls.addAndMakeVisible(RDKSlider);
@@ -89,24 +85,27 @@ bool MultiMeterAudioProcessorEditor::MultiMeterMainComponent::prepare()
 {
     bool ok = true;
 
-    ok = ok && gpuAudioProcessor.prepareToPlay();
-    gpuAudioProcessor.setDBRange(-90.0f, 6.0f);
+    ok = ok && gpuAudioProcessor.prepareToPlay(Parameters::LOG2_GPU_BUFFER_SIZE, 5, 10, 0);
+    gpuAudioProcessor.setDBNormalizationRange(-90.0f, 6.0f);
+    gpuAudioProcessor.setProcessingFunction([](GPUAudioProcessor::Engine& engine)
+        {
+            //BMS
+            engine.bmsComputer(0, 3, 1, 2);
+            engine.toNormalizedDB(1, 4);
+            engine.bufferSmoother(4, 5, true);
 
-    //SSBO=====================================
-    ok = ok && sharedMemory.addSSBO(10, SSBOFormat::gpubuffer | SSBOFormat::stereo, SSBOName::audio);
-    ok = ok && sharedMemory.addSSBO(5, SSBOFormat::stereo, SSBOName::features);
-    ok = ok && sharedMemory.addSSBO(2, SSBOFormat::gpubuffer | SSBOFormat::stereo | SSBOFormat::complex | SSBOFormat::doubles, SSBOName::fftaux);
-
-    ok = ok && sharedMemory.addSSBO(2 * GPU_BUFFER_SIZE_BYTES, SSBOName::twiddles);
-    ok = ok && sharedMemory.fillSSBO(SSBOName::twiddles, 0, 2 * GPU_BUFFER_SIZE_BYTES, gpuAudioProcessor.generateTwiddleFactors().data());
+            //RMS & brightness
+            engine.rmsComputer(0, 6, 0);
+            engine.lr2ms(0, 7);
+            engine.rmsComputer(7, 6, 1);
+            //engine.highPassFilter(1, 2, 2);
+            //engine.rmsComputer(2, 4, 1);
+        });
 
     {
         MessageManagerLock lk;
-        syncBuffer.addActionListener(this);
         startTimer(500);
     }
-
-    updateSampleRate();
 
     return ok;
 }
@@ -115,12 +114,10 @@ void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::free()
 {
     {
         MessageManagerLock lk;
-        syncBuffer.removeActionListener(this);
         stopTimer();
     }
 
     gpuAudioProcessor.releaseResources();
-    sharedMemory.releaseResources();
 }
 
 void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::resized()
@@ -157,59 +154,16 @@ void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::parentSizeChanged(
     setBounds(2, 2, getParentWidth() - 5, getParentHeight() - 5);
 }
 
-void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::actionListenerCallback(const String& message)
-{
-    if (message == "samplerate") {
-
-        updateSampleRate();
-    }
-    else if (message == "audioavailable")
-    {
-        syncBuffer.executeOnNextBuffer(sharedContext, [this](const float* const* audioData)
-            {
-                if (sharedMemory.fillSSBO(SSBOName::audio, 0, GPU_BUFFER_SIZE_BYTES, audioData[0])
-                    && sharedMemory.fillSSBO(SSBOName::audio, GPU_BUFFER_SIZE_BYTES, GPU_BUFFER_SIZE_BYTES, audioData[1]))
-                {
-                    //Servono dei controlli per capire se gli indici superano le capacità degli SSBO
-
-                    //lr2ms
-
-                    //BMS
-                    gpuAudioProcessor.bmsComputer(0, 3, 1, 2);
-                    gpuAudioProcessor.toNormalizedDB(1, 4);
-                    gpuAudioProcessor.bufferSmoother(4, 5, true);
-
-                    //RMS & brightness
-                    gpuAudioProcessor.rmsComputer(0, 6, 0);
-                    gpuAudioProcessor.lr2ms(0, 7);
-                    gpuAudioProcessor.rmsComputer(7, 6, 1);
-                    //gpuAudioProcessor.highPassFilter(1, 2, 2);
-                    //gpuAudioProcessor.rmsComputer(2, 4, 1);
-                }
-        });
-    }
-}
-
 void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::timerCallback()
 {
     fpsLabel.setText("FPS: " + String(getGLFps(), 2), NotificationType::dontSendNotification);
-}
-
-void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::updateSampleRate()
-{
-    float alpha = exp(-1.0f / ((float)(syncBuffer.getSampleRate() / (double)(GPU_BUFFER_SIZE)) * releaseTime));
-
-    sharedContext.executeOnGLThread([this, alpha](OpenGLContext&) {
-        gpuAudioProcessor.setSmoothingAlpha(alpha);
-    }, false);
 }
 
 void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::parameterChanged(const String& paramID, float newValue)
 {
     if (paramID == Parameters::nameRT)
     {
-        releaseTime = newValue;
-        updateSampleRate();
+        gpuAudioProcessor.setReleaseTime(newValue);
     }
 }
 
@@ -219,8 +173,8 @@ MultiMeterAudioProcessorEditor::MultiMeterLookAndFeel::MultiMeterLookAndFeel()
     setColour(Label::ColourIds::textColourId, textColor);
     setColour(TextButton::ColourIds::textColourOnId, textColor);
     setColour(TextButton::ColourIds::textColourOffId, textColor);
-    setColour(TextButton::ColourIds::buttonOnColourId, BASECOLOR);
-    setColour(TextButton::ColourIds::buttonColourId, BASECOLOR.brighter(0.7f));
+    setColour(TextButton::ColourIds::buttonOnColourId, Parameters::BASECOLOR);
+    setColour(TextButton::ColourIds::buttonColourId, Parameters::BASECOLOR.brighter(0.7f));
 }
 
 void MultiMeterAudioProcessorEditor::MultiMeterLookAndFeel::drawButtonBackground(Graphics& g, Button& button, const Colour& backgroundColour, bool shouldDrawButtonAsHighlighted, bool shouldDrawButtonAsDown)

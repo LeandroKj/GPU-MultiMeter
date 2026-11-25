@@ -2,7 +2,7 @@
 #include "ShaderPreprocessor.h"
 
 SharedContextOpenGLComponent::SharedContextOpenGLComponent(const std::string& fragmentfilepath)
-    : code(ShaderPreprocessor::readAndParseShader(fragmentfilepath))
+    : code(ShaderPreprocessor::getInstance()->readAndParseShader(fragmentfilepath))
 {
     setName(fragmentfilepath);
     setOpaque(true);

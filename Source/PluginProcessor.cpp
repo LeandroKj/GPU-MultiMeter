@@ -1,17 +1,21 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
+#include "ShaderPreprocessor.h"
 #include "FragmentShadersSource.h"
 
 //==============================================================================
 MultiMeterAudioProcessor::MultiMeterAudioProcessor()
     : parameters(*this, nullptr, "MultiMeter", Parameters::createrParameterLayout())
 {
+    ShaderPreprocessor::getInstance()->setLog2ofBufferSize(Parameters::LOG2_GPU_BUFFER_SIZE);
+    ShaderPreprocessor::getInstance()->setBaseColor(Parameters::BASECOLOR);
+    ShaderPreprocessor::getInstance()->setShaderDirectory(FragmentSource::fragmentShadersDirectory);
 }
 
 MultiMeterAudioProcessor::~MultiMeterAudioProcessor()
 {
-
+    ShaderPreprocessor::deleteInstance();
 }
 
 //==============================================================================
@@ -79,7 +83,7 @@ void MultiMeterAudioProcessor::changeProgramName (int index, const juce::String&
 //==============================================================================
 void MultiMeterAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
-    syncBuffer.prepareToPlay(samplesPerBlock, sampleRate);
+    syncBuffer.prepareToPlay(1u << Parameters::LOG2_GPU_BUFFER_SIZE, samplesPerBlock, sampleRate);
 }
 
 void MultiMeterAudioProcessor::releaseResources()

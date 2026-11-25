@@ -34,7 +34,7 @@ private:
 	std::unordered_map<String, UpdateJob> updateJobs;
 	unsigned int numIterations = getNumIterations(Parameters::defaultRDSpeed);
 
-	void generateGrid(unsigned int w, unsigned int h);
+	void generateGrid();
 
 	bool pingpong = false;
 
@@ -42,5 +42,7 @@ private:
 	std::unique_ptr<ComputeShaderProgram> gridInitializer	= nullptr;
 
 	unsigned int gridTex;
+	unsigned int width = 1;
+	unsigned int height = 1;
 
 };

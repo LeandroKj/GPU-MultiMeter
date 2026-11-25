@@ -1,22 +1,22 @@
-#include <JuceHeader.h>
-
 #include "SyncBuffer.h"
-#include "Utilities.h"
 
 SyncBuffer::SyncBuffer()
+    : glFunction([](const float* const*){})
 {
     syncBuffer[0].clear();
     syncBuffer[1].clear();
 }
 
-void SyncBuffer::prepareToPlay(int samplesPerBlock, double sr)
+void SyncBuffer::prepareToPlay(unsigned int gpubuffersize, int samplesPerBlock, double sr)
 {
     const ScopedLock lock(syncBufferLock);
 
     sampleRate = sr;
 
-	syncBuffer[0].setSize(2, GPU_BUFFER_SIZE);
-	syncBuffer[1].setSize(2, GPU_BUFFER_SIZE);
+    gpuBlockSize = gpubuffersize;
+
+	syncBuffer[0].setSize(2, gpuBlockSize);
+	syncBuffer[1].setSize(2, gpuBlockSize);
 	memoryBuffer.setSize(2, samplesPerBlock);
 
     sendActionMessage("samplerate");
@@ -35,6 +35,13 @@ void SyncBuffer::releaseResources()
 	memoryBuffer.setSize(0, 0);
 }
 
+void SyncBuffer::setGlFunction(std::function<void(const float* const*)> func)
+{
+    const ScopedLock lock(syncBufferLock);
+
+    glFunction = func;
+}
+
 void SyncBuffer::copyAudio(const AudioBuffer<float>&buffer)
 {
     if (!active) { return; }
@@ -46,17 +53,17 @@ void SyncBuffer::copyAudio(const AudioBuffer<float>&buffer)
 
     jassert(writeBufferIndex == 0 || writeBufferIndex == 1);
 
-    int availableSamples = int(GPU_BUFFER_SIZE - writeHead);
+    int availableSamples = int(gpuBlockSize - writeHead);
     int leftoverSamples = numSamples - availableSamples;
 
     for (int stereoChannel = 0; stereoChannel < 2; stereoChannel++)
     {
-        syncBuffer[writeBufferIndex].copyFrom(stereoChannel, 0, memoryBuffer.getReadPointer(stereoChannel), jmin(memoryLeftover, GPU_BUFFER_SIZE));
+        syncBuffer[writeBufferIndex].copyFrom(stereoChannel, 0, memoryBuffer.getReadPointer(stereoChannel), jmin(memoryLeftover, gpuBlockSize));
         syncBuffer[writeBufferIndex].copyFrom(stereoChannel, writeHead, bufferData[stereoChannel], jmin(numSamples, availableSamples));
     }
     
     writeHead += numSamples;
-    writeHead %= GPU_BUFFER_SIZE;
+    writeHead %= gpuBlockSize;
 
     if (leftoverSamples >= 0)
     {
@@ -96,27 +103,35 @@ const float* const* SyncBuffer::getNextBuffer()
     return nullptr;
 }
 
-void SyncBuffer::executeOnNextBuffer(OpenGLContext& contextToExecuteOn, std::function<void(const float* const*)> func)
+void SyncBuffer::initGL(OpenGLContext& ctx)
 {
-    contextToExecuteOn.executeOnGLThread([func, this](OpenGLContext& ctx) { 
+    const ScopedLock lock(syncBufferLock);
 
-        const ScopedLock lock(syncBufferLock);
-
-        if (auto ptr = getNextBuffer())
-        {
-            if (ptr[0] && ptr[1])
-            {
-                func(ptr);
-            }
-        }
-
-    }, false);
+    context = &ctx;
 
 }
 
 double SyncBuffer::getSampleRate()
 {
     return sampleRate;
+}
+
+void SyncBuffer::processNextBuffer()
+{
+    if (context) {
+
+        context->executeOnGLThread([this](OpenGLContext& ctx) {
+
+            const ScopedLock lock(syncBufferLock);
+
+            if (auto ptr = getNextBuffer())
+            {
+                glFunction(ptr);
+            }
+
+            }, false);
+
+    }
 }
 
 void SyncBuffer::publishBuffer(int channel)
@@ -130,4 +145,5 @@ void SyncBuffer::publishBuffer(int channel)
     wFrameCount++;
 
     sendActionMessage("audioavailable");
+
 }

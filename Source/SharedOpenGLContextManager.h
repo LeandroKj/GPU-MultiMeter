@@ -2,7 +2,6 @@
 
 #include <JuceHeader.h>
 
-#include "Utilities.h"
 #include "GPUMemory.h"
 #include "SharedContextOpenGLComponent.h"
 

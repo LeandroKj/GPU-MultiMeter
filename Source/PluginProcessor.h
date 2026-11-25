@@ -6,6 +6,8 @@
 #include "SyncBuffer.h"
 #include "RDWindow.h"
 
+#define LEA_DEBUG
+
 //==============================================================================
 class MultiMeterAudioProcessor
     : public juce::AudioProcessor

@@ -5,11 +5,12 @@
 #include "SharedContextOpenGLComponent.h"
 #include "ComputeShaderProgram.h"
 
+
 static class FFTComponent
     : public SharedContextOpenGLComponent
 {
 public:
-    FFTComponent();
+    FFTComponent(unsigned int fftSize);
 
     void setFFTView(bool shouldShowSpectrogram);
 
@@ -26,6 +27,11 @@ private:
     unsigned int writeHead = 0;
 
     Atomic<bool> spectrogramShown = false;
+
+    const unsigned int MAX_FFT_HISTORY_STORED_BUFFERS = 1u << 9u;
+    const float INV_MAX_FFT_HISTORY_STORED_BUFFERS = 1.0f / (float)MAX_FFT_HISTORY_STORED_BUFFERS;
+    unsigned int fftBlockSize;
+    unsigned int numSpectrogramWorkGroups;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(FFTComponent);
 };

@@ -2,6 +2,31 @@
 
 using namespace juce::gl;
 
+bool GPUMemory::initialize(unsigned int blocksize, unsigned int numberOfFeatures, unsigned int numberOfStereoBuffers)
+{
+    blockSize = blocksize;
+
+    bool ok = true;
+
+    ok = ok && addSSBO(numberOfStereoBuffers, SSBOFormat::gpubuffer | SSBOFormat::stereo, SSBOName::audio);
+    ok = ok && addSSBO(numberOfFeatures, SSBOFormat::stereo, SSBOName::features);
+    ok = ok && addSSBO(2, SSBOFormat::gpubuffer | SSBOFormat::stereo | SSBOFormat::complex | SSBOFormat::doubles, SSBOName::fftaux);
+               
+    ok = ok && addSSBO(2 * blockSize * sizeof(float), SSBOName::twiddles);
+
+    std::vector<double> twiddles(blockSize);
+    double theta = (-2.0 * ShaderPreprocessor::PI / blockSize);
+    for (int k = 0; k < blockSize / 2; k++)
+    {
+        twiddles[2 * k] = cos(theta * k);
+        twiddles[2 * k + 1] = sin(theta * k);
+    }
+
+    ok = ok && fillSSBO(SSBOName::twiddles, 0, 2 * blockSize * sizeof(float), twiddles.data());
+
+    return ok;
+}
+
 bool GPUMemory::addSSBO(const unsigned int numberOfUnits, unsigned int format, SSBOName name)
 {
     unsigned int unitSizeInBytes = sizeof(float);
@@ -9,7 +34,7 @@ bool GPUMemory::addSSBO(const unsigned int numberOfUnits, unsigned int format, S
     if ((format & SSBOFormat::stereo) != 0) { unitSizeInBytes *= 2; }
     if ((format & SSBOFormat::doubles) != 0) { unitSizeInBytes *= 2; }
     if ((format & SSBOFormat::complex) != 0) { unitSizeInBytes *= 2; }
-    if ((format & SSBOFormat::gpubuffer) != 0) { unitSizeInBytes *= GPU_BUFFER_SIZE; }
+    if ((format & SSBOFormat::gpubuffer) != 0) { unitSizeInBytes *= blockSize; }
 
     return addSSBO(unitSizeInBytes * numberOfUnits, name);
 
@@ -38,6 +63,7 @@ bool GPUMemory::fillSSBO(SSBOName name, unsigned int offset, unsigned int numByt
     if (!bindSSBO(name) || numBytes > (SSBOs[name]->getSize() - offset) || data == nullptr) { jassertfalse;  return false; }
 
     glBufferSubData(gl::GL_SHADER_STORAGE_BUFFER, offset, numBytes, data);
+    glMemoryBarrier(GL_ALL_BARRIER_BITS);
     return true;
 }
 

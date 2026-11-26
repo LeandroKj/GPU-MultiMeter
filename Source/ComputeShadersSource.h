@@ -222,6 +222,7 @@ namespace ComputeSource
 				float sigma = 0.5 * atan(2 * innerProduct , (pow(magnitudes.x,2) - pow(magnitudes.y,2)));
 				buffers[u_CorrAndSigmaBufferIndex][1][i] = sigma;
 
+				//Principal spectral component
 				fftAuxBuffer[1][0][i] = fft[0] * cos(sigma) +  fft[1] * sin(sigma);
 
 			}
@@ -327,7 +328,7 @@ namespace ComputeSource
 				{
 					for (uint str = 16; str > 0; str = str >> 1)
 					{
-						//Purtroppo ci sono un botto di thread che non fanno nulla ma ha più senso così rispetto a dispatchare un altra shader
+						//Purtroppo c'è qualche thread che non fa nulla ma ha più senso così rispetto a dispatchare un altra shader
 						if (i < str)
 						{	
 							buffers[u_AuxBufferIndex][ch][i] += buffers[u_AuxBufferIndex][ch][i + str];
@@ -339,11 +340,11 @@ namespace ComputeSource
 
 					if (u_ShouldSmooth)
 					{
-						feats[u_RMSIndex][ch] = max(buffers[u_AuxBufferIndex][ch][0], feats[u_RMSIndex][ch] * u_Alpha);
+						feats[u_RMSIndex][ch] = max(sqrt(buffers[u_AuxBufferIndex][ch][0]), feats[u_RMSIndex][ch] * u_Alpha);
 					}
 					else
 					{
-						feats[u_RMSIndex][ch] = buffers[u_AuxBufferIndex][ch][0];
+						feats[u_RMSIndex][ch] = sqrt(buffers[u_AuxBufferIndex][ch][0]);
 					}
 		
 				}

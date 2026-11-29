@@ -17,7 +17,6 @@ bool OpenGLAudioEngine::prepareToPlay(unsigned int log2ofblocksize)
     shaders.clear();
     try
     {
-        addUnit(partialPeakFinderUnit,          ComputeSource::PartialPeakFinder            );
         addUnit(gainApplierUnit,                ComputeSource::GainApplier                  );
         addUnit(highPassFilterUnit,             ComputeSource::HighPassFilter               );
         addUnit(butterfliesUnit,                ComputeSource::ButterfliesComputer          );
@@ -99,22 +98,6 @@ void OpenGLAudioEngine::toNormalizedDB(const unsigned int srcBufferIndex, const 
     setUniform("u_SrcBufferIndex", srcBufferIndex);
     setUniform("u_DestBufferIndex", destBufferIndex);
     compute(numWorkGroups, 2);
-}
-
-void OpenGLAudioEngine::magnitudeComputer(const unsigned int srcBufferIndex, const unsigned int auxBufferIndex, const unsigned int magnitudeIndex, const unsigned int inverseMagnitudeIndex)
-{
-    gainApplier(srcBufferIndex, auxBufferIndex, 1.0f);
-
-    bind(partialPeakFinderUnit);
-    setUniform("u_SrcBufferIndex", srcBufferIndex);
-    setUniform("u_AuxBufferIndex", auxBufferIndex);
-    setUniform("u_MagnitudeIndex", magnitudeIndex);
-    setUniform("u_InverseMagnitudeIndex", inverseMagnitudeIndex);
-    for (int numGroups = blockSize / (2); numGroups > 0; numGroups /= 2)
-    {
-        compute(numGroups);
-    }
-
 }
 
 void OpenGLAudioEngine::rmsComputer(const unsigned int srcBufferIndex, const unsigned int auxBufferIndex, const unsigned int rmsIndex)

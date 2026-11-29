@@ -21,10 +21,6 @@ public:
     void lr2ms(const unsigned int srcBufferIndex, const unsigned int destBufferIndex);
     void buffersMultiplier(const unsigned int src1BufferIndex, const unsigned int src2BufferIndex, const unsigned int destBufferIndex, bool divide = false);
     void toNormalizedDB(const unsigned int srcBufferIndex, const unsigned int destBufferIndex);
-
-    //Questo va rinominato in "peakfinder" perchè magnitude vuol dire un'altra cosa
-    void magnitudeComputer(const unsigned int srcBufferIndex, const unsigned int auxBufferIndex, const unsigned int magnitudeIndex, const unsigned int reverseMagnitudeIndex);
-
     void rmsComputer(const unsigned int srcBufferIndex, const unsigned int auxBufferIndex, const unsigned int rmsIndex);
     void fftComputer(const unsigned int srcBufferIndex, const unsigned int destBufferIndex);
     void bmsComputer(const unsigned int srcBufferIndex, const unsigned int separatedMagnitudesBufferIndex, const unsigned int mixedMagnitudesBufferIndex, const unsigned int corrAndSigmaBufferIndex);
@@ -44,7 +40,6 @@ private:
 
     enum DSPUnit
     {
-        partialPeakFinderUnit,
         gainApplierUnit,
         highPassFilterUnit,
         butterfliesUnit,

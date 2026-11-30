@@ -3,7 +3,10 @@
 #include "ShaderPreprocessor.h"
 #include "ComputeShadersSource.h"
 
-bool OpenGLAudioEngine::prepareToPlay(unsigned int log2ofblocksize)
+bool OpenGLAudioEngine::prepareToPlay(unsigned int log2ofblocksize
+                                    , unsigned int numberOfStereoBuffers
+                                    , unsigned int numberOfFeatures
+                                    , unsigned int auxiliaryBufferIndex)
 {
     if (!OpenGLContext::getCurrentContext())
     {
@@ -13,6 +16,12 @@ bool OpenGLAudioEngine::prepareToPlay(unsigned int log2ofblocksize)
     log2ofBufferSize = log2ofblocksize;
     blockSize = 1 << log2ofBufferSize;
     numWorkGroups = blockSize / ShaderPreprocessor::GPU_WARP;
+
+    if (numberOfStereoBuffers == 0) { jassertfalse; return false; }
+    maxAudioIndex = numberOfStereoBuffers - 1;
+    auxBufferIndex = auxiliaryBufferIndex;
+
+    maxFeatureIndex = numberOfFeatures - 1;
 
     shaders.clear();
     try
@@ -51,9 +60,9 @@ void OpenGLAudioEngine::highPassFilter(const unsigned int srcBufferIndex, const 
     jassert(srcBufferIndex != destBufferIndex);
 
     bind(highPassFilterUnit);
-    setUniform("u_SrcBufferIndex", srcBufferIndex);
-    setUniform("u_DestBufferIndex", destBufferIndex);
-    setUniform("u_LastSampleIndex", lastSampleIndex);
+    setAudioIndex("u_SrcBufferIndex", srcBufferIndex);
+    setAudioIndex("u_DestBufferIndex", destBufferIndex);
+    setAudioIndex("u_LastSampleIndex", lastSampleIndex);
     compute(numWorkGroups, 2);
 }
 
@@ -68,7 +77,7 @@ void OpenGLAudioEngine::gainApplier(const unsigned int srcBufferIndex, const uns
 void OpenGLAudioEngine::gainApplier(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, const unsigned int featureIndex)
 {
     bindGain(srcBufferIndex, destBufferIndex);
-    setUniform("u_FeatureIndex", featureIndex);
+    setFeatureIndex("u_FeatureIndex", featureIndex);
     setUniform("u_Type", GainApplierType::feature);
     compute(numWorkGroups, 2);
 }
@@ -78,8 +87,8 @@ void OpenGLAudioEngine::lr2ms(const unsigned int srcBufferIndex, const unsigned 
     jassert(srcBufferIndex != destBufferIndex);
 
     bind(lr2msUnit);
-    setUniform("u_SrcBufferIndex", srcBufferIndex);
-    setUniform("u_DestBufferIndex", destBufferIndex);
+    setAudioIndex("u_SrcBufferIndex", srcBufferIndex);
+    setAudioIndex("u_DestBufferIndex", destBufferIndex);
     compute(numWorkGroups, 2);
 
 }
@@ -87,7 +96,7 @@ void OpenGLAudioEngine::lr2ms(const unsigned int srcBufferIndex, const unsigned 
 void OpenGLAudioEngine::buffersMultiplier(const unsigned int src1BufferIndex, const unsigned int src2BufferIndex, const unsigned int destBufferIndex, bool divide)
 {
     bindGain(src1BufferIndex, destBufferIndex);
-    setUniform("u_Src2BufferIndex", src2BufferIndex);
+    setAudioIndex("u_Src2BufferIndex", src2BufferIndex);
     setUniform("u_Type", divide ? GainApplierType::reciprocalPerSample : GainApplierType::perSample);
     compute(numWorkGroups, 2);
 }
@@ -95,40 +104,76 @@ void OpenGLAudioEngine::buffersMultiplier(const unsigned int src1BufferIndex, co
 void OpenGLAudioEngine::toNormalizedDB(const unsigned int srcBufferIndex, const unsigned int destBufferIndex)
 {
     bind(dbNormaliserUnit);
-    setUniform("u_SrcBufferIndex", srcBufferIndex);
-    setUniform("u_DestBufferIndex", destBufferIndex);
+    setAudioIndex("u_SrcBufferIndex", srcBufferIndex);
+    setAudioIndex("u_DestBufferIndex", destBufferIndex);
     compute(numWorkGroups, 2);
 }
 
-void OpenGLAudioEngine::rmsComputer(const unsigned int srcBufferIndex, const unsigned int auxBufferIndex, const unsigned int rmsIndex)
+void OpenGLAudioEngine::prepareRMS(const unsigned int srcBufferIndex)
 {
-    bindGain(srcBufferIndex, auxBufferIndex);
+    bind(gainApplierUnit);
+    setAudioIndex("u_SrcBufferIndex", srcBufferIndex);
+    setUniform("u_DestBufferIndex", auxBufferIndex);
     setUniform("u_Type", GainApplierType::perSample | GainApplierType::simpleFloat);
-    setUniform("u_Src2BufferIndex", srcBufferIndex);
+    setAudioIndex("u_Src2BufferIndex", srcBufferIndex);
     setUniform("u_Gain", 1.0f / blockSize);
     compute(numWorkGroups, 2);
+}
 
+void OpenGLAudioEngine::prepareRMSSum(bool shouldSmooth, bool isCalculatingBrightness, const unsigned int destFeatureIndex)
+{
     bind(bufferSummerUnit);
+    setUniform("u_ShouldSmooth", (unsigned int)shouldSmooth);
+    setUniform("u_CalculatingBrightness", (unsigned int)isCalculatingBrightness);
     setUniform("u_AuxBufferIndex", auxBufferIndex);
-    setUniform("u_RMSIndex", rmsIndex);
+    setFeatureIndex("u_ValueIndex", destFeatureIndex);
+
+}
+
+void OpenGLAudioEngine::runRMSSum()
+{
     for (int numWG = numWorkGroups / 2; numWG > 0; numWG = numWG >> 1)
     {
         compute(numWG, 2);
     }
+}
+
+void OpenGLAudioEngine::brightnessComputer(const unsigned int nonSmoothedPreHpRMSIndex, const unsigned int postHpBufferIndex, const unsigned int brightnessIndex)
+{
+    prepareRMS(postHpBufferIndex);
+
+    prepareRMSSum(false, true, brightnessIndex);
+    setFeatureIndex("u_CoBEDenominatorIndex", nonSmoothedPreHpRMSIndex);
+
+    runRMSSum();
+}
+
+void OpenGLAudioEngine::rmsComputer(const unsigned int srcBufferIndex, const unsigned int rmsIndex, const int smoothedRmsIndex)
+{
+    prepareRMS(srcBufferIndex);
+
+    prepareRMSSum((unsigned int)(smoothedRmsIndex >= 0), false, rmsIndex);
+    
+    if (smoothedRmsIndex >= 0)
+    {
+        setFeatureIndex("u_SmoothedRMSIndex", smoothedRmsIndex);
+    }
+
+    runRMSSum();
 
 }
 
 void OpenGLAudioEngine::bindGain(const unsigned int srcBufferIndex, const unsigned int destBufferIndex)
 {
     bind(gainApplierUnit);
-    setUniform("u_SrcBufferIndex", srcBufferIndex);
-    setUniform("u_DestBufferIndex", destBufferIndex);
+    setAudioIndex("u_SrcBufferIndex", srcBufferIndex);
+    setAudioIndex("u_DestBufferIndex", destBufferIndex);
 }
 
 void OpenGLAudioEngine::computeFFT(const unsigned int srcBufferIndex)
 {
     bind(fftPreparationUnit);
-    setUniform("u_SrcBufferIndex", srcBufferIndex);
+    setAudioIndex("u_SrcBufferIndex", srcBufferIndex);
     compute(numWorkGroups, 2);
 
     bind(butterfliesUnit);
@@ -144,7 +189,7 @@ void OpenGLAudioEngine::computeComplexMagnitude(const unsigned int srcFFTBufferI
 {
     bind(complexMagnitudeComputerUnit);
     setUniform("u_SrcFFTBufferIndex", srcFFTBufferIndex);
-    setUniform("u_DestBufferIndex", destBufferIndex);
+    setAudioIndex("u_DestBufferIndex", destBufferIndex);
     compute(numWorkGroups, 2);
 }
 
@@ -161,8 +206,8 @@ void OpenGLAudioEngine::bmsComputer(const unsigned int srcBufferIndex, const uns
     fftComputer(srcBufferIndex, separatedMagnitudesBufferIndex);
 
     bind(bmsComputerUnit);
-    setUniform("u_CorrAndSigmaBufferIndex", corrAndSigmaBufferIndex);
-    setUniform("u_MagnitudesBufferIndex", separatedMagnitudesBufferIndex);
+    setAudioIndex("u_CorrAndSigmaBufferIndex", corrAndSigmaBufferIndex);
+    setAudioIndex("u_MagnitudesBufferIndex", separatedMagnitudesBufferIndex);
     compute(numWorkGroups);
 
     computeComplexMagnitude(1, mixedMagnitudesBufferIndex);
@@ -172,8 +217,8 @@ void OpenGLAudioEngine::bmsComputer(const unsigned int srcBufferIndex, const uns
 void OpenGLAudioEngine::bufferSmoother(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, bool isAlreadyDB)
 {
     bind(bufferSmootherUnit);
-    setUniform("u_SrcBufferIndex", srcBufferIndex);
-    setUniform("u_DestBufferIndex", destBufferIndex);
+    setAudioIndex("u_SrcBufferIndex", srcBufferIndex);
+    setAudioIndex("u_DestBufferIndex", destBufferIndex);
     setUniform("u_Linear", (unsigned int)isAlreadyDB);
     compute(numWorkGroups, 2);
 }
@@ -193,6 +238,18 @@ void OpenGLAudioEngine::setUniform(const std::string& name, unsigned int i0)
         shader->setUniform1ui(name, i0);
     }
 
+}
+
+void OpenGLAudioEngine::setAudioIndex(const std::string& name, unsigned int idx)
+{
+    if (idx > maxAudioIndex) { jassertfalse; return; }
+    setUniform(name, idx);
+}
+
+void OpenGLAudioEngine::setFeatureIndex(const std::string & name, unsigned int idx)
+{
+    if (idx > maxFeatureIndex) { jassertfalse; return; }
+    setUniform(name, idx);
 }
 
 void OpenGLAudioEngine::bind(DSPUnit shaderName)
@@ -239,7 +296,9 @@ void OpenGLAudioEngine::updateSmoothingValues()
     setUniform("u_DBCeil", dbCeiling);
 
     bind(bufferSummerUnit);
-    setUniform("u_Alpha", smoothingAlpha);
+    setUniform("u_Delta", 20.0f * log10(smoothingAlpha) / (dbCeiling - dbFloor));
+    setUniform("u_DBFloor", dbFloor);
+    setUniform("u_DBCeil", dbCeiling);
 
     bind(bufferSmootherUnit);
     setUniform("u_Alpha", smoothingAlpha);

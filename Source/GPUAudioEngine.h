@@ -9,7 +9,10 @@ public:
 
     OpenGLAudioEngine() = default;
 
-    bool prepareToPlay(unsigned int log2ofblocksize);
+    bool prepareToPlay(unsigned int log2ofblocksize
+                    , unsigned int numberOfStereoBuffers
+                    , unsigned int numberOfFeatures
+                    , unsigned int auxiliaryBufferIndex);
     void releaseResources();
 
     void setSmoothingAlpha(float alpha);
@@ -21,7 +24,8 @@ public:
     void lr2ms(const unsigned int srcBufferIndex, const unsigned int destBufferIndex);
     void buffersMultiplier(const unsigned int src1BufferIndex, const unsigned int src2BufferIndex, const unsigned int destBufferIndex, bool divide = false);
     void toNormalizedDB(const unsigned int srcBufferIndex, const unsigned int destBufferIndex);
-    void rmsComputer(const unsigned int srcBufferIndex, const unsigned int auxBufferIndex, const unsigned int rmsIndex);
+    void rmsComputer(const unsigned int srcBufferIndex, const unsigned int rmsIndex, const int smoothedRmsIndex = -1);
+    void brightnessComputer(const unsigned int nonSmoothedPreHpRMSIndex,const unsigned int postHpBufferIndex, const unsigned int brightnessIndex);
     void fftComputer(const unsigned int srcBufferIndex, const unsigned int destBufferIndex);
     void bmsComputer(const unsigned int srcBufferIndex, const unsigned int separatedMagnitudesBufferIndex, const unsigned int mixedMagnitudesBufferIndex, const unsigned int corrAndSigmaBufferIndex);
     void bufferSmoother(const unsigned int srcBufferIndex, const unsigned int destBufferIndex, bool isAlreadyDB = false);
@@ -70,8 +74,18 @@ private:
     void setUniform(const std::string& name, float f0);
     void setUniform(const std::string& name, unsigned int i0);
 
+    void setAudioIndex(const std::string& name, unsigned int idx);
+    void setFeatureIndex(const std::string& name, unsigned int idx);
+    unsigned int maxAudioIndex = 0;
+    int maxFeatureIndex = 0;
+    unsigned int auxBufferIndex = 0;
+
     void computeFFT(const unsigned int srcBufferIndex);
     void computeComplexMagnitude(const unsigned int srcFFTBufferIndex, const unsigned int destBufferIndex);
+
+    void prepareRMS(const unsigned int srcBufferIndex);
+    void prepareRMSSum(bool shouldSmooth, bool isCalculatingBrightness, const unsigned int destFeatureIndex);
+    void runRMSSum();
 
     void compute(const unsigned int xGroupsize = 1, const unsigned int yGroupsize = 1, const unsigned int zGroupsize = 1) const;
 

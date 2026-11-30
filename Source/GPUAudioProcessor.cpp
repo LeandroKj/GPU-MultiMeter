@@ -19,8 +19,8 @@ bool GPUAudioProcessor::prepareToPlay(unsigned int log2ofblocksize, unsigned int
 
     incomingAudioBufferIndex = receivedAudioBufferIndex;
 
-    ok = ok && memory.initialize(gpuBlockSize, numberOfFeatures, numberOfStereoBuffers);
-    ok = ok && engine.prepareToPlay(log2ofblocksize);
+    ok = ok && memory.initialize(gpuBlockSize, numberOfFeatures, numberOfStereoBuffers + 1);
+    ok = ok && engine.prepareToPlay(log2ofblocksize, numberOfStereoBuffers, numberOfFeatures, numberOfStereoBuffers);
 
     if (ok)
     {

@@ -85,7 +85,7 @@ bool MultiMeterAudioProcessorEditor::MultiMeterMainComponent::prepare()
 {
     bool ok = true;
 
-    ok = ok && gpuAudioProcessor.prepareToPlay(Parameters::LOG2_GPU_BUFFER_SIZE, 5, 10, 0);
+    ok = ok && gpuAudioProcessor.prepareToPlay(Parameters::LOG2_GPU_BUFFER_SIZE, 16, 15, 0);
     gpuAudioProcessor.setDBNormalizationRange(-90.0f, 6.0f);
     gpuAudioProcessor.setProcessingFunction([](GPUAudioProcessor::Engine& engine)
         {
@@ -95,11 +95,14 @@ bool MultiMeterAudioProcessorEditor::MultiMeterMainComponent::prepare()
             engine.bufferSmoother(4, 5, true);
 
             //RMS & brightness
-            engine.rmsComputer(0, 6, 0);
+            engine.rmsComputer(0, 0, 1);
+            engine.highPassFilter(0, 6, 2);
+            engine.brightnessComputer(0, 6, 3);
+
             engine.lr2ms(0, 7);
-            engine.rmsComputer(7, 6, 1);
-            //engine.highPassFilter(1, 2, 2);
-            //engine.rmsComputer(2, 4, 1);
+            engine.rmsComputer(7, 4, 5);
+            engine.highPassFilter(7, 8, 6);
+            engine.brightnessComputer(4, 8, 7);
         });
 
     {
@@ -169,8 +172,9 @@ void MultiMeterAudioProcessorEditor::MultiMeterMainComponent::parameterChanged(c
 
 MultiMeterAudioProcessorEditor::MultiMeterLookAndFeel::MultiMeterLookAndFeel()
 {
-    Colour textColor = Colours::black.contrasting(1.0f);
+    Colour textColor = Parameters::BACKGROUNDCOLOR.contrasting(1.0f);
     setColour(Label::ColourIds::textColourId, textColor);
+    setColour(Slider::ColourIds::textBoxTextColourId, textColor);
     setColour(TextButton::ColourIds::textColourOnId, textColor);
     setColour(TextButton::ColourIds::textColourOffId, textColor);
     setColour(TextButton::ColourIds::buttonOnColourId, Parameters::BASECOLOR);

@@ -267,7 +267,7 @@ namespace ComputeSource
 				uint i = gl_GlobalInvocationID.x;
 				uint ch = gl_GlobalInvocationID.y;
 				
-				float db = 20.0 * log((1.0 + float(i != 0 && i!= GPU_BUFFER_SIZE - 1)) * buffers[u_SrcBufferIndex][ch][i]  / float(GPU_BUFFER_SIZE)) / log(10.0);
+				float db = 20.0 * log((1.0 + float(i != 0 && i!= GPU_BUFFER_SIZE - 1)) * buffers[u_SrcBufferIndex][ch][i]  / float(GPU_BUFFER_SIZE)) / log(10);
 				buffers[u_DestBufferIndex][ch][i] = 1 + (db - u_DBCeil) / (u_DBCeil - u_DBFloor);
 
 			}
@@ -281,11 +281,21 @@ namespace ComputeSource
 			#pragma ssbo audio write
 			#pragma ssbo features write
 
+			#pragma PI
+
 			uniform uint u_AuxBufferIndex;
-			uniform uint u_RMSIndex;
+			uniform uint u_ValueIndex;
 			uniform uint u_Stride;
+
 			uniform bool u_ShouldSmooth = true;
-			uniform float u_Alpha = 0.9;
+			uniform uint u_SmoothedRMSIndex;
+			uniform float u_Delta = 0.001;
+
+			uniform bool u_CalculatingBrightness = false;
+			uniform uint u_CoBEDenominatorIndex;
+
+			uniform float u_DBFloor;
+			uniform float u_DBCeil;
 
 			void main()
 			{
@@ -308,14 +318,25 @@ namespace ComputeSource
 						memoryBarrier();
 						barrier();
 					}
+					
+					if (i == 0) {
 
-					if (u_ShouldSmooth)
-					{
-						feats[u_RMSIndex][ch] = max(sqrt(buffers[u_AuxBufferIndex][ch][0]), feats[u_RMSIndex][ch] * u_Alpha);
-					}
-					else
-					{
-						feats[u_RMSIndex][ch] = sqrt(buffers[u_AuxBufferIndex][ch][0]);
+						float value = sqrt(buffers[u_AuxBufferIndex][ch][0]);
+
+
+						if (u_CalculatingBrightness) {
+							value = pow(2.0 * INV_PI * asin(value * 0.5 / feats[u_CoBEDenominatorIndex][ch]), 0.3);
+						}
+
+						feats[u_ValueIndex][ch] = value;
+
+						if (u_ShouldSmooth) {
+
+							value = 1.0 + (20.0 * (log(value)/log(10.0)) - u_DBCeil) / (u_DBCeil - u_DBFloor);
+							feats[u_SmoothedRMSIndex][ch] = max(value, feats[u_SmoothedRMSIndex][ch] + u_Delta);
+						}
+
+
 					}
 		
 				}

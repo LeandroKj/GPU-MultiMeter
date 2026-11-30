@@ -93,14 +93,7 @@ void MultiMeterAudioProcessor::releaseResources()
 
 void MultiMeterAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiMessages)
 {
-    juce::ScopedNoDenormals noDenormals;
-
-    //Metering
     syncBuffer.copyAudio(buffer);
-
-    //Processing
-    buffer.clear(); //MUTA L'AUDIO ATTENZIONE
-
 }
 
 //==============================================================================

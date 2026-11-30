@@ -77,8 +77,6 @@ namespace ComputeSource
 				uint i = gl_GlobalInvocationID.x;
 				uint ch = gl_GlobalInvocationID.y;
 
-				float s = buffers[u_SrcBufferIndex][ch][i];
-
 				float prev;
 				if (i==0)
 				{
@@ -88,7 +86,7 @@ namespace ComputeSource
 					prev = buffers[u_SrcBufferIndex][ch][i-1];
 				}
 
-				buffers[u_DestBufferIndex][ch][i] = s - prev;
+				buffers[u_DestBufferIndex][ch][i] = buffers[u_SrcBufferIndex][ch][i] - prev;
 	
 			}
 		)";

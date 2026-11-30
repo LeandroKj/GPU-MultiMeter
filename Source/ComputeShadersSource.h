@@ -323,8 +323,11 @@ namespace ComputeSource
 
 
 						if (u_CalculatingBrightness) {
-							value = pow(2.0 * INV_PI * asin(value * 0.5 / feats[u_CoBEDenominatorIndex][ch]), 0.3);
-						}
+							if (feats[u_CoBEDenominatorIndex][ch] > 0.0)
+							{
+								value = pow(2.0 * INV_PI * asin(value * 0.5 / feats[u_CoBEDenominatorIndex][ch]), 0.3);
+							} else { value = 0.0;}
+						} 
 
 						feats[u_ValueIndex][ch] = value;
 

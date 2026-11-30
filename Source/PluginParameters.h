@@ -7,8 +7,8 @@ namespace Parameters
 {
     constexpr unsigned int LOG2_GPU_BUFFER_SIZE = 10u;
 
-    constexpr unsigned int GRID_WIDTH = 25 * ShaderPreprocessor::GPU_WARP;
-    constexpr unsigned int GRID_HEIGHT = 25 * ShaderPreprocessor::GPU_WARP;
+    constexpr unsigned int GRID_WIDTH =     25 * ShaderPreprocessor::GPU_WARP;
+    constexpr unsigned int GRID_HEIGHT =    25 * ShaderPreprocessor::GPU_WARP;
 
     constexpr float FPS = 60.0f;
 

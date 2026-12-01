@@ -4,17 +4,18 @@
 #include "ShaderPreprocessor.h"
 
 //Sono solo un aiuto questi
-enum SSBOFormat : unsigned int
-{
-	stereo	= 1u << 0u,
-	doubles	= 1u << 1u,
-	complex	= 1u << 2u,
-	gpubuffer	= 1u << 3u
-};
 
 class GPUMemory
 {
 public:
+
+	enum SSBOFormat : unsigned int
+	{
+		stereo = 1u << 0u,
+		doubles = 1u << 1u,
+		complex = 1u << 2u,
+		gpubuffer = 1u << 3u
+	};
 
     GPUMemory() = default;
 

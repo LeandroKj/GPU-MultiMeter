@@ -23,15 +23,15 @@ public:
 	bool initialize(unsigned int blocksize, unsigned int numberOfFeatures, unsigned int numberOfStereoBuffers);
 
     bool bindSSBO(SSBOName name);
-
+    bool addSSBO(const unsigned int numberOfUnits, unsigned int format, SSBOName name);
 	bool fillSSBO(SSBOName name, unsigned int offset, unsigned int numBytes, const void* data);
+
     void releaseResources();
 
 	void rebindSSBOBases() const;
 
 private:
 
-    bool addSSBO(const unsigned int numberOfUnits, unsigned int format, SSBOName name);
     bool addSSBO(const unsigned int numBytes, SSBOName name);
 
 	class SSBO

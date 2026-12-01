@@ -109,6 +109,23 @@ void SyncBuffer::initGL(OpenGLContext& ctx)
 
     context = &ctx;
 
+    {
+        MessageManagerLock lock;
+        addChangeListener(this);
+    }
+
+}
+
+void SyncBuffer::stopGL()
+{
+    const ScopedLock lock(syncBufferLock);
+
+    context = nullptr;
+
+    {
+        MessageManagerLock lock;
+        removeChangeListener(this);
+    }
 }
 
 double SyncBuffer::getSampleRate()
@@ -116,21 +133,24 @@ double SyncBuffer::getSampleRate()
     return sampleRate;
 }
 
-void SyncBuffer::processNextBuffer()
-{
-    if (context) {
+void SyncBuffer::changeListenerCallback(ChangeBroadcaster* source) {
 
-        context->executeOnGLThread([this](OpenGLContext& ctx) {
+    if (source == this)
+    {
+        if (context) {
 
-            const ScopedLock lock(syncBufferLock);
+            context->executeOnGLThread([this](OpenGLContext& ctx) {
 
-            if (auto ptr = getNextBuffer())
-            {
-                glFunction(ptr);
-            }
+                const ScopedLock lock(syncBufferLock);
 
-            }, false);
+                if (auto ptr = getNextBuffer())
+                {
+                    glFunction(ptr);
+                }
 
+                }, false);
+
+        }
     }
 }
 
@@ -144,6 +164,6 @@ void SyncBuffer::publishBuffer(int channel)
 
     wFrameCount++;
 
-    sendActionMessage("audioavailable");
+    sendChangeMessage();
 
 }

@@ -4,25 +4,26 @@
 
 class SyncBuffer
 	: public ActionBroadcaster
+	, private ChangeBroadcaster
+	, private ChangeListener
 {
 public:
 
 	SyncBuffer();
 
 	void prepareToPlay(unsigned int gpubuffersize, int samplesPerBlock, double sr);
+	void copyAudio(const AudioBuffer<float>& buffer);
+	void releaseResources();
 
 	void initGL(OpenGLContext& ctx);
 	void setGlFunction(std::function<void(const float* const*)> func);
-
-	void copyAudio(const AudioBuffer<float>& buffer);
-
-	void processNextBuffer();
-
-	void releaseResources();
+	void stopGL();
 
 	double getSampleRate();
 
 private:
+
+	void changeListenerCallback(ChangeBroadcaster* source) override;
 
 	void publishBuffer(int channel);
 	const float* const* getNextBuffer();

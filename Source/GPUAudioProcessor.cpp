@@ -38,6 +38,8 @@ bool GPUAudioProcessor::prepareToPlay(unsigned int log2ofblocksize, unsigned int
 
 void GPUAudioProcessor::releaseResources()
 {
+    syncbuffer.stopGL();
+
     {
         MessageManagerLock lk;
         syncbuffer.removeActionListener(this);
@@ -84,10 +86,6 @@ void GPUAudioProcessor::actionListenerCallback(const String & message)
     if (message == "samplerate") {
 
         updateAlpha();
-    }
-    else if (message == "audioavailable")
-    {
-        syncbuffer.processNextBuffer();
     }
 }
 

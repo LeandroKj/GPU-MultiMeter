@@ -3,8 +3,6 @@
 
 #include "ShaderPreprocessor.h"
 
-typedef ShaderPreprocessor::SSBOName SSBOName;
-
 //Sono solo un aiuto questi
 enum SSBOFormat : unsigned int
 {
@@ -24,6 +22,7 @@ public:
 
     bool bindSSBO(SSBOName name);
     bool addSSBO(const unsigned int numberOfUnits, unsigned int format, SSBOName name);
+    bool addSSBO(const unsigned int numBytes, SSBOName name);
 	bool fillSSBO(SSBOName name, unsigned int offset, unsigned int numBytes, const void* data);
 
     void releaseResources();
@@ -32,7 +31,6 @@ public:
 
 private:
 
-    bool addSSBO(const unsigned int numBytes, SSBOName name);
 
 	class SSBO
 	{

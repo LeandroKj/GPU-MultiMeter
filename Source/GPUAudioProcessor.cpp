@@ -56,8 +56,8 @@ void GPUAudioProcessor::setProcessingFunction(std::function<void(Engine&)> funct
     syncbuffer.setGlFunction([this, function, gpuBlockSizeInBytes, offset](const float* const* audioData)
         {
             //Servono dei controlli per capire se gli indici superano le capacità degli SSBO
-            if (memory.fillSSBO(ShaderPreprocessor::SSBOName::audio, offset, gpuBlockSizeInBytes, audioData[0])
-                && memory.fillSSBO(ShaderPreprocessor::SSBOName::audio, offset + gpuBlockSizeInBytes, gpuBlockSizeInBytes, audioData[1]))
+            if (memory.fillSSBO(SSBOName::audio, offset, gpuBlockSizeInBytes, audioData[0])
+                && memory.fillSSBO(SSBOName::audio, offset + gpuBlockSizeInBytes, gpuBlockSizeInBytes, audioData[1]))
             {
                 function(engine);
             }

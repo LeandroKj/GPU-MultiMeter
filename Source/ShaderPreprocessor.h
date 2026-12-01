@@ -5,20 +5,20 @@
 #include <fstream>
 #include <sstream>
 
+enum SSBOName
+{
+    audio,
+    features,
+    twiddles,
+    fftaux
+};
+
 class ShaderPreprocessor
 {
 public:
 
     static constexpr unsigned int GPU_WARP = 32u; //Assunzione valida per la maggior parte delle GPU moderne
     static constexpr double PI = 3.141592653589793115997963468544185161590576171875;
-
-    enum SSBOName
-    {
-        audio,
-        features,
-        twiddles,
-        fftaux
-    };
 
     enum DirectiveType
     {
@@ -34,6 +34,7 @@ public:
     void setBaseColor(Colour color);
 
     void addDirective(const String& keyword, DirectiveType type, const String& name, var value);
+    void addSSBODeclaration(SSBOName id, const String& keyword, const String& layout);
 
     static std::string getVertexSource();
 

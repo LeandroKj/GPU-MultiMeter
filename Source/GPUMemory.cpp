@@ -11,7 +11,6 @@ bool GPUMemory::initialize(unsigned int blocksize, unsigned int numberOfFeatures
     ok = ok && addSSBO(numberOfStereoBuffers, SSBOFormat::gpubuffer | SSBOFormat::stereo, SSBOName::audio);
     ok = ok && addSSBO(numberOfFeatures, SSBOFormat::stereo, SSBOName::features);
     ok = ok && addSSBO(2, SSBOFormat::gpubuffer | SSBOFormat::stereo | SSBOFormat::complex | SSBOFormat::doubles, SSBOName::fftaux);
-               
     ok = ok && addSSBO(2 * blockSize * sizeof(float), SSBOName::twiddles);
 
     std::vector<double> twiddles(blockSize);

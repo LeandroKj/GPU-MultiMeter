@@ -4,10 +4,10 @@ JUCE_IMPLEMENT_SINGLETON(ShaderPreprocessor);
 
 ShaderPreprocessor::ShaderPreprocessor()
 {
-    ssboMap["audio"] =  { audio, "float buffers[][2][GPU_BUFFER_SIZE]" };
-    ssboMap["features"] = { features, "vec2 feats[]" };
-    ssboMap["twiddles"] = { twiddles, "dvec2 twidds[]" };
-    ssboMap["fftaux"] = { fftaux, "dvec2 fftAuxBuffer[2][2][GPU_BUFFER_SIZE]" };
+    addSSBODeclaration(audio, "audio", "float buffers[][2][GPU_BUFFER_SIZE]");
+    addSSBODeclaration(features, "features", "vec2 feats[]");
+    addSSBODeclaration(twiddles, "twiddles", "dvec2 twidds[]");
+    addSSBODeclaration(fftaux, "fftaux", "dvec2 fftAuxBuffer[2][2][GPU_BUFFER_SIZE]");
 
     addDirective("PI", define, "PI", PI);
     addDirective("PI", define, "INV_PI", 1.0 / PI);
@@ -77,6 +77,13 @@ void ShaderPreprocessor::addDirective(const String& keyword, DirectiveType type,
     }
 
     macros[keyword].addIfNotAlreadyThere(dirStr);
+
+}
+
+void ShaderPreprocessor::addSSBODeclaration(SSBOName id, const String& keyword, const String& layout)
+{
+    jassert(ssboMap.find(keyword.toStdString()) == ssboMap.end());
+    ssboMap[keyword.toStdString()] = {id, layout.toStdString()};
 
 }
 

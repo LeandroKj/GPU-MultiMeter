@@ -81,12 +81,14 @@ bool FFTComponent::initialise(OpenGLShaderProgram&)
 	glBindImageTexture(1, spectro, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA32F);
 	glBindTextureUnit(1, spectro);
 
-	ShaderPreprocessor::getInstance()->addDirective("ffthistory", ShaderPreprocessor::DirectiveType::define, "MAX_FFT_HISTORY_STORED_BUFFERS", int(MAX_FFT_HISTORY_STORED_BUFFERS));
+	SharedResourcePointer<ShaderPreprocessor> preprocessor;
+
+	preprocessor->addDirective("ffthistory", ShaderPreprocessor::DirectiveType::define, "MAX_FFT_HISTORY_STORED_BUFFERS", int(MAX_FFT_HISTORY_STORED_BUFFERS));
 
 	bool ok = true;
 	spectrogramShader.reset(new OpenGLShaderProgram(*OpenGLContext::getCurrentContext()));
 	ok = ok && spectrogramShader->addVertexShader(ShaderPreprocessor::getVertexSource());
-	ok = ok && spectrogramShader->addFragmentShader(ShaderPreprocessor::getInstance()->readAndParseShader("Spectrogram.frag"));
+	ok = ok && spectrogramShader->addFragmentShader(preprocessor->readAndParseShader("Spectrogram.frag"));
 	ok = ok && spectrogramShader->link();
 
 	spectrogramShader->use();
@@ -94,7 +96,7 @@ bool FFTComponent::initialise(OpenGLShaderProgram&)
 
 	try
 	{
-		spectrogramUpdater = std::make_unique<ComputeShaderProgram>(ShaderPreprocessor::getInstance()->parseShader(ComputeSource::SpectrogramTextureUpdater));
+		spectrogramUpdater = std::make_unique<ComputeShaderProgram>(preprocessor->parseShader(ComputeSource::SpectrogramTextureUpdater));
 		spectrogramUpdater->bind();
 		spectrogramUpdater->setUniform1ui("u_MagnitudesBufferIndex", 4);
 		spectrogramUpdater->setUniform1ui("u_CorrAndSigmaBufferIndex", 2);

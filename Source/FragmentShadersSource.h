@@ -14,7 +14,6 @@ namespace FragmentSource
 
 			void main()
 			{
-				
 				uint ch = uint(st.x * 4);
 				vec4 rmsNormDB = vec4(feats[1], feats[5]);
 				float brightness = vec4(feats[3], feats[7])[ch];
@@ -71,7 +70,7 @@ namespace FragmentSource
 				float bin = normF * GPU_BUFFER_SIZE * 0.5;
 				uint bin1 = uint(floor(bin));
 				uint bin2 = uint(ceil(bin));
-				float fftMag = (bin2-bin) * buffers[5][0][bin1]  + (bin-bin1) * buffers[5][0][bin2];
+				float fftMag = mix(buffers[5][0][bin1],  buffers[5][0][bin2], bin - bin1);
 
 				if (st.y > fftMag + 0.01) {discard;}
 
@@ -135,13 +134,11 @@ namespace FragmentSource
 
 				float value = buffers[0][ch][x];
 				float placedOnScreen = (value * 0.25) + 0.25 + ch * 0.5;
-				float intensity = abs(st.y - placedOnScreen);
+				float intensity = abs(st.y - placedOnScreen);//smoothstep(placedOnScreen - 0.01, placedOnScreen, st.y) - smoothstep(placedOnScreen, 0.01 + placedOnScreen, st.y);
 
 				if (intensity > 0.01) {discard;}
 
 				gl_FragColor = vec4(u_BaseColor * (1 - abs(value)), 1.0);
-
-
 			}
 		)";
 

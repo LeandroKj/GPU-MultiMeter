@@ -103,6 +103,19 @@ bool MultiMeterAudioProcessor::hasEditor() const
 
 juce::AudioProcessorEditor* MultiMeterAudioProcessor::createEditor()
 {
+    #ifndef LEA_DEBUG
+        for (const auto& frag : FragmentSource::fragmentFilenames)
+        {
+            File file = FragmentSource::fragmentShadersDirectory.getChildFile(frag.first);
+
+            if (!file.existsAsFile())
+            {
+                file.create();
+                file.replaceWithText(frag.second);
+            }
+        }
+    #endif
+
     return new MultiMeterAudioProcessorEditor(*this, parameters);
 }
 
@@ -130,20 +143,6 @@ SyncBuffer& MultiMeterAudioProcessor::getSyncBuffer()
 //===================================================================================
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
-
-#ifndef LEA_DEBUG
-    for (const auto& frag : FragmentSource::fragmentFilenames)
-    {
-        File file = FragmentSource::fragmentShadersDirectory.getChildFile(frag.first);
-
-        if (!file.existsAsFile())
-        {
-            file.create();
-            file.replaceWithText(frag.second);
-        }
-    }
-#endif
-
     return new MultiMeterAudioProcessor();
 }
 

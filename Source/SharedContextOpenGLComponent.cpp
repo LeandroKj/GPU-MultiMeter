@@ -53,7 +53,7 @@ void SharedContextOpenGLComponent::paint(Graphics& g)
     {
         g.fillAll(Colours::grey);
         g.setColour(Colours::black);
-        g.drawText("Errore di compilazione shader - " + getName(), getLocalBounds().toFloat(), Justification::centred);
+        g.drawFittedText("Shader compilation error\n" + getName(), getLocalBounds(), Justification::centred, 10);
     }
 }
 

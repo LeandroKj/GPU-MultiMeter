@@ -27,6 +27,7 @@ private:
     unsigned int writeHead = 0;
 
     Atomic<bool> spectrogramShown = false;
+    void updateFFTView();
 
     const unsigned int MAX_FFT_HISTORY_STORED_BUFFERS = 1u << 9u;
     const float INV_MAX_FFT_HISTORY_STORED_BUFFERS = 1.0f / (float)MAX_FFT_HISTORY_STORED_BUFFERS;
@@ -38,21 +39,22 @@ private:
 
 class FFTGroup
     : public Component
-    , public Button::Listener
+    , public AudioProcessorValueTreeState::Listener
 {
 public:
-    FFTGroup();
+    FFTGroup(AudioProcessorValueTreeState& apvts);
     ~FFTGroup();
 
     void resized();
 
 private:
 
-    void buttonClicked(Button* butt) override {};
-    void buttonStateChanged(Button* butt) override;
+    void parameterChanged(const String& paramID, float newValue) override;
+    AudioProcessorValueTreeState& valueTree;
 
     FFTComponent fftDisplayer;
 
     TextButton simplefftButton;
     TextButton spectrogramButton;
+    std::unique_ptr<AudioProcessorValueTreeState::ButtonAttachment> spectrogramAttachment;
 };

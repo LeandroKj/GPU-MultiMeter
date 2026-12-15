@@ -26,6 +26,7 @@ MultiMeterAudioProcessorEditor::MultiMeterMainComponent::MultiMeterMainComponent
     , gpuAudioProcessor(buf, sharedContext)
     , showRDButton("Start RD sim")
     , valueTree(apvts)
+    , fftGroup(apvts)
 {
     Parameters::addListenerToAllParameters(valueTree, this);
 

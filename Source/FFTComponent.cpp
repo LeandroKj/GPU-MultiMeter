@@ -7,19 +7,24 @@
 using namespace juce::gl;
 
 
-FFTGroup::FFTGroup()
+FFTGroup::FFTGroup(AudioProcessorValueTreeState& apvts)
 	: simplefftButton("FFT")
 	, spectrogramButton("Spectrogram")
 	, fftDisplayer(1u << Parameters::LOG2_GPU_BUFFER_SIZE)
+	, valueTree(apvts)
 {
 	simplefftButton.setRadioGroupId(1);
 	simplefftButton.setClickingTogglesState(true);
-	simplefftButton.setToggleState(true, false);
 
+	bool spectrogramShown = valueTree.getRawParameterValue(Parameters::nameSpectrogramShown)->load() > 0.5f;
+	simplefftButton.setToggleState(!spectrogramShown, false);
+	fftDisplayer.setFFTView(spectrogramShown);
+	
 	spectrogramButton.setComponentID("spectrogram");
 	spectrogramButton.setRadioGroupId(1);
 	spectrogramButton.setClickingTogglesState(true);
-	spectrogramButton.addListener(this);
+	spectrogramAttachment.reset(new AudioProcessorValueTreeState::ButtonAttachment(valueTree, Parameters::nameSpectrogramShown, spectrogramButton));
+	valueTree.addParameterListener(Parameters::nameSpectrogramShown, this);
 
 	addAndMakeVisible(fftDisplayer);
 	addAndMakeVisible(simplefftButton);
@@ -28,7 +33,7 @@ FFTGroup::FFTGroup()
 
 FFTGroup::~FFTGroup()
 {
-	spectrogramButton.removeListener(this);
+	valueTree.removeParameterListener(Parameters::nameSpectrogramShown, this);
 }
 
 void FFTGroup::resized()
@@ -41,11 +46,11 @@ void FFTGroup::resized()
 	spectrogramButton.setSize(120, 30);
 }
 
-void FFTGroup::buttonStateChanged(Button* butt)
+void FFTGroup::parameterChanged(const String& paramID, float newValue)
 {
-	if (butt->getComponentID() == "spectrogram")
+	if (paramID == Parameters::nameSpectrogramShown)
 	{
-		fftDisplayer.setFFTView(butt->getToggleState());
+		fftDisplayer.setFFTView(newValue >= 0.5f);
 	}
 }
 
@@ -58,15 +63,19 @@ FFTComponent::FFTComponent(unsigned int fftSize)
 
 void FFTComponent::setFFTView(bool shouldShowSpectrogram)
 {
-	if (shouldShowSpectrogram)
+	spectrogramShown.set(shouldShowSpectrogram);
+	updateFFTView();
+}
+
+void FFTComponent::updateFFTView()
+{
+	if (spectrogramShown.get())
 	{
 		setShader(spectrogramShader.get());
 	}
 	else {
 		setDefaultShader();
 	}
-
-	spectrogramShown.set(shouldShowSpectrogram);
 }
 
 bool FFTComponent::initialise(OpenGLShaderProgram&)
@@ -100,6 +109,7 @@ bool FFTComponent::initialise(OpenGLShaderProgram&)
 		spectrogramUpdater->bind();
 		spectrogramUpdater->setUniform1ui("u_MagnitudesBufferIndex", 4);
 		spectrogramUpdater->setUniform1ui("u_CorrAndSigmaBufferIndex", 2);
+		updateFFTView();
 	}
 	catch (...)
 	{

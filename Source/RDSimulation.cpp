@@ -7,9 +7,9 @@
 RDSimulator::RDSimulator(AudioProcessorValueTreeState& apvts)
 	: valueTree(apvts)
 {
-	updateJobs[Parameters::nameRDK] = UpdateJob{false, valueTree.getRawParameterValue(Parameters::nameRDK)->load() };
-	updateJobs[Parameters::nameRDF] = UpdateJob{false, valueTree.getRawParameterValue(Parameters::nameRDSpeed)->load() };
-	updateJobs[Parameters::nameRDSpeed] = UpdateJob{false, getDiffRateFromSpeedParameter(valueTree.getRawParameterValue(Parameters::nameRDSpeed)->load()) };
+	updateJobs[Parameters::nameRDK] = UpdateJob{true, valueTree.getRawParameterValue(Parameters::nameRDK)->load() };
+	updateJobs[Parameters::nameRDF] = UpdateJob{ true, valueTree.getRawParameterValue(Parameters::nameRDF)->load() };
+	updateJobs[Parameters::nameRDSpeed] = UpdateJob{ true, getDiffRateFromSpeedParameter(valueTree.getRawParameterValue(Parameters::nameRDSpeed)->load()) };
 }
 
 bool RDSimulator::initialize(unsigned int w, unsigned int h)

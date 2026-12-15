@@ -23,21 +23,23 @@ bool RDSimulator::initialize(unsigned int w, unsigned int h)
 	width = w;
 	height = h;
 
-	ShaderPreprocessor::getInstance()->addDirective("grid", ShaderPreprocessor::DirectiveType::define, "W", int(width));
-	ShaderPreprocessor::getInstance()->addDirective("grid", ShaderPreprocessor::DirectiveType::define, "H", int(height));
+	SharedResourcePointer<ShaderPreprocessor> preprocessor;
 
-	ShaderPreprocessor::getInstance()->addDirective("rdparamnames", ShaderPreprocessor::DirectiveType::uniformf, Parameters::nameRDK, int(height));
-	ShaderPreprocessor::getInstance()->addDirective("rdparamnames", ShaderPreprocessor::DirectiveType::uniformf, Parameters::nameRDF, int(height));
-	ShaderPreprocessor::getInstance()->addDirective("rdparamnames", ShaderPreprocessor::DirectiveType::uniformf, Parameters::nameRDSpeed, int(height));
+	preprocessor->addDirective("grid", ShaderPreprocessor::DirectiveType::define, "W", int(width));
+	preprocessor->addDirective("grid", ShaderPreprocessor::DirectiveType::define, "H", int(height));
+
+	preprocessor->addDirective("rdparamnames", ShaderPreprocessor::DirectiveType::uniformf, Parameters::nameRDK, int(height));
+	preprocessor->addDirective("rdparamnames", ShaderPreprocessor::DirectiveType::uniformf, Parameters::nameRDF, int(height));
+	preprocessor->addDirective("rdparamnames", ShaderPreprocessor::DirectiveType::uniformf, Parameters::nameRDSpeed, int(height));
 
 	try
 	{
-		gridUpdater = std::make_unique<ComputeShaderProgram>(ShaderPreprocessor::getInstance()->parseShader(ComputeSource::GridUpdater));
+		gridUpdater = std::make_unique<ComputeShaderProgram>(preprocessor->parseShader(ComputeSource::GridUpdater));
 		gridUpdater->bind();
 		gridUpdater->setUniform1ui("u_MagnitudesBufferIndex", 4);
 		gridUpdater->setUniform1ui("u_CorrAndSigmaBufferIndex", 2);
 
-		gridInitializer = std::make_unique<ComputeShaderProgram>(ShaderPreprocessor::getInstance()->parseShader(ComputeSource::GridInitializer));
+		gridInitializer = std::make_unique<ComputeShaderProgram>(preprocessor->parseShader(ComputeSource::GridInitializer));
 		generateGrid();
 
 	}

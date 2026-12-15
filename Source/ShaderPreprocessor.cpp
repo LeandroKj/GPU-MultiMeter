@@ -1,7 +1,5 @@
 #include "ShaderPreprocessor.h"
 
-JUCE_IMPLEMENT_SINGLETON(ShaderPreprocessor);
-
 ShaderPreprocessor::ShaderPreprocessor()
 {
     addSSBODeclaration(audio, "audio", "float buffers[][2][GPU_BUFFER_SIZE]");
@@ -15,7 +13,6 @@ ShaderPreprocessor::ShaderPreprocessor()
 
 ShaderPreprocessor::~ShaderPreprocessor()
 {
-    clearSingletonInstance();
 }
 
 std::string ShaderPreprocessor::readAndParseShader(const std::string& filepath)

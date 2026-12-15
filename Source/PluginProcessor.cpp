@@ -8,14 +8,14 @@
 MultiMeterAudioProcessor::MultiMeterAudioProcessor()
     : parameters(*this, nullptr, "MultiMeter", Parameters::createrParameterLayout())
 {
-    ShaderPreprocessor::getInstance()->setLog2ofBufferSize(Parameters::LOG2_GPU_BUFFER_SIZE);
-    ShaderPreprocessor::getInstance()->setBaseColor(Parameters::BASECOLOR);
-    ShaderPreprocessor::getInstance()->setShaderDirectory(FragmentSource::fragmentShadersDirectory);
+    preprocessor->setLog2ofBufferSize(Parameters::LOG2_GPU_BUFFER_SIZE);
+    preprocessor->setBaseColor(Parameters::BASECOLOR);
+    preprocessor->setShaderDirectory(FragmentSource::fragmentShadersDirectory);
 }
 
 MultiMeterAudioProcessor::~MultiMeterAudioProcessor()
 {
-    ShaderPreprocessor::deleteInstance();
+    //ShaderPreprocessor::deleteInstance();
 }
 
 //==============================================================================

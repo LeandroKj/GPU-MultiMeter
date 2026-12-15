@@ -2,7 +2,7 @@
 
 <JUCERPROJECT id="ctlNAR" name="GPU MultiMeter" projectType="audioplug" useAppConfig="0"
               jucerFormatVersion="1" pluginChannelConfigs="{2,2}" pluginManufacturer="LIM"
-              pluginDesc="Audio meter running on the GPU" pluginName="GPU Multimeter"
+              pluginDesc="Audio meter running on the GPU" pluginName="GPU MultiMeter"
               pluginManufacturerCode="LIM!" companyWebsite="www.lim.di.unimi.it">
   <MAINGROUP id="ToBvl5" name="GPU MultiMeter">
     <GROUP id="{305CE158-A27A-2766-EDDE-22EC3FEB85BC}" name="Source">

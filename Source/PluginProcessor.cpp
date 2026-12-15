@@ -15,7 +15,6 @@ MultiMeterAudioProcessor::MultiMeterAudioProcessor()
 
 MultiMeterAudioProcessor::~MultiMeterAudioProcessor()
 {
-    //ShaderPreprocessor::deleteInstance();
 }
 
 //==============================================================================

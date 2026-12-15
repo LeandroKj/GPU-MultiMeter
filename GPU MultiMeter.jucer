@@ -2,7 +2,7 @@
 
 <JUCERPROJECT id="ctlNAR" name="GPU MultiMeter" projectType="audioplug" useAppConfig="0"
               jucerFormatVersion="1" pluginChannelConfigs="{2,2}" pluginManufacturer="LIM"
-              pluginDesc="Audio meter running on the GPU" pluginName="GPU MultiMeter"
+              pluginDesc="Audio meter running on the GPU" pluginName="GPU Multimeter"
               pluginManufacturerCode="LIM!" companyWebsite="www.lim.di.unimi.it">
   <MAINGROUP id="ToBvl5" name="GPU MultiMeter">
     <GROUP id="{305CE158-A27A-2766-EDDE-22EC3FEB85BC}" name="Source">
@@ -89,7 +89,7 @@
   <EXPORTFORMATS>
     <VS2026 targetFolder="Builds/VisualStudio2026">
       <CONFIGURATIONS>
-        <CONFIGURATION isDebug="1" name="Debug" targetName="GPU MultiMeter_debug"/>
+        <CONFIGURATION isDebug="1" name="Debug" targetName="GPU MultiMeter"/>
         <CONFIGURATION isDebug="0" name="Release" targetName="GPU MultiMeter"/>
       </CONFIGURATIONS>
       <MODULEPATHS>

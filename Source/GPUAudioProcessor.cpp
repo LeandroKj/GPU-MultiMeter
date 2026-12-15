@@ -55,6 +55,12 @@ void GPUAudioProcessor::setProcessingFunction(std::function<void(Engine&)> funct
     unsigned int offset = incomingAudioBufferIndex * gpuBlockSizeInBytes;
     syncbuffer.setGlFunction([this, function, gpuBlockSizeInBytes, offset](const float* const* audioData)
         {
+
+            if (shouldUpdateAlpha.compareAndSetBool(false, true))
+            {
+                engine.setSmoothingAlpha(alpha);
+            }
+
             //Servono dei controlli per capire se gli indici superano le capacità degli SSBO
             if (memory.fillSSBO(SSBOName::audio, offset, gpuBlockSizeInBytes, audioData[0])
                 && memory.fillSSBO(SSBOName::audio, offset + gpuBlockSizeInBytes, gpuBlockSizeInBytes, audioData[1]))
@@ -91,9 +97,6 @@ void GPUAudioProcessor::actionListenerCallback(const String & message)
 
 void GPUAudioProcessor::updateAlpha()
 {
-    float alpha = exp(-1.0f / ((float)(syncbuffer.getSampleRate() / (double)(gpuBlockSize)) * releaseTime));
-
-    context.executeOnGLThread([this, alpha](OpenGLContext&) {
-        engine.setSmoothingAlpha(alpha);
-        }, false);
+    alpha = exp(-1.0f / ((float)(syncbuffer.getSampleRate() / (double)(gpuBlockSize)) * releaseTime));
+    shouldUpdateAlpha.set(true);
 }

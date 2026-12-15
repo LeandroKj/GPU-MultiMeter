@@ -32,6 +32,8 @@ private:
 	void actionListenerCallback(const String& message) override;
 
 	void updateAlpha();
+	float alpha = 0.99f;
+	Atomic<bool> shouldUpdateAlpha = false;
 
 	unsigned int gpuBlockSize = 0;
 	unsigned int numAllocatedFeatures = 0;

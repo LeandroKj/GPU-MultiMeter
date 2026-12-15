@@ -52,7 +52,7 @@ bool OpenGLAudioEngine::prepareToPlay(unsigned int log2ofblocksize
 void OpenGLAudioEngine::addUnit(DSPUnit unit, const std::string& source)
 {
     jassert(!getUnit(unit));
-    shaders[unit] = std::make_unique<ComputeShaderProgram>(ShaderPreprocessor::getInstance()->parseShader(source));
+    shaders[unit] = std::make_unique<ComputeShaderProgram>(source);
     
 }
 

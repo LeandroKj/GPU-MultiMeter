@@ -8,8 +8,6 @@ namespace FragmentSource
 			#pragma ssbo features
 			#pragma basecolor
 
-			#define TWO_OVER_PI float(2.0 / PI)
-
 			in vec2 st;
 
 			void main()

@@ -273,7 +273,7 @@ void OpenGLAudioEngine::compute(const unsigned int xGroupsize, const unsigned in
 
 ComputeShaderProgram* OpenGLAudioEngine::getUnit(DSPUnit shaderName)
 {
-    //Sarebbe fighissimo trasformare questa funzione in una sorta di executeOnUnitIfFound(DSPUnit shaderName, lambda{})
+    //Sarebbe utile trasformare questa funzione in una sorta di executeOnUnitIfFound(DSPUnit shaderName, lambda{})
     // che esegue l'azione se la trova, altrimenti jassert(engine.initialized.get())
     if (!initialised.get()) { return  nullptr; }
 

@@ -494,7 +494,6 @@ namespace ComputeSource
 				rgb += v - c;
 
 				imageStore(spectrogram, coord, vec4(rgb, 1.0));
-				//imageStore(spectrogram, coord, vec4(vec3(h / 6.0), 1.0));
 			}
 		)";
 }

@@ -97,9 +97,6 @@ const float* const* SyncBuffer::getNextBuffer()
 
     }
 
-    /*info.wCount = wFrameCount;
-    info.rCount = rFrameCount;*/
-
     return nullptr;
 }
 

@@ -47,5 +47,7 @@ private:
 	OpenGLContext& context;
 
 	float releaseTime = 0.25f;
+	
+	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(GPUAudioProcessor);
 
 };

@@ -44,5 +44,7 @@ private:
 	unsigned int gridTex;
 	unsigned int width = 1;
 	unsigned int height = 1;
+	
+	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(RDSimulator);
 
 };

@@ -66,5 +66,7 @@ private:
     void processLine(const std::string& line, std::stringstream& ss);
 
     File shaderPath;
+    
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ShaderPreprocessor);
 
 };

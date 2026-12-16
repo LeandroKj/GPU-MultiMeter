@@ -57,4 +57,6 @@ private:
     TextButton simplefftButton;
     TextButton spectrogramButton;
     std::unique_ptr<AudioProcessorValueTreeState::ButtonAttachment> spectrogramAttachment;
+    
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(FFTGroup);
 };

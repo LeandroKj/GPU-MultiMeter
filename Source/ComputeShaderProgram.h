@@ -24,4 +24,6 @@ private:
 
 	unsigned int m_RendererID;
 	std::unordered_map<String, int> m_UniformLocationCache;
+	
+	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ComputeShaderProgram);
 };

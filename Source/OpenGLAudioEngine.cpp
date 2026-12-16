@@ -1,4 +1,4 @@
-#include "GPUAudioEngine.h"
+#include "OpenGLAudioEngine.h"
 
 #include "ShaderPreprocessor.h"
 #include "ComputeShadersSource.h"

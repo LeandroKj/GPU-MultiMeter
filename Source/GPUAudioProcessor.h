@@ -1,6 +1,6 @@
 #pragma once
 
-#include "GPUAudioEngine.h"
+#include "OpenGLAudioEngine.h"
 #include "GPUMemory.h"
 #include "SyncBuffer.h"
 

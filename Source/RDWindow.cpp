@@ -40,7 +40,7 @@ RDWindow::RDWindow(GPUContext gpu, AudioProcessorValueTreeState& apvts)
 }
 
 RDWindow::RDMainComponent::RDMainComponent(GPUContext gpu, AudioProcessorValueTreeState& apvts)
-	: SharedOpenGLContextManager(&gpu.ctx, &gpu.mem)
+	: SharedContextManager(&gpu.ctx, &gpu.mem)
 	, rdComponent(apvts)
 {
 	addAndMakeVisible(rdComponent);

@@ -2,12 +2,12 @@
 
 #include <JuceHeader.h>
 
-#include "SharedContextOpenGLComponent.h"
+#include "OpenGLComponent.h"
 #include "ComputeShaderProgram.h"
 
 
 static class FFTComponent
-    : public SharedContextOpenGLComponent
+    : public OpenGLComponent
 {
 public:
     FFTComponent(unsigned int fftSize);

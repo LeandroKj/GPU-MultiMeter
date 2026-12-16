@@ -4,11 +4,11 @@
 
 class SharedOpenGLContextManager;
 
-class SharedContextOpenGLComponent
+class OpenGLComponent
     : public Component
 {
 public:
-    SharedContextOpenGLComponent(const std::string& fragmentfilepath);
+    OpenGLComponent(const std::string& fragmentfilepath);
 
     void reallocateGPUResources();
     void renderQuad();
@@ -42,6 +42,6 @@ private:
     Atomic<bool> shouldUpdateViewPort = false;
     Component* glOwner = nullptr;
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SharedContextOpenGLComponent);
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(OpenGLComponent);
 
 };

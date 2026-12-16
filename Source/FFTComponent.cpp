@@ -55,7 +55,7 @@ void FFTGroup::parameterChanged(const String& paramID, float newValue)
 }
 
 FFTComponent::FFTComponent(unsigned int fftSize)
-	: SharedContextOpenGLComponent("FFTDisplayer.frag")
+	: OpenGLComponent("FFTDisplayer.frag")
 	, fftBlockSize(fftSize)
 {
 	numSpectrogramWorkGroups = (fftBlockSize / ShaderPreprocessor::GPU_WARP) / 2;

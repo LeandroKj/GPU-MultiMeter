@@ -1,4 +1,4 @@
-#include "RDSimulation.h"
+#include "RDSimulator.h"
 
 #include "ShaderPreprocessor.h"
 #include "ComputeShadersSource.h"

@@ -4,7 +4,7 @@
 
 #include "RDComponent.h"
 #include "GPUMemory.h"
-#include "SharedOpenGLContextManager.h"
+#include "SharedContextManager.h"
 
 struct GPUContext
 {
@@ -42,7 +42,7 @@ private:
 
 	//Context owner
 	class RDMainComponent
-		: public SharedOpenGLContextManager
+		: public SharedContextManager
 	{
 	public:
 		RDMainComponent(GPUContext gpu, AudioProcessorValueTreeState& apvts);

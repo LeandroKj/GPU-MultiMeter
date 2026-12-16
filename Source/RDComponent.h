@@ -2,8 +2,8 @@
 
 #include <JuceHeader.h>
 
-#include "SharedContextOpenGLComponent.h"
-#include "RDSimulation.h"
+#include "OpenGLComponent.h"
+#include "RDSimulator.h"
 
 enum StereoFeaturesIndex
 {
@@ -13,7 +13,7 @@ enum StereoFeaturesIndex
 };
 
 class RDComponent
-    : public SharedContextOpenGLComponent
+    : public OpenGLComponent
     , private Timer
 {
 

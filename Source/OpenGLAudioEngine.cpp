@@ -1,4 +1,4 @@
-#include "GPUAudioEngine.h"
+#include "OpenGLAudioEngine.h"
 
 #include "ShaderPreprocessor.h"
 #include "ComputeShadersSource.h"
@@ -26,16 +26,17 @@ bool OpenGLAudioEngine::prepareToPlay(unsigned int log2ofblocksize
     shaders.clear();
     try
     {
-        addUnit(gainApplierUnit,                ComputeSource::GainApplier                  );
-        addUnit(highPassFilterUnit,             ComputeSource::HighPassFilter               );
-        addUnit(butterfliesUnit,                ComputeSource::ButterfliesComputer          );
-        addUnit(fftPreparationUnit,             ComputeSource::FFTPreparation               );
-        addUnit(bmsComputerUnit,                ComputeSource::BMSComputer                  );
-        addUnit(complexMagnitudeComputerUnit,   ComputeSource::ComplexMagnitudeComputer     );
-        addUnit(bufferSummerUnit,               ComputeSource::BufferSummerStep             );
-        addUnit(lr2msUnit,                      ComputeSource::MidSide                      );
-        addUnit(bufferSmootherUnit,             ComputeSource::BufferSmoother               );
-        addUnit(dbNormaliserUnit,               ComputeSource::DBNormaliser                 );
+        SharedResourcePointer<ShaderPreprocessor> preprocessor;
+        addUnit(gainApplierUnit,                preprocessor->parseShader(ComputeSource::GainApplier                  ));
+        addUnit(highPassFilterUnit,             preprocessor->parseShader(ComputeSource::HighPassFilter               ));
+        addUnit(butterfliesUnit,                preprocessor->parseShader(ComputeSource::ButterfliesComputer          ));
+        addUnit(fftPreparationUnit,             preprocessor->parseShader(ComputeSource::FFTPreparation               ));
+        addUnit(bmsComputerUnit,                preprocessor->parseShader(ComputeSource::BMSComputer                  ));
+        addUnit(complexMagnitudeComputerUnit,   preprocessor->parseShader(ComputeSource::ComplexMagnitudeComputer     ));
+        addUnit(bufferSummerUnit,               preprocessor->parseShader(ComputeSource::BufferSummerStep             ));
+        addUnit(lr2msUnit,                      preprocessor->parseShader(ComputeSource::MidSide                      ));
+        addUnit(bufferSmootherUnit,             preprocessor->parseShader(ComputeSource::BufferSmoother               ));
+        addUnit(dbNormaliserUnit,               preprocessor->parseShader(ComputeSource::DBNormaliser                 ));
     }
     catch (...)
     {
@@ -51,7 +52,7 @@ bool OpenGLAudioEngine::prepareToPlay(unsigned int log2ofblocksize
 void OpenGLAudioEngine::addUnit(DSPUnit unit, const std::string& source)
 {
     jassert(!getUnit(unit));
-    shaders[unit] = std::make_unique<ComputeShaderProgram>(ShaderPreprocessor::getInstance()->parseShader(source));
+    shaders[unit] = std::make_unique<ComputeShaderProgram>(source);
     
 }
 
@@ -272,7 +273,7 @@ void OpenGLAudioEngine::compute(const unsigned int xGroupsize, const unsigned in
 
 ComputeShaderProgram* OpenGLAudioEngine::getUnit(DSPUnit shaderName)
 {
-    //Sarebbe fighissimo trasformare questa funzione in una sorta di executeOnUnitIfFound(DSPUnit shaderName, lambda{})
+    //Sarebbe utile trasformare questa funzione in una sorta di executeOnUnitIfFound(DSPUnit shaderName, lambda{})
     // che esegue l'azione se la trova, altrimenti jassert(engine.initialized.get())
     if (!initialised.get()) { return  nullptr; }
 

@@ -185,7 +185,8 @@ namespace ComputeSource
 				float innerProduct = float(fft[0].x * fft[1].x + fft[0].y * fft[1].y);
 				
 				//correlation
-				buffers[u_CorrAndSigmaBufferIndex][0][i] = innerProduct / (magnitudes.x * magnitudes.y);
+				float magProduct = magnitudes.x * magnitudes.y;
+				buffers[u_CorrAndSigmaBufferIndex][0][i] = magProduct != 0.0? abs((innerProduct / magProduct) * 0.99) : 0.9;
 
 				//sigma
 				float sigma = 0.5 * atan(2 * innerProduct , (pow(magnitudes.x,2) - pow(magnitudes.y,2)));
@@ -414,17 +415,20 @@ namespace ComputeSource
 
 				vec2 stFromCenter = st - vec2(0.5, 0.5);
 
-				//uint bin = uint(W * pow(2, 4 + st.x * (14.29 - 4)) / 24000.0);
-				//uint bin = uint(float(GPU_BUFFER_SIZE) * 2 * length(stFromCenter));
 				uint bin = uint(clamp(float(GPU_BUFFER_SIZE) * pow(2, 4 + 2 * length(stFromCenter) * (14.29 - 4)) / 24000.0, 0, (GPU_BUFFER_SIZE / 2) - 1));
+				
+				float corr = buffers[u_CorrAndSigmaBufferIndex][0][bin];
 
-				float sigma = float(abs(atan(stFromCenter.y, stFromCenter.x)  -  (PI - 2 * buffers[u_CorrAndSigmaBufferIndex][1][bin])) < 0.025);
+				float sigma = (atan(stFromCenter.y,  - stFromCenter.x)  -  (2 * buffers[u_CorrAndSigmaBufferIndex][1][bin])) * INV_PI;
+				sigma = 1 - abs(abs(sigma) - 1);
+				sigma = 1 - sigma / (1 - corr);
+				sigma = pow(max(0, sigma), 2.5 * corr);
 
 				float fftMag = float(buffers[u_MagnitudesBufferIndex][0][bin] > 0.5);
 	
-				float draw = sigma * fftMag;
+				float draw = 0.01 * sigma * fftMag;
 
-				vec2 a_b = imageLoad(grid, coord).xy + draw;
+				vec2 a_b = imageLoad(grid, coord).xy + vec2(0, draw);
 
 				float ab2 = a_b[0] * a_b[1] * a_b[1];
 
@@ -490,7 +494,6 @@ namespace ComputeSource
 				rgb += v - c;
 
 				imageStore(spectrogram, coord, vec4(rgb, 1.0));
-				//imageStore(spectrogram, coord, vec4(vec3(h / 6.0), 1.0));
 			}
 		)";
 }

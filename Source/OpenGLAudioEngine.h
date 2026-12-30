@@ -94,6 +94,7 @@ private:
     float dbFloor = 6.0f;
     float dbCeiling = -90.0f;
     float smoothingAlpha = 0.9;
+    Atomic<bool> shouldUpdateAlpha = false;
     void updateSmoothingValues();
 
     unsigned int numWorkGroups = 1;

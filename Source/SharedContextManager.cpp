@@ -1,8 +1,8 @@
-#include "SharedOpenGLContextManager.h"
+#include "SharedContextManager.h"
 
 #include "PluginParameters.h"
 
-SharedOpenGLContextManager::SharedOpenGLContextManager(const OpenGLContext* additionalContext, const GPUMemory* mem)
+SharedContextManager::SharedContextManager(const OpenGLContext* additionalContext, const GPUMemory* mem)
 	: sharedMemory(mem)
 {
 	if (additionalContext) {
@@ -12,20 +12,20 @@ SharedOpenGLContextManager::SharedOpenGLContextManager(const OpenGLContext* addi
 	setOpaque(true);
 }
 
-SharedOpenGLContextManager::~SharedOpenGLContextManager()
+SharedContextManager::~SharedContextManager()
 {
 	//Le sottoclassi devono chiamare shutdownBeforeDeleting() nei loro distruttori
-	jassert(dynamic_cast<SharedOpenGLContextManager*>(this) && !sharedContext.isAttached());
+	jassert(dynamic_cast<SharedContextManager*>(this) && !sharedContext.isAttached());
 
 	shutdownBeforeDeleting();
 }
 
-const OpenGLContext& SharedOpenGLContextManager::getContext()
+const OpenGLContext& SharedContextManager::getContext()
 {
 	return sharedContext;
 }
 
-void SharedOpenGLContextManager::startOpenGL()
+void SharedContextManager::startOpenGL()
 {
 	sharedContext.setRenderer(this);
 	sharedContext.setComponentPaintingEnabled(true);
@@ -33,17 +33,17 @@ void SharedOpenGLContextManager::startOpenGL()
 	sharedContext.attachTo(*this);
 }
 
-void SharedOpenGLContextManager::parentSizeChanged()
+void SharedContextManager::parentSizeChanged()
 {
 	setBoundsRelative(0.0f, 0.0f, 1.0f, 1.0f);
 }
 
-void SharedOpenGLContextManager::shutdownBeforeDeleting()
+void SharedContextManager::shutdownBeforeDeleting()
 {
 	sharedContext.detach();
 }
 
-double SharedOpenGLContextManager::getGLFps() noexcept
+double SharedContextManager::getGLFps() noexcept
 {
 	unsigned int ms = Time::getMillisecondCounter();
 	fps = 1000.0 * (double)frameCount / (double)(ms - millicounter);
@@ -52,7 +52,7 @@ double SharedOpenGLContextManager::getGLFps() noexcept
 	return fps;
 }
 
-void SharedOpenGLContextManager::newOpenGLContextCreated()
+void SharedContextManager::newOpenGLContextCreated()
 {
 	if (sharedMemory)
 	{
@@ -75,7 +75,7 @@ void SharedOpenGLContextManager::newOpenGLContextCreated()
 	initialised.set(prepare());
 }
 
-void SharedOpenGLContextManager::renderOpenGL()
+void SharedContextManager::renderOpenGL()
 {
 	if (!initialised.get()) { return; }
 
@@ -90,7 +90,7 @@ void SharedOpenGLContextManager::renderOpenGL()
 
 }
 
-void SharedOpenGLContextManager::openGLContextClosing()
+void SharedContextManager::openGLContextClosing()
 {
 
 	initialised.set(false);
@@ -104,9 +104,9 @@ void SharedOpenGLContextManager::openGLContextClosing()
 
 }
 
-void SharedOpenGLContextManager::getGlComponents(Component& comp)
+void SharedContextManager::getGlComponents(Component& comp)
 {
-	if (auto glcomp = dynamic_cast<SharedContextOpenGLComponent*>(&comp))
+	if (auto glcomp = dynamic_cast<OpenGLComponent*>(&comp))
 	{
 		glComponents.add(glcomp);
 	}

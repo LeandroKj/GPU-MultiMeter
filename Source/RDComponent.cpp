@@ -5,7 +5,7 @@
 using namespace juce::gl;
 
 RDComponent::RDComponent(AudioProcessorValueTreeState& apvts)
-    : SharedContextOpenGLComponent("Grid.frag")
+    : OpenGLComponent("Grid.frag")
     , rdSimulator(apvts)
 {}
 

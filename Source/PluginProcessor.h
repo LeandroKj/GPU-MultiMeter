@@ -6,7 +6,7 @@
 #include "SyncBuffer.h"
 #include "RDWindow.h"
 
-#define LEA_DEBUG
+//#define LEA_DEBUG
 
 //==============================================================================
 class MultiMeterAudioProcessor
@@ -59,6 +59,8 @@ private:
     AudioProcessorValueTreeState parameters;
 
     SyncBuffer syncBuffer;
+
+    SharedResourcePointer<ShaderPreprocessor> preprocessor;
 
     //==============================================================================
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MultiMeterAudioProcessor)

@@ -2,66 +2,73 @@
 
 <JUCERPROJECT id="ctlNAR" name="GPU MultiMeter" projectType="audioplug" useAppConfig="0"
               jucerFormatVersion="1" pluginChannelConfigs="{2,2}" pluginManufacturer="LIM"
-              pluginDesc="Audio meter running on the GPU" pluginName="GPU Multimeter"
+              pluginDesc="Audio meter running on the GPU" pluginName="GPU MultiMeter"
               pluginManufacturerCode="LIM!" companyWebsite="www.lim.di.unimi.it">
   <MAINGROUP id="ToBvl5" name="GPU MultiMeter">
     <GROUP id="{305CE158-A27A-2766-EDDE-22EC3FEB85BC}" name="Source">
-      <GROUP id="{0777CE9E-77F0-D8ED-8538-3EC0B8CFBC5B}" name="OpenGL">
-        <FILE id="AU5CMD" name="ShaderPreprocessor.cpp" compile="1" resource="0"
-              file="Source/ShaderPreprocessor.cpp"/>
-        <FILE id="kaTUWp" name="GPUAudioProcessor.cpp" compile="1" resource="0"
-              file="Source/GPUAudioProcessor.cpp"/>
-        <FILE id="IRtp0v" name="GPUAudioProcessor.h" compile="0" resource="0"
-              file="Source/GPUAudioProcessor.h"/>
-        <FILE id="upItOo" name="FFTComponent.cpp" compile="1" resource="0"
-              file="Source/FFTComponent.cpp"/>
-        <FILE id="f6FzV7" name="FFTComponent.h" compile="0" resource="0" file="Source/FFTComponent.h"/>
-        <FILE id="rjtvTX" name="FragmentShadersSource.h" compile="0" resource="0"
-              file="Source/FragmentShadersSource.h"/>
+      <FILE id="jwld2l" name="PluginParameters.h" compile="0" resource="0"
+            file="Source/PluginParameters.h"/>
+      <GROUP id="{E68AB874-9B16-7F42-A1A6-A6E9D23F7C6F}" name="Framework">
         <FILE id="Hy98Eo" name="ComputeShadersSource.h" compile="0" resource="0"
               file="Source/ComputeShadersSource.h"/>
-        <FILE id="eUn2ea" name="SharedOpenGLContextManager.cpp" compile="1"
-              resource="0" file="Source/SharedOpenGLContextManager.cpp"/>
-        <FILE id="RsTZNN" name="SharedOpenGLContextManager.h" compile="0" resource="0"
-              file="Source/SharedOpenGLContextManager.h"/>
-        <FILE id="BAv8Dp" name="SharedContextOpenGLComponent.cpp" compile="1"
-              resource="0" file="Source/SharedContextOpenGLComponent.cpp"/>
-        <FILE id="oV4kOv" name="SharedContextOpenGLComponent.h" compile="0"
-              resource="0" file="Source/SharedContextOpenGLComponent.h"/>
-        <FILE id="JcXtTG" name="RDWindow.cpp" compile="1" resource="0" file="Source/RDWindow.cpp"/>
-        <FILE id="si2Wp9" name="RDWindow.h" compile="0" resource="0" file="Source/RDWindow.h"/>
-        <FILE id="CDe5r9" name="ShaderPreprocessor.h" compile="0" resource="0"
-              file="Source/ShaderPreprocessor.h"/>
-        <FILE id="IqdB3p" name="RDSimulation.cpp" compile="1" resource="0"
-              file="Source/RDSimulation.cpp"/>
-        <FILE id="GjBCs4" name="RDSimulation.h" compile="0" resource="0" file="Source/RDSimulation.h"/>
-        <FILE id="yt9dpc" name="GPUMemory.cpp" compile="1" resource="0" file="Source/GPUMemory.cpp"/>
-        <FILE id="YI692b" name="GPUMemory.h" compile="0" resource="0" file="Source/GPUMemory.h"/>
-        <FILE id="bfzlQk" name="GPUAudioEngine.cpp" compile="1" resource="0"
-              file="Source/GPUAudioEngine.cpp"/>
-        <FILE id="HA7jNV" name="GPUAudioEngine.h" compile="0" resource="0"
-              file="Source/GPUAudioEngine.h"/>
+        <FILE id="mf2SNd" name="SyncBuffer.cpp" compile="1" resource="0" file="Source/SyncBuffer.cpp"/>
+        <FILE id="XbSVcy" name="SyncBuffer.h" compile="0" resource="0" file="Source/SyncBuffer.h"/>
         <FILE id="Dmzk4j" name="ComputeShaderProgram.cpp" compile="1" resource="0"
               file="Source/ComputeShaderProgram.cpp"/>
         <FILE id="USsMzO" name="ComputeShaderProgram.h" compile="0" resource="0"
               file="Source/ComputeShaderProgram.h"/>
+        <FILE id="AU5CMD" name="ShaderPreprocessor.cpp" compile="1" resource="0"
+              file="Source/ShaderPreprocessor.cpp"/>
+        <FILE id="CDe5r9" name="ShaderPreprocessor.h" compile="0" resource="0"
+              file="Source/ShaderPreprocessor.h"/>
+        <FILE id="kaTUWp" name="GPUAudioProcessor.cpp" compile="1" resource="0"
+              file="Source/GPUAudioProcessor.cpp"/>
+        <FILE id="IRtp0v" name="GPUAudioProcessor.h" compile="0" resource="0"
+              file="Source/GPUAudioProcessor.h"/>
+        <FILE id="yt9dpc" name="GPUMemory.cpp" compile="1" resource="0" file="Source/GPUMemory.cpp"/>
+        <FILE id="YI692b" name="GPUMemory.h" compile="0" resource="0" file="Source/GPUMemory.h"/>
+        <FILE id="bfzlQk" name="OpenGLAudioEngine.cpp" compile="1" resource="0"
+              file="Source/OpenGLAudioEngine.cpp"/>
+        <FILE id="HA7jNV" name="OpenGLAudioEngine.h" compile="0" resource="0"
+              file="Source/OpenGLAudioEngine.h"/>
+      </GROUP>
+      <GROUP id="{ED0DA500-3218-2607-BCCE-594E882103CE}" name="RD">
         <FILE id="xogdjz" name="RDComponent.cpp" compile="1" resource="0" file="Source/RDComponent.cpp"/>
         <FILE id="Ubzfvy" name="RDComponent.h" compile="0" resource="0" file="Source/RDComponent.h"/>
+        <FILE id="JcXtTG" name="RDWindow.cpp" compile="1" resource="0" file="Source/RDWindow.cpp"/>
+        <FILE id="si2Wp9" name="RDWindow.h" compile="0" resource="0" file="Source/RDWindow.h"/>
+        <FILE id="IqdB3p" name="RDSimulator.cpp" compile="1" resource="0" file="Source/RDSimulator.cpp"/>
+        <FILE id="GjBCs4" name="RDSimulator.h" compile="0" resource="0" file="Source/RDSimulator.h"/>
+      </GROUP>
+      <GROUP id="{0777CE9E-77F0-D8ED-8538-3EC0B8CFBC5B}" name="OpenGL">
+        <FILE id="eUn2ea" name="SharedContextManager.cpp" compile="1" resource="0"
+              file="Source/SharedContextManager.cpp"/>
+        <FILE id="RsTZNN" name="SharedContextManager.h" compile="0" resource="0"
+              file="Source/SharedContextManager.h"/>
+        <FILE id="BAv8Dp" name="OpenGLComponent.cpp" compile="1" resource="0"
+              file="Source/OpenGLComponent.cpp"/>
+        <FILE id="oV4kOv" name="OpenGLComponent.h" compile="0" resource="0"
+              file="Source/OpenGLComponent.h"/>
+        <FILE id="rjtvTX" name="FragmentShadersSource.h" compile="0" resource="0"
+              file="Source/FragmentShadersSource.h"/>
       </GROUP>
       <GROUP id="{15662B96-2478-0FD0-7012-B23CE7FA8D79}" name="GUI">
+        <FILE id="upItOo" name="FFTComponent.cpp" compile="1" resource="0"
+              file="Source/FFTComponent.cpp"/>
+        <FILE id="f6FzV7" name="FFTComponent.h" compile="0" resource="0" file="Source/FFTComponent.h"/>
+        <FILE id="V0RBpA" name="MultiMeterMainComponent.cpp" compile="1" resource="0"
+              file="Source/MultiMeterMainComponent.cpp"/>
+        <FILE id="SNZFuW" name="MultiMeterMainComponent.h" compile="0" resource="0"
+              file="Source/MultiMeterMainComponent.h"/>
         <FILE id="txxtqj" name="PluginEditor.cpp" compile="1" resource="0"
               file="Source/PluginEditor.cpp"/>
         <FILE id="TuQOgb" name="PluginEditor.h" compile="0" resource="0" file="Source/PluginEditor.h"/>
       </GROUP>
-      <GROUP id="{ABFCD591-3F79-01FA-7831-371F73134BEE}" name="DSP">
-        <FILE id="jwld2l" name="PluginParameters.h" compile="0" resource="0"
-              file="Source/PluginParameters.h"/>
+      <GROUP id="{ABFCD591-3F79-01FA-7831-371F73134BEE}" name="CPU-DSP">
         <FILE id="iRRZAe" name="PluginProcessor.cpp" compile="1" resource="0"
               file="Source/PluginProcessor.cpp"/>
         <FILE id="EoRcP8" name="PluginProcessor.h" compile="0" resource="0"
               file="Source/PluginProcessor.h"/>
-        <FILE id="mf2SNd" name="SyncBuffer.cpp" compile="1" resource="0" file="Source/SyncBuffer.cpp"/>
-        <FILE id="XbSVcy" name="SyncBuffer.h" compile="0" resource="0" file="Source/SyncBuffer.h"/>
       </GROUP>
     </GROUP>
     <FILE id="kYU4iD" name="TODO.txt" compile="1" resource="0" file="Source/TODO.txt"/>
@@ -89,7 +96,7 @@
   <EXPORTFORMATS>
     <VS2026 targetFolder="Builds/VisualStudio2026">
       <CONFIGURATIONS>
-        <CONFIGURATION isDebug="1" name="Debug" targetName="GPU MultiMeter"/>
+        <CONFIGURATION isDebug="1" name="Debug" targetName="GPU MultiMeter" defines="JucePlugin_Name = &quot;GPUMultiMeter_debug&quot;"/>
         <CONFIGURATION isDebug="0" name="Release" targetName="GPU MultiMeter"/>
       </CONFIGURATIONS>
       <MODULEPATHS>

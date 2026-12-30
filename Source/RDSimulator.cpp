@@ -1,4 +1,4 @@
-#include "RDSimulation.h"
+#include "RDSimulator.h"
 
 #include "ShaderPreprocessor.h"
 #include "ComputeShadersSource.h"
@@ -7,9 +7,9 @@
 RDSimulator::RDSimulator(AudioProcessorValueTreeState& apvts)
 	: valueTree(apvts)
 {
-	updateJobs[Parameters::nameRDK] = UpdateJob{false, valueTree.getRawParameterValue(Parameters::nameRDK)->load() };
-	updateJobs[Parameters::nameRDF] = UpdateJob{false, valueTree.getRawParameterValue(Parameters::nameRDSpeed)->load() };
-	updateJobs[Parameters::nameRDSpeed] = UpdateJob{false, getDiffRateFromSpeedParameter(valueTree.getRawParameterValue(Parameters::nameRDSpeed)->load()) };
+	updateJobs[Parameters::nameRDK] = UpdateJob{true, valueTree.getRawParameterValue(Parameters::nameRDK)->load() };
+	updateJobs[Parameters::nameRDF] = UpdateJob{ true, valueTree.getRawParameterValue(Parameters::nameRDF)->load() };
+	updateJobs[Parameters::nameRDSpeed] = UpdateJob{ true, getDiffRateFromSpeedParameter(valueTree.getRawParameterValue(Parameters::nameRDSpeed)->load()) };
 }
 
 bool RDSimulator::initialize(unsigned int w, unsigned int h)
@@ -23,21 +23,23 @@ bool RDSimulator::initialize(unsigned int w, unsigned int h)
 	width = w;
 	height = h;
 
-	ShaderPreprocessor::getInstance()->addDirective("grid", ShaderPreprocessor::DirectiveType::define, "W", int(width));
-	ShaderPreprocessor::getInstance()->addDirective("grid", ShaderPreprocessor::DirectiveType::define, "H", int(height));
+	SharedResourcePointer<ShaderPreprocessor> preprocessor;
 
-	ShaderPreprocessor::getInstance()->addDirective("rdparamnames", ShaderPreprocessor::DirectiveType::uniformf, Parameters::nameRDK, int(height));
-	ShaderPreprocessor::getInstance()->addDirective("rdparamnames", ShaderPreprocessor::DirectiveType::uniformf, Parameters::nameRDF, int(height));
-	ShaderPreprocessor::getInstance()->addDirective("rdparamnames", ShaderPreprocessor::DirectiveType::uniformf, Parameters::nameRDSpeed, int(height));
+	preprocessor->addDirective("grid", ShaderPreprocessor::DirectiveType::define, "W", int(width));
+	preprocessor->addDirective("grid", ShaderPreprocessor::DirectiveType::define, "H", int(height));
+
+	preprocessor->addDirective("rdparamnames", ShaderPreprocessor::DirectiveType::uniformf, Parameters::nameRDK, int(height));
+	preprocessor->addDirective("rdparamnames", ShaderPreprocessor::DirectiveType::uniformf, Parameters::nameRDF, int(height));
+	preprocessor->addDirective("rdparamnames", ShaderPreprocessor::DirectiveType::uniformf, Parameters::nameRDSpeed, int(height));
 
 	try
 	{
-		gridUpdater = std::make_unique<ComputeShaderProgram>(ShaderPreprocessor::getInstance()->parseShader(ComputeSource::GridUpdater));
+		gridUpdater = std::make_unique<ComputeShaderProgram>(preprocessor->parseShader(ComputeSource::GridUpdater));
 		gridUpdater->bind();
 		gridUpdater->setUniform1ui("u_MagnitudesBufferIndex", 4);
 		gridUpdater->setUniform1ui("u_CorrAndSigmaBufferIndex", 2);
 
-		gridInitializer = std::make_unique<ComputeShaderProgram>(ShaderPreprocessor::getInstance()->parseShader(ComputeSource::GridInitializer));
+		gridInitializer = std::make_unique<ComputeShaderProgram>(preprocessor->parseShader(ComputeSource::GridInitializer));
 		generateGrid();
 
 	}

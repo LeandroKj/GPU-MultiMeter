@@ -3,9 +3,9 @@
 #include <JuceHeader.h>
 
 #include "GPUMemory.h"
-#include "SharedContextOpenGLComponent.h"
+#include "OpenGLComponent.h"
 
-class SharedOpenGLContextManager
+class SharedContextManager
 	: private OpenGLRenderer
 	, public Component
 {
@@ -18,8 +18,8 @@ public:
 	void startOpenGL();
 
 protected:
-	SharedOpenGLContextManager(const OpenGLContext* additionalContext = nullptr, const GPUMemory* mem = nullptr);
-	virtual ~SharedOpenGLContextManager();
+	SharedContextManager(const OpenGLContext* additionalContext = nullptr, const GPUMemory* mem = nullptr);
+	virtual ~SharedContextManager();
 
 	virtual bool prepare() { return true; }
 	virtual void free() {}
@@ -42,7 +42,7 @@ private:
 
 	const GPUMemory* sharedMemory = nullptr;
 
-	Array<SharedContextOpenGLComponent*> glComponents;
+	Array<OpenGLComponent*> glComponents;
 
 	Atomic<bool> initialised = false;
 	Atomic<bool> shouldProcessAudio = false;
@@ -51,5 +51,5 @@ private:
 	double fps = 1.0f;
 	unsigned int millicounter = Time::getMillisecondCounter();
 
-	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SharedOpenGLContextManager);
+	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SharedContextManager);
 };

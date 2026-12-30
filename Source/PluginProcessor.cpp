@@ -8,14 +8,13 @@
 MultiMeterAudioProcessor::MultiMeterAudioProcessor()
     : parameters(*this, nullptr, "MultiMeter", Parameters::createrParameterLayout())
 {
-    ShaderPreprocessor::getInstance()->setLog2ofBufferSize(Parameters::LOG2_GPU_BUFFER_SIZE);
-    ShaderPreprocessor::getInstance()->setBaseColor(Parameters::BASECOLOR);
-    ShaderPreprocessor::getInstance()->setShaderDirectory(FragmentSource::fragmentShadersDirectory);
+    preprocessor->setLog2ofBufferSize(Parameters::LOG2_GPU_BUFFER_SIZE);
+    preprocessor->setBaseColor(Parameters::BASECOLOR);
+    preprocessor->setShaderDirectory(FragmentSource::fragmentShadersDirectory);
 }
 
 MultiMeterAudioProcessor::~MultiMeterAudioProcessor()
 {
-    ShaderPreprocessor::deleteInstance();
 }
 
 //==============================================================================
@@ -104,6 +103,19 @@ bool MultiMeterAudioProcessor::hasEditor() const
 
 juce::AudioProcessorEditor* MultiMeterAudioProcessor::createEditor()
 {
+    #ifndef LEA_DEBUG
+        for (const auto& frag : FragmentSource::fragmentFilenames)
+        {
+            File file = FragmentSource::fragmentShadersDirectory.getChildFile(frag.first);
+
+            if (!file.existsAsFile())
+            {
+                file.create();
+                file.replaceWithText(frag.second);
+            }
+        }
+    #endif
+
     return new MultiMeterAudioProcessorEditor(*this, parameters);
 }
 
@@ -131,20 +143,6 @@ SyncBuffer& MultiMeterAudioProcessor::getSyncBuffer()
 //===================================================================================
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
-
-#ifndef LEA_DEBUG
-    for (const auto& frag : FragmentSource::fragmentFilenames)
-    {
-        File file = FragmentSource::fragmentShadersDirectory.getChildFile(frag.first);
-
-        if (!file.existsAsFile())
-        {
-            file.create();
-            file.replaceWithText(frag.second);
-        }
-    }
-#endif
-
     return new MultiMeterAudioProcessor();
 }
 

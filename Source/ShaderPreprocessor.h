@@ -20,6 +20,9 @@ public:
     static constexpr unsigned int GPU_WARP = 32u; //Assunzione valida per la maggior parte delle GPU moderne
     static constexpr double PI = 3.141592653589793115997963468544185161590576171875;
 
+    ShaderPreprocessor();
+    ~ShaderPreprocessor();
+
     enum DirectiveType
     {
         define,
@@ -42,12 +45,7 @@ public:
 
     std::string parseShader(const std::string& source);
 
-    JUCE_DECLARE_SINGLETON(ShaderPreprocessor, false);
-
 private:
-
-    ShaderPreprocessor();
-    ~ShaderPreprocessor();
 
     //Macro native
     unsigned int LOG2_GPU_BUFFER_SIZE;
@@ -68,5 +66,7 @@ private:
     void processLine(const std::string& line, std::stringstream& ss);
 
     File shaderPath;
+    
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ShaderPreprocessor);
 
 };

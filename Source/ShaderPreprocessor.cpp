@@ -1,7 +1,5 @@
 #include "ShaderPreprocessor.h"
 
-JUCE_IMPLEMENT_SINGLETON(ShaderPreprocessor);
-
 ShaderPreprocessor::ShaderPreprocessor()
 {
     addSSBODeclaration(audio, "audio", "float buffers[][2][GPU_BUFFER_SIZE]");
@@ -15,7 +13,6 @@ ShaderPreprocessor::ShaderPreprocessor()
 
 ShaderPreprocessor::~ShaderPreprocessor()
 {
-    clearSingletonInstance();
 }
 
 std::string ShaderPreprocessor::readAndParseShader(const std::string& filepath)
@@ -149,41 +146,12 @@ void ShaderPreprocessor::processLine(const std::string& line, std::stringstream&
         }
     }
 
-    //if (word == "buffersize")
-    //{
-    //    ss << "#define LOG2_GPU_BUFFER_SIZE " + String(LOG2_GPU_BUFFER_SIZE) << std::endl;
-    //    ss << "#define GPU_BUFFER_SIZE " + String(1u << LOG2_GPU_BUFFER_SIZE) << std::endl;
-    //    ss << "#define GPU_WARP " + String(GPU_WARP) << std::endl;
-    //}
-    //else if (word == "ffthistory")
-    //{
-    //    ss << "#define MAX_FFT_HISTORY_STORED_BUFFERS " + String(MAX_FFT_HISTORY_STORED_BUFFERS) << std::endl;
-    //}
-    //else if (word == "grid")
-    //{
-    //    ss << "#define W " + String(GRID_WIDTH) << std::endl;
-    //    ss << "#define H " + String(GRID_HEIGHT) << std::endl;
-
-    //}
-    //else if (word == "rdparamnames")
-    //{
-    //    ss << "uniform float " << Parameters::nameRDK << " = " << Parameters::defaultRDK << ";" << std::endl;
-    //    ss << "uniform float " << Parameters::nameRDF << " = " << Parameters::defaultRDF << ";" << std::endl;
-    //    ss << "uniform float " << Parameters::nameRDSpeed << " = " << Parameters::defaultRDSpeed << ";" << std::endl;
-
-    //}
-
     //Direttive speciali
     if (word == "basecolor")
     {
         ss << baseColorDirective;
 
     }
-    //else if (word == "PI")
-    //{
-    //    ss << "#define PI " << String(PI) << std::endl;
-    //    ss << "#define INV_PI " << String(1.0 / PI) << std::endl;
-    //}
     else if (word == "worksize")
     {
         ss << "layout(";

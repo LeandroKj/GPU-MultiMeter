@@ -19,6 +19,7 @@ namespace Parameters
     static const String nameRDK = "RDK";
     static const String nameRDF = "RDF";
     static const String nameRDSpeed = "RDSPEED";
+    static const String nameSpectrogramShown = "SPECTROGRAMSHOWN";
 
     static const float defaultRT = 0.25f;
     static const float defaultRDK = 0.03216f;
@@ -26,6 +27,7 @@ namespace Parameters
     static const float defaultRDSpeed = 0.5f;
     static const unsigned int maxRDIterationsPerTick = 40;
     static const unsigned int minRDIterationsPerTick = 5;
+    static const bool defaultSpectrogramShown = false;
 
     static AudioProcessorValueTreeState::ParameterLayout createrParameterLayout()
     {
@@ -37,6 +39,7 @@ namespace Parameters
         params.push_back(std::make_unique<AudioParameterFloat>(ParameterID(nameRDK, id++), "RD simulation k", NormalisableRange<float>(0.014f, 0.065f, 0.0f), defaultRDK));
         params.push_back(std::make_unique<AudioParameterFloat>(ParameterID(nameRDF, id++), "RD simulation f", NormalisableRange<float>(0.002f, 0.12f, 0.0f, 0.3f), defaultRDF));
         params.push_back(std::make_unique<AudioParameterFloat>(ParameterID(nameRDSpeed, id++), "RD simulation speed", NormalisableRange<float>(0.0f, 1.0f, 0.0f), defaultRDSpeed));
+        params.push_back(std::make_unique<AudioParameterBool>(ParameterID(nameSpectrogramShown, id++), "Spectrogram shown", defaultSpectrogramShown));
 
         return {params.begin(), params.end()};
 

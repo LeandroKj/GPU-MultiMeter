@@ -1,14 +1,16 @@
-#include "SharedContextOpenGLComponent.h"
+#include "OpenGLComponent.h"
 #include "ShaderPreprocessor.h"
 
-SharedContextOpenGLComponent::SharedContextOpenGLComponent(const std::string& fragmentfilepath)
-    : code(ShaderPreprocessor::getInstance()->readAndParseShader(fragmentfilepath))
+OpenGLComponent::OpenGLComponent(const std::string& fragmentfilepath)
 {
+    SharedResourcePointer<ShaderPreprocessor> preprocessor;
+    code = preprocessor->readAndParseShader(fragmentfilepath);
+
     setName(fragmentfilepath);
     setOpaque(true);
 }
 
-void SharedContextOpenGLComponent::reallocateGPUResources()
+void OpenGLComponent::reallocateGPUResources()
 {
     if (auto context = OpenGLContext::getCurrentContext())
     {
@@ -26,7 +28,7 @@ void SharedContextOpenGLComponent::reallocateGPUResources()
 
 }
 
-void SharedContextOpenGLComponent::renderQuad()
+void OpenGLComponent::renderQuad()
 {
     if (initialised.get())
     {
@@ -34,7 +36,7 @@ void SharedContextOpenGLComponent::renderQuad()
     }
 }
 
-void SharedContextOpenGLComponent::freeGPUResources()
+void OpenGLComponent::freeGPUResources()
 {
     //Deve stare in cima
     initialised.set(false);
@@ -45,22 +47,22 @@ void SharedContextOpenGLComponent::freeGPUResources()
     ownedFragmentShader.reset();
 }
 
-void SharedContextOpenGLComponent::paint(Graphics& g)
+void OpenGLComponent::paint(Graphics& g)
 {
     if (!initialised.get())
     {
         g.fillAll(Colours::grey);
         g.setColour(Colours::black);
-        g.drawText("Errore di compilazione shader - " + getName(), getLocalBounds().toFloat(), Justification::centred);
+        g.drawFittedText("Shader compilation error\n" + getName(), getLocalBounds(), Justification::centred, 10);
     }
 }
 
-void SharedContextOpenGLComponent::setGlOwner(Component* owner)
+void OpenGLComponent::setGlOwner(Component* owner)
 {
     glOwner = owner;
 }
 
-OpenGLShaderProgram* SharedContextOpenGLComponent::setShader(const String& source)
+OpenGLShaderProgram* OpenGLComponent::setShader(const String& source)
 {
 
     ownedFragmentShader.reset(new OpenGLShaderProgram(*OpenGLContext::getCurrentContext()));
@@ -79,27 +81,27 @@ OpenGLShaderProgram* SharedContextOpenGLComponent::setShader(const String& sourc
     return nullptr;
 }
 
-void SharedContextOpenGLComponent::setShader(OpenGLShaderProgram* shad)
+void OpenGLComponent::setShader(OpenGLShaderProgram* shad)
 {
     fragmentShaderToUse = shad;
 }
 
-void SharedContextOpenGLComponent::setDefaultShader()
+void OpenGLComponent::setDefaultShader()
 {
     setShader(ownedFragmentShader.get());
 }
 
-void SharedContextOpenGLComponent::resized()
+void OpenGLComponent::resized()
 {
     shouldUpdateViewPort.set(true);
 }
 
-void SharedContextOpenGLComponent::moved()
+void OpenGLComponent::moved()
 {
     shouldUpdateViewPort.set(true);
 }
 
-void SharedContextOpenGLComponent::drawNewFrame()
+void OpenGLComponent::drawNewFrame()
 {
     if (!fragmentShaderToUse) { return; }
 

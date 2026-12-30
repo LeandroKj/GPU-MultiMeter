@@ -3,8 +3,6 @@
 
 #include "ShaderPreprocessor.h"
 
-//Sono solo un aiuto questi
-
 class GPUMemory
 {
 public:

@@ -7,19 +7,24 @@
 using namespace juce::gl;
 
 
-FFTGroup::FFTGroup()
+FFTGroup::FFTGroup(AudioProcessorValueTreeState& apvts)
 	: simplefftButton("FFT")
 	, spectrogramButton("Spectrogram")
 	, fftDisplayer(1u << Parameters::LOG2_GPU_BUFFER_SIZE)
+	, valueTree(apvts)
 {
 	simplefftButton.setRadioGroupId(1);
 	simplefftButton.setClickingTogglesState(true);
-	simplefftButton.setToggleState(true, false);
 
+	bool spectrogramShown = valueTree.getRawParameterValue(Parameters::nameSpectrogramShown)->load() > 0.5f;
+	simplefftButton.setToggleState(!spectrogramShown, false);
+	fftDisplayer.setFFTView(spectrogramShown);
+	
 	spectrogramButton.setComponentID("spectrogram");
 	spectrogramButton.setRadioGroupId(1);
 	spectrogramButton.setClickingTogglesState(true);
-	spectrogramButton.addListener(this);
+	spectrogramAttachment.reset(new AudioProcessorValueTreeState::ButtonAttachment(valueTree, Parameters::nameSpectrogramShown, spectrogramButton));
+	valueTree.addParameterListener(Parameters::nameSpectrogramShown, this);
 
 	addAndMakeVisible(fftDisplayer);
 	addAndMakeVisible(simplefftButton);
@@ -28,7 +33,7 @@ FFTGroup::FFTGroup()
 
 FFTGroup::~FFTGroup()
 {
-	spectrogramButton.removeListener(this);
+	valueTree.removeParameterListener(Parameters::nameSpectrogramShown, this);
 }
 
 void FFTGroup::resized()
@@ -41,16 +46,16 @@ void FFTGroup::resized()
 	spectrogramButton.setSize(120, 30);
 }
 
-void FFTGroup::buttonStateChanged(Button* butt)
+void FFTGroup::parameterChanged(const String& paramID, float newValue)
 {
-	if (butt->getComponentID() == "spectrogram")
+	if (paramID == Parameters::nameSpectrogramShown)
 	{
-		fftDisplayer.setFFTView(butt->getToggleState());
+		fftDisplayer.setFFTView(newValue >= 0.5f);
 	}
 }
 
 FFTComponent::FFTComponent(unsigned int fftSize)
-	: SharedContextOpenGLComponent("FFTDisplayer.frag")
+	: OpenGLComponent("FFTDisplayer.frag")
 	, fftBlockSize(fftSize)
 {
 	numSpectrogramWorkGroups = (fftBlockSize / ShaderPreprocessor::GPU_WARP) / 2;
@@ -58,15 +63,19 @@ FFTComponent::FFTComponent(unsigned int fftSize)
 
 void FFTComponent::setFFTView(bool shouldShowSpectrogram)
 {
-	if (shouldShowSpectrogram)
+	spectrogramShown.set(shouldShowSpectrogram);
+	updateFFTView();
+}
+
+void FFTComponent::updateFFTView()
+{
+	if (spectrogramShown.get())
 	{
 		setShader(spectrogramShader.get());
 	}
 	else {
 		setDefaultShader();
 	}
-
-	spectrogramShown.set(shouldShowSpectrogram);
 }
 
 bool FFTComponent::initialise(OpenGLShaderProgram&)
@@ -81,12 +90,14 @@ bool FFTComponent::initialise(OpenGLShaderProgram&)
 	glBindImageTexture(1, spectro, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA32F);
 	glBindTextureUnit(1, spectro);
 
-	ShaderPreprocessor::getInstance()->addDirective("ffthistory", ShaderPreprocessor::DirectiveType::define, "MAX_FFT_HISTORY_STORED_BUFFERS", int(MAX_FFT_HISTORY_STORED_BUFFERS));
+	SharedResourcePointer<ShaderPreprocessor> preprocessor;
+
+	preprocessor->addDirective("ffthistory", ShaderPreprocessor::DirectiveType::define, "MAX_FFT_HISTORY_STORED_BUFFERS", int(MAX_FFT_HISTORY_STORED_BUFFERS));
 
 	bool ok = true;
 	spectrogramShader.reset(new OpenGLShaderProgram(*OpenGLContext::getCurrentContext()));
 	ok = ok && spectrogramShader->addVertexShader(ShaderPreprocessor::getVertexSource());
-	ok = ok && spectrogramShader->addFragmentShader(ShaderPreprocessor::getInstance()->readAndParseShader("Spectrogram.frag"));
+	ok = ok && spectrogramShader->addFragmentShader(preprocessor->readAndParseShader("Spectrogram.frag"));
 	ok = ok && spectrogramShader->link();
 
 	spectrogramShader->use();
@@ -94,10 +105,11 @@ bool FFTComponent::initialise(OpenGLShaderProgram&)
 
 	try
 	{
-		spectrogramUpdater = std::make_unique<ComputeShaderProgram>(ShaderPreprocessor::getInstance()->parseShader(ComputeSource::SpectrogramTextureUpdater));
+		spectrogramUpdater = std::make_unique<ComputeShaderProgram>(preprocessor->parseShader(ComputeSource::SpectrogramTextureUpdater));
 		spectrogramUpdater->bind();
 		spectrogramUpdater->setUniform1ui("u_MagnitudesBufferIndex", 4);
 		spectrogramUpdater->setUniform1ui("u_CorrAndSigmaBufferIndex", 2);
+		updateFFTView();
 	}
 	catch (...)
 	{
